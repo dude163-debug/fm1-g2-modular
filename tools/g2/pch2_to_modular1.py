@@ -62,10 +62,12 @@ def convert(path: Path) -> dict:
             # pulses. Modular-1 has no pulse-width mode on this block, so
             # narrow pulses are approximated by its square wave.
             wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 3, 5: 3}.get(g2_wave, 0)
+            pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
             if g2_wave in (4, 5):
                 warnings.append(f"module {old_id}: G2 pulse waveform approximated as square")
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
+                   "pw": pulse_width,
                    "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
         elif kind == "lfo":
             g2_wave = getattr(module.modes[0], "value", 0)
