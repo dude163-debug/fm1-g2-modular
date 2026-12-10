@@ -161,7 +161,10 @@ def main():
     parser.add_argument("patch", type=Path)
     parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args()
-    output = args.output or args.patch.with_suffix(".modular1.json")
+    # Installed G2 patches often live under Program Files, which is not
+    # writable for ordinary users. Put the generated file in the current
+    # working directory unless an explicit output path is supplied.
+    output = args.output or (Path.cwd() / (args.patch.stem + ".modular1.json"))
     output.write_text(json.dumps(convert(args.patch), indent=2), encoding="utf-8")
     print(output)
 
