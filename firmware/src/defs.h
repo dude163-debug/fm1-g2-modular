@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 15
+#define N_TYPES 16
 enum {
     T_FM1,
     T_OSC,
@@ -20,6 +20,7 @@ enum {
     T_OUTPUT,
     T_CHIP,
     T_TRANSPOSE,
+    T_OVERDRIVE,
 };
 
 /* fm1: Main */
@@ -240,6 +241,17 @@ enum {
 #define TRANSPOSE_NPAR 2
 #define TRANSPOSE_CVBASE 1
 
+/* overdrive: Overdrive */
+#define OVERDRIVE_I_IN 0
+#define OVERDRIVE_I_P1 1
+#define OVERDRIVE_I_P2 2
+#define OVERDRIVE_O_OUT 0
+#define OVERDRIVE_P_AMOUNT 0
+#define OVERDRIVE_NIN 3
+#define OVERDRIVE_NOUT 1
+#define OVERDRIVE_NPAR 1
+#define OVERDRIVE_CVBASE 1
+
 #define DELAY_NDIV 11
 #define DELAY_CLK_PPQN 24
 static const uint8_t DELAY_DIV_NUM[DELAY_NDIV] = {1, 1, 1, 3, 1, 3, 1, 3, 2, 5, 4};
@@ -430,6 +442,16 @@ static const uint8_t TRANSPOSE_LOG[] = {0, 0};
 static const char *const TRANSPOSE_UNIT[] = {"ST", "CT"};
 static const uint8_t TRANSPOSE_MORPH[] = {0, 0};
 static const char *const *const TRANSPOSE_CH[] = {0, 0};
+static const char *const OVERDRIVE_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t OVERDRIVE_MIN[] = {0};
+static const int32_t OVERDRIVE_MAX[] = {65536};
+static const int32_t OVERDRIVE_DEF[] = {0};
+static const int32_t OVERDRIVE_INC[] = {655};
+static const char *const OVERDRIVE_PN[] = {"AMOUNT"};
+static const uint8_t OVERDRIVE_LOG[] = {0};
+static const char *const OVERDRIVE_UNIT[] = {""};
+static const uint8_t OVERDRIVE_MORPH[] = {0};
+static const char *const *const OVERDRIVE_CH[] = {0};
 
 static const def_t DEFS[N_TYPES] = {
     {FM1_NIN, FM1_NOUT, FM1_NPAR, FM1_CVBASE, FM1_MIN, FM1_MAX, FM1_DEF, FM1_INC, "MAIN", FM1_PN, FM1_INNAMES, FM1_LOG, FM1_UNIT, FM1_CH, FM1_MORPH},   /* fm1 */
@@ -447,4 +469,5 @@ static const def_t DEFS[N_TYPES] = {
     {OUTPUT_NIN, OUTPUT_NOUT, OUTPUT_NPAR, OUTPUT_CVBASE, OUTPUT_MIN, OUTPUT_MAX, OUTPUT_DEF, OUTPUT_INC, "OUTPUT", OUTPUT_PN, OUTPUT_INNAMES, OUTPUT_LOG, OUTPUT_UNIT, OUTPUT_CH, OUTPUT_MORPH},   /* output */
     {CHIP_NIN, CHIP_NOUT, CHIP_NPAR, CHIP_CVBASE, CHIP_MIN, CHIP_MAX, CHIP_DEF, CHIP_INC, "CHIP OSC", CHIP_PN, CHIP_INNAMES, CHIP_LOG, CHIP_UNIT, CHIP_CH, CHIP_MORPH},   /* chip */
     {TRANSPOSE_NIN, TRANSPOSE_NOUT, TRANSPOSE_NPAR, TRANSPOSE_CVBASE, TRANSPOSE_MIN, TRANSPOSE_MAX, TRANSPOSE_DEF, TRANSPOSE_INC, "TRANSPOSE", TRANSPOSE_PN, TRANSPOSE_INNAMES, TRANSPOSE_LOG, TRANSPOSE_UNIT, TRANSPOSE_CH, TRANSPOSE_MORPH},   /* transpose */
+    {OVERDRIVE_NIN, OVERDRIVE_NOUT, OVERDRIVE_NPAR, OVERDRIVE_CVBASE, OVERDRIVE_MIN, OVERDRIVE_MAX, OVERDRIVE_DEF, OVERDRIVE_INC, "OVERDRIVE", OVERDRIVE_PN, OVERDRIVE_INNAMES, OVERDRIVE_LOG, OVERDRIVE_UNIT, OVERDRIVE_CH, OVERDRIVE_MORPH},   /* overdrive */
 };

@@ -6,8 +6,9 @@ from pathlib import Path
 from nord.g2.file import Pch2File
 
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
-              "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output"}
-SUPPORTED = set(MODULE_MAP) | {"Overdrive"}
+              "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
+              "Overdrive": "overdrive"}
+SUPPORTED = set(MODULE_MAP)
 
 
 def _params(module):
@@ -31,7 +32,7 @@ def convert(path: Path) -> dict:
     if unknown:
         raise ValueError("unsupported G2 modules: " + ", ".join(sorted(unknown)))
 
-    active = {i: m for i, m in source.items() if m.type.shortnm != "Overdrive"}
+    active = dict(source)
     remap = {old: n + 2 for n, old in enumerate(sorted(active))}
     graph = {"version": 2, "name": path.stem, "modules": [], "cables": []}
     warnings = []
@@ -90,6 +91,8 @@ def convert(path: Path) -> dict:
                    "res": _clamp(p.get("Res", 0) / 127, 0, 1),
                    "track": int(bool(p.get("Kbt", 0))),
                    "cvamt": _clamp(p.get("PitchMod", 0) / 24, 0, 4)}
+        elif kind == "overdrive":
+            add = {"amount": _clamp(p.get("Amount", 0) / 127, 0, 1)}
         elif kind == "mixer":
             add = {"l1": .25, "l2": .25, "l3": .25, "l4": .25}
         else:
@@ -119,14 +122,6 @@ def convert(path: Path) -> dict:
     out_map = {"Out": "out", "Env": "env"}
     in_map = {"In": "in", "In1": "in1", "In2": "in2", "In3": "in3", "In4": "in4",
               "InL": "l", "InR": "r", "PitchVar": "p1", "FreqVar": "cv"}
-    overdrive_input = {}
-    for net in patch.voice.netlist.nets:
-        if net.output is None:
-            continue
-        for dest in net.inputs:
-            if dest.module.type.shortnm == "Overdrive":
-                overdrive_input[dest.module.index] = (net.output.module.index, net.output.type.name)
-
     for net in patch.voice.netlist.nets:
         if net.output is None:
             continue
@@ -135,12 +130,6 @@ def convert(path: Path) -> dict:
         for dest in net.inputs:
             dst = dest.module.index
             dst_port = dest.type.name
-            if source[dst].type.shortnm == "Overdrive":
-                warnings.append("G2 Overdrive bypassed by Modular-1")
-                continue
-            if source[src].type.shortnm == "Overdrive":
-                warnings.append("G2 Overdrive bypassed by Modular-1")
-                src, src_port = overdrive_input.get(src, (src, src_port))
             if source[dst].type.shortnm == "EnvADSR" and dst_port == "In":
                 # The G2 ADSR audio input is part of its envelope follower
                 # behaviour. Modular-1 ADSR is gate-driven, so omit it.
@@ -158,7 +147,11 @@ def convert(path: Path) -> dict:
                     wire(src, source_port, dst, target_port)
 
     if filter_ids and output_ids:
-        wire_to_synthetic(filter_ids[0], "lp24", vca_id, "in")
+        overdrive_ids = [i for i, m in active.items() if m.type.shortnm == "Overdrive"]
+        if overdrive_ids:
+            wire_to_synthetic(overdrive_ids[0], "out", vca_id, "in")
+        else:
+            wire_to_synthetic(filter_ids[0], "lp24", vca_id, "in")
         if len(env_ids) > 1:
             wire_to_synthetic(env_ids[1], "env", vca_id, "cv")
         for port in ("l", "r"):

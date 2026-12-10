@@ -870,6 +870,24 @@ static void m_vca(node_t *nd, uint32_t n)
             out[i] = mul16(mul16(in[i], cv[i]), g);
 }
 
+/* G2-style soft clipper. Amount is a dry/wet control in Q16.16. */
+static void m_overdrive(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[OVERDRIVE_I_IN];
+    sig_t *out = nd->out[OVERDRIVE_O_OUT];
+    int32_t amount = EF(nd, OVERDRIVE_P_AMOUNT);
+    int32_t gain = ENG_ONE + mul16(amount, 15 * ENG_ONE);
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        int32_t dry = in[i];
+        int32_t driven = mul16(dry, gain);
+        int32_t mag = driven < 0 ? -driven : driven;
+        int32_t den = ENG_ONE + mag;
+        int32_t clipped = den ? (int32_t)(((int64_t)driven * ENG_ONE) / den) : 0;
+        out[i] = dry + mul16(clipped - dry, amount);
+    }
+}
+
 typedef struct {
     int32_t g, a1, a2, a3;
 } svf_coef_t;
@@ -1144,6 +1162,7 @@ static void process(node_t *nd, uint32_t n)
     case T_REVERB: m_reverb(nd, n); break;
     case T_CHIP: m_chip(nd, n); break;
     case T_TRANSPOSE: m_transpose(nd, n); break;
+    case T_OVERDRIVE: m_overdrive(nd, n); break;
     default: break;                      /* output: read by eng_render */
     }
 }

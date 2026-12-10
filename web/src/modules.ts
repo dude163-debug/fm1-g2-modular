@@ -476,6 +476,28 @@ const vca: ModuleImpl<null> = {
   },
 };
 
+/** soft clipper inspired by the G2 Overdrive block; amount is dry/wet drive. */
+const overdrive: ModuleImpl<null> = {
+  def: {
+    type: 'overdrive',
+    label: 'Overdrive',
+    inputs: [audio('in')],
+    outputs: [audio('out')],
+    params: [param('amount', 0, 1, 0, { step: 0.01 })],
+  },
+  init: () => null,
+  process(c) {
+    const amount = Math.min(1, Math.max(0, c.p.amount ?? 0));
+    const drive = 1 + amount * 15;
+    const norm = Math.tanh(drive);
+    for (let i = 0; i < c.n; i++) {
+      const dry = c.inp.in[i];
+      const wet = Math.tanh(dry * drive) / norm;
+      c.out.out[i] = dry * (1 - amount) + wet * amount;
+    }
+  },
+};
+
 /** state variable filter, two stages: stage 1 (12 dB) gives lp12 / bp / hp, stage 2 takes lp12 and adds the other 12 dB (lp24) */
 const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }> = {
   def: {
@@ -702,7 +724,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose];
+const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
