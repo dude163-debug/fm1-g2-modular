@@ -1045,7 +1045,11 @@ static void host_poll(void)
 static void fm1_main(void)
 {
     uint32_t t_btn = 0;
-    flash_ok = FL_FAR(fl_jedec_ram)() == 0x856014u;     /* the expected 1 MiB part, else no OTA staging */
+    /* FM-1 units have shipped with two compatible 1 MiB flash IDs. */
+    {
+        uint32_t jedec = FL_FAR(fl_jedec_ram)();
+        flash_ok = jedec == 0x856014u || jedec == 0xB36014u;
+    }
     if (flash_ok)
         ota_boot_cleanup();                             /* staging area left by an update */
     lcd_init();
