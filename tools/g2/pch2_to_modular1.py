@@ -1,72 +1,158 @@
-"""Convert the supported first-variation G2 bass graph to a Modular-1 patch.
-
-Install g2ools first, then run:
-    python tools/g2/pch2_to_modular1.py path/to/patch.pch2
-"""
+"""Convert a supported Nord Modular G2 voice patch to Modular-1 JSON."""
 import argparse
 import json
 from pathlib import Path
 
 from nord.g2.file import Pch2File
 
+MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
+              "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output"}
+SUPPORTED = set(MODULE_MAP) | {"Overdrive"}
 
-SUPPORTED = {"EnvADSR", "LfoC", "OscC", "Mix4-1A", "FltNord", "2-Out", "Overdrive"}
+
+def _params(module):
+    return {p.type.name: p.variations[0] for p in module.params}
+
+
+def _clamp(value, lo, hi):
+    return max(lo, min(hi, value))
+
+
+def _position(module, column, row):
+    return int(getattr(module, "horiz", column * 220) * 55), int(getattr(module, "vert", row * 260) * 90)
 
 
 def convert(path: Path) -> dict:
     patch = Pch2File(str(path)).patch
     if patch.fx.modules:
         raise ValueError("FX-area modules are not supported yet")
-    modules = {m.index: m for m in patch.voice.modules}
-    if {m.type.shortnm for m in modules.values()} - SUPPORTED:
-        raise ValueError("the patch contains an unsupported G2 module")
-    params = {i: {p.type.name: p.variations[0] for p in m.params}
-              for i, m in modules.items()}
-    routes = {(n.output.module.index, n.output.type.name, port.module.index, port.type.name)
-              for n in patch.voice.netlist.nets if n.output is not None for port in n.inputs}
-    graph = {"version": 2, "name": path.stem, "modules": [], "cables": []}
+    source = {m.index: m for m in patch.voice.modules}
+    unknown = {m.type.shortnm for m in source.values()} - SUPPORTED
+    if unknown:
+        raise ValueError("unsupported G2 modules: " + ", ".join(sorted(unknown)))
 
-    def add(i, kind, x, y, **settings):
-        graph["modules"].append({"id": i, "type": kind, "x": x, "y": y, "params": settings})
+    active = {i: m for i, m in source.items() if m.type.shortnm != "Overdrive"}
+    remap = {old: n + 2 for n, old in enumerate(sorted(active))}
+    graph = {"version": 2, "name": path.stem, "modules": [], "cables": []}
+    warnings = []
 
     def wire(src, out, dst, port):
-        graph["cables"].append({"from": {"module": src, "port": out},
-                                "to": {"module": dst, "port": port}})
+        if src in remap and dst in remap:
+            graph["cables"].append({"from": {"module": remap[src], "port": out},
+                                    "to": {"module": remap[dst], "port": port}})
 
-    add(11, "fm1", 0, 0)
-    add(2, "lfo", 0, 260, wave=0, rate=0.64 * 2 ** ((params[2]["Rate"] - 64) / 24), depth=1)
-    for i in (3, 4, 5):
-        p = params[i]
-        add(i, "osc", 220, (i - 3) * 260, wave=2,
-            coarse=p["FreqCoarse"] - 64, fine=(p["FreqFine"] - 64) * 0.8, level=0.85)
-        graph["modules"][-1]["map"] = {"p1": ["fine"]}
-        graph["modules"][-1]["att"] = [p["PitchMod"] / 200, 1]
-        wire(11, "pitch", i, "pitch")
-        wire(2, "out", i, "p1")
-        wire(i, "out", 6, f"in{i - 2}")
-    add(6, "mixer", 440, 0, l1=1 / 3, l2=1 / 3, l3=1 / 3)
-    for i, x in ((1, 440), (8, 880)):
-        p = params[i]
-        add(i, "adsr", x, 300, a=min(5, 0.001 * 2 ** (p["Attack"] / 13)),
-            d=min(5, 0.022 * 2 ** (p["Decay"] / 11.17)), s=p["Sustain"] / 127,
-            r=min(5, 0.0048 * 2 ** (p["Release"] / 8.26)))
-        wire(11, "gate", i, "gate")
-    f = params[7]
-    if f["FilterType"] != 0 or f["Slope"] != 1:
-        raise ValueError("expected the G2 24 dB low-pass filter")
-    add(7, "filter", 660, 0, cutoff=min(4000, max(20, 220 * 2 ** ((f["Freq"] - 48) / 12))),
-        res=f["Res"] / 127, track=int(bool(f["Kbt"])), cvamt=min(4, f["PitchMod"] / 24))
-    wire(6, "out", 7, "in")
-    wire(1, "env", 7, "cv")
-    add(12, "vca", 880, 0, gain=1)
-    wire(7, "lp24", 12, "in")
-    wire(8, "env", 12, "cv")
-    add(9, "output", 1100, 0, level=0.65)
-    wire(12, "out", 9, "l")
-    wire(12, "out", 9, "r")
-    if (10, "Out", 8, "In") not in routes:
-        raise ValueError("expected the G2 overdrive and amp route")
-    graph.setdefault("warnings", []).append("G2 Overdrive is bypassed by Modular-1's current module set")
+    def panel_wire(out, dst, port):
+        if dst in remap:
+            graph["cables"].append({"from": {"module": 1, "port": out},
+                                    "to": {"module": remap[dst], "port": port}})
+
+    def wire_to_synthetic(src, out, dst, port):
+        if src in remap:
+            graph["cables"].append({"from": {"module": remap[src], "port": out},
+                                    "to": {"module": dst, "port": port}})
+
+    graph["modules"].append({"id": 1, "type": "fm1", "x": 0, "y": 0, "params": {}})
+    for ordinal, (old_id, module) in enumerate(sorted(active.items())):
+        kind = MODULE_MAP[module.type.shortnm]
+        p = _params(module)
+        x, y = _position(module, ordinal % 5, ordinal // 5)
+        if kind == "osc":
+            wave = 2 if getattr(module.modes[0], "value", 5) == 5 else 0
+            add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
+                   "fine": (p.get("FreqFine", 64) - 64) * 0.8,
+                   "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
+        elif kind == "lfo":
+            add = {"wave": 0, "rate": _clamp(0.64 * 2 ** ((p.get("Rate", 64) - 64) / 24), .01, 20),
+                   "depth": _clamp(p.get("Amount", 127) / 127, 0, 1)}
+        elif kind == "adsr":
+            add = {"a": min(5, .001 * 2 ** (p.get("Attack", 0) / 13)),
+                   "d": min(5, .022 * 2 ** (p.get("Decay", 0) / 11.17)),
+                   "s": _clamp(p.get("Sustain", 127) / 127, 0, 1),
+                   "r": min(5, .0048 * 2 ** (p.get("Release", 0) / 8.26))}
+        elif kind == "filter":
+            if p.get("FilterType", 0) != 0:
+                warnings.append(f"module {old_id}: filter mode approximated as low-pass")
+            add = {"cutoff": _clamp(220 * 2 ** ((p.get("Freq", 48) - 48) / 12), 20, 4000),
+                   "res": _clamp(p.get("Res", 0) / 127, 0, 1),
+                   "track": int(bool(p.get("Kbt", 0))),
+                   "cvamt": _clamp(p.get("PitchMod", 0) / 24, 0, 4)}
+        elif kind == "mixer":
+            add = {"l1": .25, "l2": .25, "l3": .25, "l4": .25}
+        else:
+            add = {"level": .65}
+        graph["modules"].append({"id": remap[old_id], "type": kind, "x": x, "y": y, "params": add})
+        if kind == "osc":
+            graph["modules"][-1]["map"] = {"p1": ["fine"]}
+            graph["modules"][-1]["att"] = [p.get("PitchMod", 0) / 200, 1]
+
+    # Modular-1's VCA is the closest equivalent to the G2 audio envelope
+    # stage, so insert one on the main filter-to-output path.
+    filter_ids = [i for i, m in active.items() if m.type.shortnm == "FltNord"]
+    output_ids = [i for i, m in active.items() if m.type.shortnm == "2-Out"]
+    env_ids = [i for i, m in active.items() if m.type.shortnm == "EnvADSR"]
+    vca_id = max(remap.values(), default=1) + 1
+    if filter_ids and output_ids:
+        graph["modules"].append({"id": vca_id, "type": "vca", "x": 880, "y": 0,
+                                  "params": {"gain": 1}})
+
+    # G2 Keyboard is implicit in PCH2. The FM-1 panel provides pitch and gate.
+    for old_id, module in source.items():
+        if module.type.shortnm == "OscC":
+            panel_wire("pitch", old_id, "pitch")
+        elif module.type.shortnm == "EnvADSR":
+            panel_wire("gate", old_id, "gate")
+
+    out_map = {"Out": "out", "Env": "env"}
+    in_map = {"In": "in", "In1": "in1", "In2": "in2", "In3": "in3", "In4": "in4",
+              "InL": "l", "InR": "r", "PitchVar": "p1", "FreqVar": "cv"}
+    overdrive_input = {}
+    for net in patch.voice.netlist.nets:
+        if net.output is None:
+            continue
+        for dest in net.inputs:
+            if dest.module.type.shortnm == "Overdrive":
+                overdrive_input[dest.module.index] = (net.output.module.index, net.output.type.name)
+
+    for net in patch.voice.netlist.nets:
+        if net.output is None:
+            continue
+        src = net.output.module.index
+        src_port = net.output.type.name
+        for dest in net.inputs:
+            dst = dest.module.index
+            dst_port = dest.type.name
+            if source[dst].type.shortnm == "Overdrive":
+                warnings.append("G2 Overdrive bypassed by Modular-1")
+                continue
+            if source[src].type.shortnm == "Overdrive":
+                warnings.append("G2 Overdrive bypassed by Modular-1")
+                src, src_port = overdrive_input.get(src, (src, src_port))
+            if source[dst].type.shortnm == "EnvADSR" and dst_port == "In":
+                # The G2 ADSR audio input is part of its envelope follower
+                # behaviour. Modular-1 ADSR is gate-driven, so omit it.
+                continue
+            if src in remap and dst in remap and src_port in out_map:
+                source_port = "lp24" if source[src].type.shortnm == "FltNord" else out_map[src_port]
+                target_port = in_map.get(dst_port)
+                if dst_port == "PitchVar":
+                    target_port = "cv" if source[dst].type.shortnm == "FltNord" else "p1"
+                if target_port is not None:
+                    # The G2 patch's envelope-to-output net is represented by
+                    # the synthetic VCA below, rather than a direct output.
+                    if source[dst].type.shortnm == "2-Out" and source[src].type.shortnm == "EnvADSR":
+                        continue
+                    wire(src, source_port, dst, target_port)
+
+    if filter_ids and output_ids:
+        wire_to_synthetic(filter_ids[0], "lp24", vca_id, "in")
+        if len(env_ids) > 1:
+            wire_to_synthetic(env_ids[1], "env", vca_id, "cv")
+        for port in ("l", "r"):
+            graph["cables"].append({"from": {"module": vca_id, "port": "out"},
+                                    "to": {"module": remap[output_ids[0]], "port": port}})
+
+    if warnings:
+        graph["warnings"] = sorted(set(warnings))
     return graph
 
 
