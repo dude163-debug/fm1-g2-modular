@@ -1,0 +1,352 @@
+{
+  "version": 2,
+  "name": "mogBass demo",
+  "modules": [
+    {
+      "id": 1,
+      "type": "fm1",
+      "x": 0,
+      "y": 0,
+      "params": {}
+    },
+    {
+      "id": 2,
+      "type": "adsr",
+      "x": 0,
+      "y": 1080,
+      "params": {
+        "a": 0.0013055116977098095,
+        "d": 5,
+        "s": 0.29133858267716534,
+        "r": 1.0319936835174017
+      }
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "x": 0,
+      "y": 0,
+      "params": {
+        "wave": 0,
+        "rate": 0.64,
+        "depth": 1
+      }
+    },
+    {
+      "id": 4,
+      "type": "osc",
+      "x": 55,
+      "y": 0,
+      "params": {
+        "wave": 3,
+        "coarse": -24,
+        "fine": 0.0,
+        "pw": 0.1,
+        "level": 0.8503937007874016
+      },
+      "map": {
+        "p1": [
+          "fine"
+        ]
+      },
+      "att": [
+        0.025,
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "type": "osc",
+      "x": 55,
+      "y": 270,
+      "params": {
+        "wave": 3,
+        "coarse": -12,
+        "fine": 3.2,
+        "pw": 0.1,
+        "level": 0.8503937007874016
+      },
+      "map": {
+        "p1": [
+          "fine"
+        ]
+      },
+      "att": [
+        0.025,
+        1
+      ]
+    },
+    {
+      "id": 6,
+      "type": "osc",
+      "x": 55,
+      "y": 540,
+      "params": {
+        "wave": 3,
+        "coarse": 0,
+        "fine": -3.2,
+        "pw": 0.1,
+        "level": 0.8503937007874016
+      },
+      "map": {
+        "p1": [
+          "fine"
+        ]
+      },
+      "att": [
+        0.01,
+        1
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "x": 55,
+      "y": 810,
+      "params": {
+        "l1": 0.25,
+        "l2": 0.25,
+        "l3": 0.25,
+        "l4": 0.25
+      }
+    },
+    {
+      "id": 8,
+      "type": "filter",
+      "x": 55,
+      "y": 1080,
+      "params": {
+        "cutoff": 220.0,
+        "res": 0.7244094488188977,
+        "track": 1,
+        "cvamt": 3.0
+      }
+    },
+    {
+      "id": 9,
+      "type": "adsr",
+      "x": 55,
+      "y": 1890,
+      "params": {
+        "a": 0.0013055116977098095,
+        "d": 5,
+        "s": 1,
+        "r": 0.10707317609226466
+      }
+    },
+    {
+      "id": 10,
+      "type": "output",
+      "x": 55,
+      "y": 2250,
+      "params": {
+        "level": 0.65
+      }
+    },
+    {
+      "id": 11,
+      "type": "overdrive",
+      "x": 55,
+      "y": 1620,
+      "params": {
+        "amount": 0.14173228346456693
+      }
+    },
+    {
+      "id": 12,
+      "type": "vca",
+      "x": 880,
+      "y": 0,
+      "params": {
+        "gain": 1
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 2,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "port": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "port": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "pitch"
+      },
+      "to": {
+        "module": 6,
+        "port": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 9,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "port": "out"
+      },
+      "to": {
+        "module": 8,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "port": "out"
+      },
+      "to": {
+        "module": 7,
+        "port": "in3"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "port": "out"
+      },
+      "to": {
+        "module": 7,
+        "port": "in2"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "port": "out"
+      },
+      "to": {
+        "module": 7,
+        "port": "in1"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "port": "out"
+      },
+      "to": {
+        "module": 6,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "port": "out"
+      },
+      "to": {
+        "module": 5,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "port": "out"
+      },
+      "to": {
+        "module": 4,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 8,
+        "port": "lp24"
+      },
+      "to": {
+        "module": 11,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "port": "env"
+      },
+      "to": {
+        "module": 8,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "port": "out"
+      },
+      "to": {
+        "module": 12,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 9,
+        "port": "env"
+      },
+      "to": {
+        "module": 12,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "port": "out"
+      },
+      "to": {
+        "module": 10,
+        "port": "l"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "port": "out"
+      },
+      "to": {
+        "module": 10,
+        "port": "r"
+      }
+    }
+  ],
+  "warnings": [
+    "module 3: G2 pulse waveform approximated as square",
+    "module 4: G2 pulse waveform approximated as square",
+    "module 5: G2 pulse waveform approximated as square"
+  ]
+}
