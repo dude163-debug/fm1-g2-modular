@@ -57,12 +57,22 @@ def convert(path: Path) -> dict:
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
         if kind == "osc":
-            wave = 2 if getattr(module.modes[0], "value", 5) == 5 else 0
+            g2_wave = getattr(module.modes[0], "value", 0)
+            # G2 Osc C: 0 sine, 1 triangle, 2 saw, 3 square, 4/5 narrow
+            # pulses. Modular-1 has no pulse-width mode on this block, so
+            # narrow pulses are approximated by its square wave.
+            wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 3, 5: 3}.get(g2_wave, 0)
+            if g2_wave in (4, 5):
+                warnings.append(f"module {old_id}: G2 pulse waveform approximated as square")
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
                    "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
         elif kind == "lfo":
-            add = {"wave": 0, "rate": _clamp(0.64 * 2 ** ((p.get("Rate", 64) - 64) / 24), .01, 20),
+            g2_wave = getattr(module.modes[0], "value", 0)
+            lfo_wave = min(g2_wave, 3)
+            if g2_wave > 3:
+                warnings.append(f"module {old_id}: random LFO waveform approximated")
+            add = {"wave": lfo_wave, "rate": _clamp(0.64 * 2 ** ((p.get("Rate", 64) - 64) / 24), .01, 20),
                    "depth": _clamp(p.get("Amount", 127) / 127, 0, 1)}
         elif kind == "adsr":
             add = {"a": min(5, .001 * 2 ** (p.get("Attack", 0) / 13)),
@@ -72,6 +82,8 @@ def convert(path: Path) -> dict:
         elif kind == "filter":
             if p.get("FilterType", 0) != 0:
                 warnings.append(f"module {old_id}: filter mode approximated as low-pass")
+            if p.get("Slope", 1) != 1:
+                warnings.append(f"module {old_id}: filter slope approximated by Modular-1")
             add = {"cutoff": _clamp(220 * 2 ** ((p.get("Freq", 48) - 48) / 12), 20, 4000),
                    "res": _clamp(p.get("Res", 0) / 127, 0, 1),
                    "track": int(bool(p.get("Kbt", 0))),
