@@ -608,14 +608,6 @@ const noise: ModuleImpl<{ seed: number }> = {
   },
 };
 
-// Browser diagnostic tap. It is a transparent audio pass-through; the
-// editor's analyser displays the signal without adding synthesis behavior.
-const scope: ModuleImpl<null> = {
-  def: { type: 'scope', label: 'Scope', inputs: [audio('in')], outputs: [audio('out')], params: [] },
-  init: () => null,
-  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i]; },
-};
-
 const metallicNoise: ModuleImpl<{ seed: number; prev: number }> = {
   def: { type: 'metal-noise', label: 'Metallic Noise', inputs: [], outputs: [audio('out')], params: [param('level', 0, 1, 0.5, { step: 0.01 }), param('color', 0, 1, 0.5, { step: 0.01 })] },
   init: () => ({ seed: 0x12345678, prev: 0 }),
@@ -1019,7 +1011,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, scope, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

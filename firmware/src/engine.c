@@ -863,12 +863,6 @@ static void m_metal_noise(node_t *nd, uint32_t n)
     nd->s.noise.seed = seed;
 }
 
-static void m_scope(node_t *nd, uint32_t n)
-{
-    uint32_t i;
-    for (i = 0; i < n; i++) nd->out[0][i] = nd->in[0][i];
-}
-
 static void m_const(node_t *nd, uint32_t n) { fill(nd->out[0], EF(nd, 0), n); }
 
 static void m_scale(node_t *nd, uint32_t n)
@@ -1296,7 +1290,6 @@ static void process(node_t *nd, uint32_t n)
     case T_LFO: m_lfo(nd, n); break;
     case T_NOISE: m_noise(nd, n); break;
     case T_METAL_NOISE: m_metal_noise(nd, n); break;
-    case T_SCOPE: m_scope(nd, n); break;
     case T_CONST: m_const(nd, n); break;
     case T_SCALE: m_scale(nd, n); break;
     case T_ADSR: m_adsr(nd, n); break;
