@@ -28,6 +28,7 @@ flash is attempted.
 - [x] Osc B with shapeable pulse and DualSaw behavior.
 - [x] Osc D with fixed G2-style waveform choices.
 - [x] Osc Phase Mod with dedicated phase-modulation input and depth.
+- [x] Shape Osc A with a continuous timbral Shape control.
 - [x] G2 Noise mapping.
 - [x] Envelope Multi mapping.
 - [x] Nord-style filter mapping.
@@ -37,7 +38,6 @@ flash is attempted.
 
 ## Phase 1 - Core G2 voice modules
 
-- [ ] Shape Osc A.
 - [ ] Shape Osc B.
 - [ ] Dual Oscillator.
 - [ ] Additional G2 noise/metallic oscillator variants.
@@ -92,5 +92,5 @@ Before flashing hardware:
 
 ## Current next step
 
-Validate **Osc Phase Mod**, followed by **Shape Osc A** and
-**Shape Osc B**, then begin the G2 filter variants.
+Validate **Osc Shape A**, followed by **Shape Osc B**, then begin the G2
+filter variants.

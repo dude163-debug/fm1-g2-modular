@@ -614,14 +614,15 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
     const sig_t *pitch = nd->in[OSC_I_PITCH], *pm = nd->in[OSC_I_PM];
     sig_t *out = nd->out[OSC_O_OUT];
     int32_t shape_q = variant == 0 || variant == 3 ? clampi(EF(nd, OSC_P_PW), 3277, 62259) :
+                      variant == 4 ? clampi(EF(nd, OSC_P_PW), 0, 65536) :
                       clampi(EF(nd, OSC_P_PW), 655, 64881);                /* G2 Shape: 1..99% */
     int32_t pw_q = variant == 0 || variant == 3 ? shape_q :
                    clampi(shape_q <= 32768 ? shape_q : 65536 - shape_q, 655, 32768);
     uint32_t pw = (uint32_t)pw_q << 16, phase = nd->s.osc.phase, i;
     int32_t base = EF(nd, OSC_P_COARSE) / 12 + EF(nd, OSC_P_FINE) / 1200;
-    int32_t wave_q = variant == 0 || variant == 3 ? clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16) :
+    int32_t wave_q = variant == 0 || variant == 3 || variant == 4 ? clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16) :
                      clampi(EF(nd, OSC_P_WAVE), 0, (variant == 1 ? 4 : 5) << 16);
-    int32_t kind = variant == 0 || variant == 3 ? wave_q >> 16 : (wave_q + 32768) >> 16, mix = 0;
+    int32_t kind = variant == 0 || variant == 3 || variant == 4 ? wave_q >> 16 : (wave_q + 32768) >> 16, mix = 0;
     int32_t idx = EF(nd, OSC_P_PM), lvl = EF(nd, OSC_P_LEVEL);
     if (variant == 0) {
         if (kind > 2)
@@ -645,6 +646,13 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
                 a += mul16(wave(kind + 1, ph, dt, pw) - a, mix);
         } else if (variant == 3) {
             a = wave(kind, ph, dt, pw);
+        } else if (variant == 4) {
+            int32_t raw = wave(kind, ph, dt, 0x80000000u);
+            /* cubic soft-fold approximation: Shape increases the distance
+             * from the centre toward a sharper, more pulse-like waveform. */
+            int32_t raw3 = mul16(mul16(raw, raw), raw);
+            int32_t shaped = raw + mul16(raw - raw3, shape_q);
+            a = mul16(raw, 65536 - shape_q) + mul16(shaped, shape_q);
         } else if (variant == 1 && kind == 4) {
             a = dual_saw(ph, dt, (uint32_t)shape_q);
         } else if (variant == 1 && kind == 3) {
@@ -661,6 +669,7 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
 
 static void m_osc(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 0); }
 static void m_osc_phase(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 3); }
+static void m_osc_shape_a(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 4); }
 static void m_osc_b(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 1); }
 static void m_osc_d(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 2); }
 
@@ -1216,6 +1225,7 @@ static void process(node_t *nd, uint32_t n)
     case T_FM1: m_fm1(nd, n); break;
     case T_OSC: m_osc(nd, n); break;
     case T_OSC_PHASE: m_osc_phase(nd, n); break;
+    case T_OSC_SHAPE_A: m_osc_shape_a(nd, n); break;
     case T_OSC_B: m_osc_b(nd, n); break;
     case T_OSC_D: m_osc_d(nd, n); break;
     case T_LFO: m_lfo(nd, n); break;

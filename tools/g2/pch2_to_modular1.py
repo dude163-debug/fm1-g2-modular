@@ -7,6 +7,7 @@ from nord.g2.file import Pch2File
 
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "OscPM": "osc-phase", "OscPhaseMod": "osc-phase",
+              "OscShapeA": "osc-shape-a", "OscShpA": "osc-shape-a",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise", "EnvMulti": "env-multi"}
@@ -59,7 +60,7 @@ def convert(path: Path) -> dict:
         kind = MODULE_MAP[module.type.shortnm]
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
-        if kind in ("osc", "osc-phase", "osc-b", "osc-d"):
+        if kind in ("osc", "osc-phase", "osc-shape-a", "osc-b", "osc-d"):
             if module.type.shortnm == "OscB":
                 g2_wave = p.get("Waveform", 0)
                 # Osc B: sine, triangle, saw, shapeable pulse, DualSaw.
@@ -70,7 +71,7 @@ def convert(path: Path) -> dict:
                 # G2 Osc D: six fixed waveforms selected in the editor.
                 wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}.get(g2_wave, 0)
                 pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
-            elif kind == "osc-phase":
+            elif kind in ("osc-phase", "osc-shape-a"):
                 # OscPM uses a fixed waveform selector in most G2 patches;
                 # retain it when present and map the dedicated PhaseMod
                 # amount to Modular-1's phase modulation depth.
@@ -84,6 +85,7 @@ def convert(path: Path) -> dict:
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
                    "pw": pulse_width,
+                   "shape": pulse_width if kind == "osc-shape-a" else None,
                    "pm": _clamp(p.get("PhaseMod", p.get("PM", 0)) / 16, 0, 8) if kind == "osc-phase" else 0,
                    "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
         elif kind == "lfo":
@@ -123,7 +125,7 @@ def convert(path: Path) -> dict:
         else:
             add = {"level": .65}
         graph["modules"].append({"id": remap[old_id], "type": kind, "x": x, "y": y, "params": add})
-        if kind in ("osc", "osc-phase", "osc-b", "osc-d"):
+        if kind in ("osc", "osc-phase", "osc-shape-a", "osc-b", "osc-d"):
             graph["modules"][-1]["map"] = {"p1": ["fine"]}
             graph["modules"][-1]["att"] = [p.get("PitchMod", 0) / 200, 1]
 
