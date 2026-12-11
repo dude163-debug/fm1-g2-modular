@@ -179,10 +179,32 @@ $('audio-btn').onclick = async () => {
     await host.start();
     status.textContent = 'audio running';
     $('audio-btn').textContent = 'Audio on';
+    drawScope();
   } catch (e) {
     status.textContent = `audio failed: ${e}`;
   }
 };
+
+function drawScope(): void {
+  const canvas = $<HTMLCanvasElement>('scope-display');
+  const ctx = canvas.getContext('2d');
+  const analyser = host.getAnalyser();
+  if (!ctx || !analyser) return;
+  const data = new Uint8Array(analyser.fftSize);
+  const frame = () => {
+    if (!host.running) return;
+    analyser.getByteTimeDomainData(data);
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#333'; ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+    ctx.strokeStyle = '#56d6c9'; ctx.beginPath();
+    for (let i = 0; i < data.length; i++) {
+      const x = i * canvas.width / data.length, y = data[i] * canvas.height / 256;
+      if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 attachKeyboard(sink, () => currentTab === 'patch');
 // Web MIDI is only asked for on request: while a page holds MIDI access, Chromium's ALSA backend tracks every MIDI port on the
 // system and aborts the whole browser (SIGILL in midi::MidiManager::SetInputPortState) when the ports change, for example when

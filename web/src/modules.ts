@@ -608,6 +608,29 @@ const noise: ModuleImpl<{ seed: number }> = {
   },
 };
 
+// Browser diagnostic tap. It is a transparent audio pass-through; the
+// editor's analyser displays the signal without adding synthesis behavior.
+const scope: ModuleImpl<null> = {
+  def: { type: 'scope', label: 'Scope', inputs: [audio('in')], outputs: [audio('out')], params: [] },
+  init: () => null,
+  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i]; },
+};
+
+const metallicNoise: ModuleImpl<{ seed: number; prev: number }> = {
+  def: { type: 'metal-noise', label: 'Metallic Noise', inputs: [], outputs: [audio('out')], params: [param('level', 0, 1, 0.5, { step: 0.01 }), param('color', 0, 1, 0.5, { step: 0.01 })] },
+  init: () => ({ seed: 0x12345678, prev: 0 }),
+  process(c, s) {
+    const level = c.p.level ?? 0.5, color = c.p.color ?? 0.5;
+    for (let i = 0; i < c.n; i++) {
+      s.seed ^= s.seed << 13; s.seed ^= s.seed >>> 17; s.seed ^= s.seed << 5;
+      const white = ((s.seed >>> 0) / 0x80000000) - 1;
+      const metallic = white - s.prev * (0.2 + color * 0.7);
+      s.prev = white;
+      c.out.out[i] = (white * (1 - color) + metallic * color) * level;
+    }
+  },
+};
+
 const constant: ModuleImpl<null> = {
   def: { type: 'const', label: 'Constant', inputs: [], outputs: [control('out')], params: [param('value', -4, 4, 0, { step: 0.01 })] },
   init: () => null,
@@ -996,7 +1019,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, scope, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

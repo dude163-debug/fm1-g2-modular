@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 23
+#define N_TYPES 25
 enum {
     T_FM1,
     T_OSC,
@@ -13,6 +13,8 @@ enum {
     T_OSC_DUAL,
     T_LFO,
     T_NOISE,
+    T_METAL_NOISE,
+    T_SCOPE,
     T_CONST,
     T_SCALE,
     T_ADSR,
@@ -411,6 +413,18 @@ static const uint8_t NOISE_LOG[] = {0};
 static const char *const NOISE_UNIT[] = {""};
 static const uint8_t NOISE_MORPH[] = {0};
 static const char *const *const NOISE_CH[] = {0};
+static const char *const METAL_NOISE_INNAMES[] = {"P1", "P2"};
+static const int32_t METAL_NOISE_MIN[] = {0, 0};
+static const int32_t METAL_NOISE_MAX[] = {65536, 65536};
+static const int32_t METAL_NOISE_DEF[] = {32768, 32768};
+static const int32_t METAL_NOISE_INC[] = {655, 655};
+static const char *const METAL_NOISE_PN[] = {"LEVEL", "COLOR"};
+static const uint8_t METAL_NOISE_LOG[] = {0, 0};
+static const char *const METAL_NOISE_UNIT[] = {"", ""};
+static const uint8_t METAL_NOISE_MORPH[] = {0, 0};
+static const char *const *const METAL_NOISE_CH[] = {0, 0};
+static const char *const SCOPE_INNAMES[] = {"IN"};
+static const char *const *const SCOPE_CH[] = {0};
 static const char *const CONST_INNAMES[] = {"P1", "P2"};
 static const int32_t CONST_MIN[] = {-262144};
 static const int32_t CONST_MAX[] = {262144};
@@ -610,6 +624,8 @@ static const def_t DEFS[N_TYPES] = {
     {OSC_DUAL_NIN, OSC_DUAL_NOUT, OSC_DUAL_NPAR, OSC_DUAL_CVBASE, OSC_DUAL_MIN, OSC_DUAL_MAX, OSC_DUAL_DEF, OSC_DUAL_INC, "OSC DUAL", OSC_DUAL_PN, OSC_DUAL_INNAMES, OSC_DUAL_LOG, OSC_DUAL_UNIT, OSC_DUAL_CH, OSC_DUAL_MORPH},   /* osc-dual */
     {LFO_NIN, LFO_NOUT, LFO_NPAR, LFO_CVBASE, LFO_MIN, LFO_MAX, LFO_DEF, LFO_INC, "LFO", LFO_PN, LFO_INNAMES, LFO_LOG, LFO_UNIT, LFO_CH, LFO_MORPH},   /* lfo */
     {NOISE_NIN, NOISE_NOUT, NOISE_NPAR, NOISE_CVBASE, NOISE_MIN, NOISE_MAX, NOISE_DEF, NOISE_INC, "NOISE", NOISE_PN, NOISE_INNAMES, NOISE_LOG, NOISE_UNIT, NOISE_CH, NOISE_MORPH},   /* noise */
+    {2, 1, 2, 0, METAL_NOISE_MIN, METAL_NOISE_MAX, METAL_NOISE_DEF, METAL_NOISE_INC, "METALLIC NOISE", METAL_NOISE_PN, METAL_NOISE_INNAMES, METAL_NOISE_LOG, METAL_NOISE_UNIT, METAL_NOISE_CH, METAL_NOISE_MORPH},   /* metal-noise */
+    {1, 1, 0, -1, 0, 0, 0, 0, "SCOPE", 0, SCOPE_INNAMES, 0, 0, SCOPE_CH, 0},   /* scope */
     {CONST_NIN, CONST_NOUT, CONST_NPAR, CONST_CVBASE, CONST_MIN, CONST_MAX, CONST_DEF, CONST_INC, "CONSTANT", CONST_PN, CONST_INNAMES, CONST_LOG, CONST_UNIT, CONST_CH, CONST_MORPH},   /* const */
     {SCALE_NIN, SCALE_NOUT, SCALE_NPAR, SCALE_CVBASE, SCALE_MIN, SCALE_MAX, SCALE_DEF, SCALE_INC, "SCALE", SCALE_PN, SCALE_INNAMES, SCALE_LOG, SCALE_UNIT, SCALE_CH, SCALE_MORPH},   /* scale */
     {ADSR_NIN, ADSR_NOUT, ADSR_NPAR, ADSR_CVBASE, ADSR_MIN, ADSR_MAX, ADSR_DEF, ADSR_INC, "ADSR", ADSR_PN, ADSR_INNAMES, ADSR_LOG, ADSR_UNIT, ADSR_CH, ADSR_MORPH},   /* adsr */

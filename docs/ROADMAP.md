@@ -31,6 +31,8 @@ flash is attempted.
 - [x] Shape Osc A with a continuous timbral Shape control.
 - [x] Shape Osc B as a distinct converter/editor/firmware module.
 - [x] Dual Oscillator with pulse, saw, and suboctave layers.
+- [x] Metallic Noise approximation.
+- [x] Browser oscilloscope monitor and transparent Scope tap.
 - [x] G2 Noise mapping.
 - [x] Envelope Multi mapping.
 - [x] Nord-style filter mapping.

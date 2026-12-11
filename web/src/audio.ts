@@ -6,6 +6,7 @@ import type { HostMsg } from './worklet';
 export class AudioHost {
   private ctx: AudioContext | null = null;
   private node: AudioWorkletNode | null = null;
+  private analyser: AnalyserNode | null = null;
   private pending: Patch | null = null;
   onError: (msg: string) => void = () => {};
 
@@ -13,17 +14,23 @@ export class AudioHost {
     return this.ctx?.state === 'running';
   }
 
+  getAnalyser(): AnalyserNode | null { return this.analyser; }
+
   async start(): Promise<void> {
     if (!this.ctx) {
       const ctx = new AudioContext({ latencyHint: 'interactive' });
       await ctx.audioWorklet.addModule(workletUrl);
       const node = new AudioWorkletNode(ctx, 'modular-1', { numberOfInputs: 0, outputChannelCount: [2] });
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
       node.port.onmessage = (ev) => {
         if (ev.data?.error) this.onError(ev.data.error);
       };
-      node.connect(ctx.destination);
+      node.connect(analyser);
+      analyser.connect(ctx.destination);
       this.ctx = ctx;
       this.node = node;
+      this.analyser = analyser;
       if (this.pending) this.send({ t: 'patch', patch: this.pending });
     }
     await this.ctx.resume();
