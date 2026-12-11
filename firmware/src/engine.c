@@ -1150,6 +1150,8 @@ static void process(node_t *nd, uint32_t n)
     switch (nd->type) {
     case T_FM1: m_fm1(nd, n); break;
     case T_OSC: m_osc(nd, n); break;
+    case T_OSC_B: m_osc(nd, n); break;
+    case T_OSC_D: m_osc(nd, n); break;
     case T_LFO: m_lfo(nd, n); break;
     case T_NOISE: m_noise(nd, n); break;
     case T_CONST: m_const(nd, n); break;

@@ -145,6 +145,15 @@ const osc: ModuleImpl<{ phase: number }> = {
   },
 };
 
+// G2 keeps Osc B and Osc D as distinct module identities even though their
+// first FM-1 implementation uses the same band-limited oscillator core.
+const oscB: ModuleImpl<{ phase: number }> = { ...osc,
+  def: { ...osc.def, type: 'osc-b', label: 'Osc B' },
+};
+const oscD: ModuleImpl<{ phase: number }> = { ...osc,
+  def: { ...osc.def, type: 'osc-d', label: 'Osc D' },
+};
+
 /**
  * Chip oscillator: the sound of a classic chiptune chip. chip NES (2A03) or GB (the Game Boy's APU); shape: four pulse widths (12.5, 25, 50,
  * 75 %), the triangle of the NES (32 steps of 4 bits) or the Game Boy's wave channel (a 4-bit 32-sample sine), and the noise LFSR (15 bit,
@@ -724,7 +733,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive];
+const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

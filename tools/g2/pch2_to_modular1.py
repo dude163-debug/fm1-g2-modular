@@ -7,7 +7,7 @@ from nord.g2.file import Pch2File
 
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
-              "Overdrive": "overdrive", "OscB": "osc", "OscD": "osc",
+              "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise"}
 SUPPORTED = set(MODULE_MAP)
 
@@ -58,7 +58,7 @@ def convert(path: Path) -> dict:
         kind = MODULE_MAP[module.type.shortnm]
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
-        if kind == "osc":
+        if kind in ("osc", "osc-b", "osc-d"):
             if module.type.shortnm == "OscB":
                 g2_wave = p.get("Waveform", 0)
                 wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 2}.get(g2_wave, 0)
@@ -109,7 +109,7 @@ def convert(path: Path) -> dict:
         else:
             add = {"level": .65}
         graph["modules"].append({"id": remap[old_id], "type": kind, "x": x, "y": y, "params": add})
-        if kind == "osc":
+        if kind in ("osc", "osc-b", "osc-d"):
             graph["modules"][-1]["map"] = {"p1": ["fine"]}
             graph["modules"][-1]["att"] = [p.get("PitchMod", 0) / 200, 1]
 
