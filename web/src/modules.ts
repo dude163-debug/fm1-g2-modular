@@ -251,7 +251,9 @@ const oscShapeB: ModuleImpl<{ phase: number }> = { ...oscShapeA,
       const amount = (shape - 0.5) / 0.49;
       let v: number;
       if (kind <= 3) {
-        v = Math.sin(2 * Math.PI * ph * (kind + 1));
+        const raw = Math.sin(2 * Math.PI * ph * (kind + 1));
+        const shaped = raw < 0 ? -Math.pow(Math.abs(raw), 1 - 0.85 * amount) : Math.pow(raw, 1 - 0.85 * amount);
+        v = raw * (1 - amount) + shaped * amount;
       } else if (kind === 4) {
         const tri = wave(1, ph, dt);
         const saw = wave(2, ph, dt);

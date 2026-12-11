@@ -649,8 +649,12 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
             a = wave(kind, ph, dt, pw);
         } else if (variant == 5) {
             uint32_t amount = (uint32_t)(shape_q - 32768) * 65536u / 32113u;
-            if (kind <= 3)
-                a = sin_turn(ph * (uint32_t)(kind + 1));
+            if (kind <= 3) {
+                int32_t raw = sin_turn(ph * (uint32_t)(kind + 1));
+                int32_t raw3 = mul16(mul16(raw, raw), raw);
+                int32_t shaped = raw + mul16(raw - raw3, (int32_t)amount);
+                a = mul16(raw, 65536 - (int32_t)amount) + mul16(shaped, (int32_t)amount);
+            }
             else if (kind == 4)
                 a = wave(1, ph, dt, 0x80000000u) + mul16(wave(2, ph, dt, 0x80000000u) - wave(1, ph, dt, 0x80000000u), (int32_t)amount);
             else if (kind == 5) {
