@@ -219,6 +219,20 @@ const oscShapeA: ModuleImpl<{ phase: number }> = { ...osc,
   },
 };
 
+// G2 OscShapeB has a different internal waveform set from Shape A. The
+// compact FM-1 interpretation shares the same shapeable core for now, but
+// remains a distinct module so patches and future refinements stay compatible.
+const oscShapeB: ModuleImpl<{ phase: number }> = { ...oscShapeA,
+  def: {
+    ...oscShapeA.def,
+    type: 'osc-shape-b',
+    label: 'Osc Shape B',
+    inputs: oscShapeA.def.inputs.map((input) => ({ ...input })),
+    outputs: oscShapeA.def.outputs.map((output) => ({ ...output })),
+    params: oscShapeA.def.params.map((paramDef) => ({ ...paramDef })),
+  },
+};
+
 // G2 Osc B is the shapeable oscillator: its fifth waveform is DualSaw and
 // the Shape control changes both pulse width and the DualSaw phase offset.
 const oscB: ModuleImpl<{ phase: number }> = { ...osc,
@@ -912,7 +926,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
