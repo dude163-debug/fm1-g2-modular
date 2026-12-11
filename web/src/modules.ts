@@ -148,10 +148,26 @@ const osc: ModuleImpl<{ phase: number }> = {
 // G2 keeps Osc B and Osc D as distinct module identities even though their
 // first FM-1 implementation uses the same band-limited oscillator core.
 const oscB: ModuleImpl<{ phase: number }> = { ...osc,
-  def: { ...osc.def, type: 'osc-b', label: 'Osc B' },
+  // Clone the definition arrays: the common pin-expansion pass appends p1/p2
+  // to each module's inputs, so aliases must not share Osc A's arrays.
+  def: {
+    ...osc.def,
+    type: 'osc-b',
+    label: 'Osc B',
+    inputs: osc.def.inputs.map((input) => ({ ...input })),
+    outputs: osc.def.outputs.map((output) => ({ ...output })),
+    params: osc.def.params.map((paramDef) => ({ ...paramDef })),
+  },
 };
 const oscD: ModuleImpl<{ phase: number }> = { ...osc,
-  def: { ...osc.def, type: 'osc-d', label: 'Osc D' },
+  def: {
+    ...osc.def,
+    type: 'osc-d',
+    label: 'Osc D',
+    inputs: osc.def.inputs.map((input) => ({ ...input })),
+    outputs: osc.def.outputs.map((output) => ({ ...output })),
+    params: osc.def.params.map((paramDef) => ({ ...paramDef })),
+  },
 };
 
 /**
