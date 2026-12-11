@@ -229,7 +229,42 @@ const oscShapeB: ModuleImpl<{ phase: number }> = { ...oscShapeA,
     label: 'Osc Shape B',
     inputs: oscShapeA.def.inputs.map((input) => ({ ...input })),
     outputs: oscShapeA.def.outputs.map((output) => ({ ...output })),
-    params: oscShapeA.def.params.map((paramDef) => ({ ...paramDef })),
+    params: oscShapeA.def.params.map((paramDef, i) => i === 0
+      ? { ...paramDef, max: 7, choices: ['sine1', 'sine2', 'sine3', 'sine4', 'tri saw', 'double saw', 'pulse', 'sym pulse'], morph: false }
+      : i === 1 ? { ...paramDef, min: 0.5, max: 0.99, default: 0.5 } : { ...paramDef }),
+  },
+  process(c, s) {
+    const { pitch, pm } = c.inp;
+    const base = (c.p.coarse ?? 0) / 12 + (c.p.fine ?? 0) / 1200;
+    const kind = Math.min(7, Math.max(0, Math.round(c.p.wave ?? 0)));
+    const shape = Math.min(0.99, Math.max(0.5, c.p.shape ?? 0.5));
+    const depth = c.p.pm ?? 0;
+    const lvl = c.p.level ?? 1;
+    const out = c.out.out;
+    for (let i = 0; i < c.n; i++) {
+      const f = C4 * Math.pow(2, pitch[i] + base);
+      const dt = Math.min(f / c.sr, 0.45);
+      s.phase += dt;
+      if (s.phase >= 1) s.phase -= 1;
+      let ph = s.phase + (depth * pm[i]) / (2 * Math.PI);
+      ph -= Math.floor(ph);
+      const amount = (shape - 0.5) / 0.49;
+      let v: number;
+      if (kind <= 3) {
+        v = Math.sin(2 * Math.PI * ph * (kind + 1));
+      } else if (kind === 4) {
+        const tri = wave(1, ph, dt);
+        const saw = wave(2, ph, dt);
+        v = tri * (1 - amount) + saw * amount;
+      } else if (kind === 5) {
+        const offset = amount * 0.25;
+        v = (wave(2, ph, dt) + wave(2, (ph + offset) % 1, dt)) * 0.5;
+      } else {
+        const pw = Math.min(0.99, Math.max(0.01, 1 - shape));
+        v = wave(3, ph, dt, pw);
+      }
+      out[i] = v * lvl;
+    }
   },
 };
 

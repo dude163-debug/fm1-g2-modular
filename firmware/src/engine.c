@@ -620,7 +620,8 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
                    clampi(shape_q <= 32768 ? shape_q : 65536 - shape_q, 655, 32768);
     uint32_t pw = (uint32_t)pw_q << 16, phase = nd->s.osc.phase, i;
     int32_t base = EF(nd, OSC_P_COARSE) / 12 + EF(nd, OSC_P_FINE) / 1200;
-    int32_t wave_q = variant == 0 || variant == 3 || variant == 4 || variant == 5 ? clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16) :
+    int32_t wave_q = variant == 5 ? clampi(EF(nd, OSC_P_WAVE), 0, 7 << 16) :
+                     variant == 0 || variant == 3 || variant == 4 ? clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16) :
                      clampi(EF(nd, OSC_P_WAVE), 0, (variant == 1 ? 4 : 5) << 16);
     int32_t kind = variant == 0 || variant == 3 || variant == 4 || variant == 5 ? wave_q >> 16 : (wave_q + 32768) >> 16, mix = 0;
     int32_t idx = EF(nd, OSC_P_PM), lvl = EF(nd, OSC_P_LEVEL);
@@ -646,7 +647,18 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
                 a += mul16(wave(kind + 1, ph, dt, pw) - a, mix);
         } else if (variant == 3) {
             a = wave(kind, ph, dt, pw);
-        } else if (variant == 4 || variant == 5) {
+        } else if (variant == 5) {
+            uint32_t amount = (uint32_t)(shape_q - 32768) * 65536u / 32113u;
+            if (kind <= 3)
+                a = sin_turn(ph * (uint32_t)(kind + 1));
+            else if (kind == 4)
+                a = wave(1, ph, dt, 0x80000000u) + mul16(wave(2, ph, dt, 0x80000000u) - wave(1, ph, dt, 0x80000000u), (int32_t)amount);
+            else if (kind == 5) {
+                uint32_t off = (uint32_t)(((uint64_t)amount * 0x40000000u) >> 16);
+                a = (wave(2, ph, dt, 0x80000000u) + wave(2, ph + off, dt, 0x80000000u)) / 2;
+            } else
+                a = wave(3, ph, dt, (uint32_t)clampi(65536 - shape_q, 655, 64881));
+        } else if (variant == 4) {
             uint32_t shape_pw = kind == 3 ? (uint32_t)clampi(65536 - shape_q, 655, 64881) : 0x80000000u;
             int32_t raw = wave(kind, ph, dt, shape_pw);
             /* cubic soft-fold approximation: Shape increases the distance
