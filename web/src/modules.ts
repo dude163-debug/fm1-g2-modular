@@ -208,7 +208,11 @@ const oscShapeA: ModuleImpl<{ phase: number }> = { ...osc,
       if (s.phase >= 1) s.phase -= 1;
       let ph = s.phase + (depth * pm[i]) / (2 * Math.PI);
       ph -= Math.floor(ph);
-      const raw = wave(kind, ph, dt, 0.5);
+      // On the G2 Shape oscillator, Shape=50% is a square; moving upward
+      // narrows the pulse (75%=25/75, 99%=1/99). This is especially audible
+      // on the square selection, where waveshaping alone would do nothing.
+      const pw = kind === 3 ? Math.min(0.99, Math.max(0.01, 1 - shape)) : 0.5;
+      const raw = wave(kind, ph, dt, pw);
       const hard = raw < 0 ? -Math.pow(Math.abs(raw), 1 - 0.85 * shape) : Math.pow(raw, 1 - 0.85 * shape);
       out[i] = (raw * (1 - shape) + hard * shape) * lvl;
     }

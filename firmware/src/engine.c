@@ -647,7 +647,8 @@ static void m_osc_variant(node_t *nd, uint32_t n, int variant)
         } else if (variant == 3) {
             a = wave(kind, ph, dt, pw);
         } else if (variant == 4) {
-            int32_t raw = wave(kind, ph, dt, 0x80000000u);
+            uint32_t shape_pw = kind == 3 ? (uint32_t)clampi(65536 - shape_q, 655, 64881) : 0x80000000u;
+            int32_t raw = wave(kind, ph, dt, shape_pw);
             /* cubic soft-fold approximation: Shape increases the distance
              * from the centre toward a sharper, more pulse-like waveform. */
             int32_t raw3 = mul16(mul16(raw, raw), raw);
