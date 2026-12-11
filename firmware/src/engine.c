@@ -688,6 +688,30 @@ static void m_osc(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 0); }
 static void m_osc_phase(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 3); }
 static void m_osc_shape_a(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 4); }
 static void m_osc_shape_b(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 5); }
+
+static void m_osc_dual(node_t *nd, uint32_t n)
+{
+    const sig_t *pitch = nd->in[0], *pw_in = nd->in[1], *phase_in = nd->in[2];
+    sig_t *out = nd->out[0];
+    uint32_t phase = nd->s.osc.phase, i;
+    int32_t base = EF(nd, 0) / 12 + EF(nd, 1) / 1200;
+    int32_t sqr = EF(nd, 2), saw = EF(nd, 3), sub = EF(nd, 4);
+    uint32_t pw = (uint32_t)clampi(EF(nd, 5), 655, 64881);
+    int32_t saw_phase = EF(nd, 6), soft = EF(nd, 7);
+    for (i = 0; i < n; i++) {
+        uint32_t dt = exp2_scale(INC_C4, pitch[i] + base), ph, sh;
+        if (dt > DT_MAX) dt = DT_MAX;
+        phase += dt; ph = phase;
+        uint32_t pwi = (uint32_t)clampi((int32_t)pw + (int32_t)(pw_in[i] >> 2), 655, 64881);
+        sh = ph + (uint32_t)(saw_phase << 16) + (uint32_t)(phase_in[i] >> 2);
+        int32_t pulse = wave(3, ph, dt, pwi);
+        int32_t sv = wave(2, sh, dt, 0x80000000u);
+        int32_t uv = wave(3, ph >> 1, dt >> 1, 0x80000000u);
+        if (soft) uv = mul16(uv, 45875);
+        out[i] = mul16(pulse, sqr) + mul16(sv, saw) + mul16(uv, sub);
+    }
+    nd->s.osc.phase = phase;
+}
 static void m_osc_b(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 1); }
 static void m_osc_d(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 2); }
 
@@ -1245,6 +1269,7 @@ static void process(node_t *nd, uint32_t n)
     case T_OSC_PHASE: m_osc_phase(nd, n); break;
     case T_OSC_SHAPE_A: m_osc_shape_a(nd, n); break;
     case T_OSC_SHAPE_B: m_osc_shape_b(nd, n); break;
+    case T_OSC_DUAL: m_osc_dual(nd, n); break;
     case T_OSC_B: m_osc_b(nd, n); break;
     case T_OSC_D: m_osc_d(nd, n); break;
     case T_LFO: m_lfo(nd, n); break;

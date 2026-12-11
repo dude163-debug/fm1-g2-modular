@@ -10,6 +10,7 @@ claim of binary G2 compatibility.
 | Osc Phase Mod (`OscPM`) | Osc Phase Mod | Dedicated phase-modulated oscillator with waveform, pitch, phase-depth, pulse-width, and level controls. The FM-1 implementation uses the incoming signal as a phase offset. |
 | Osc Shape A (`OscShpA`) | Osc Shape A | Continuous Shape control is approximated by waveshaping the selected oscillator waveform; pitch, PM, and level are retained. |
 | Osc Shape B (`OscShpB`) | Osc Shape B | Eight-wave approximation: Sine1–4, TriSaw, DoubleSaw, Pulse, and SymPulse. Shape spans 50–99%; DoubleSaw phase offset and pulse-width behavior are retained approximately. |
+| Osc Dual (`OscDual`) | Osc Dual | Pulse, saw, and suboctave-square layers with independent levels, pulse width, saw phase, and Soft suboctave control. Sync/tuning modes remain approximations. |
 | Osc B (`OscB`) | Osc B | Shapeable G2-style oscillator: sine, triangle, saw, pulse, and DualSaw. Shape controls asymmetric pulse width and DualSaw phase offset. |
 | Osc D (`OscD`) | Osc D | Compact fixed-wave oscillator: sine, triangle, saw, square, 25% pulse, and 10% pulse. Waveforms are discrete rather than morphing. |
 | Noise (`Noise`) | Noise | The noise source and level are mapped. G2 colour shaping is currently approximated as white noise. |

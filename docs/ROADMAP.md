@@ -30,6 +30,7 @@ flash is attempted.
 - [x] Osc Phase Mod with dedicated phase-modulation input and depth.
 - [x] Shape Osc A with a continuous timbral Shape control.
 - [x] Shape Osc B as a distinct converter/editor/firmware module.
+- [x] Dual Oscillator with pulse, saw, and suboctave layers.
 - [x] G2 Noise mapping.
 - [x] Envelope Multi mapping.
 - [x] Nord-style filter mapping.
@@ -39,7 +40,6 @@ flash is attempted.
 
 ## Phase 1 - Core G2 voice modules
 
-- [ ] Dual Oscillator.
 - [ ] Additional G2 noise/metallic oscillator variants.
 - [ ] G2 filter variants: Classic, Highpass, Multi-mode, Comb.
 - [ ] Additional envelope modes and curve behavior.

@@ -270,6 +270,39 @@ const oscShapeB: ModuleImpl<{ phase: number }> = { ...oscShapeA,
   },
 };
 
+const oscDual: ModuleImpl<{ phase: number }> = {
+  def: {
+    type: 'osc-dual', label: 'Osc Dual',
+    inputs: [control('pitch'), audio('pw'), audio('phase')],
+    outputs: [audio('out')],
+    params: [
+      param('coarse', -48, 48, 0, { step: 1, unit: 'st' }),
+      param('fine', -100, 100, 0, { step: 1, unit: 'ct' }),
+      param('sqrLevel', 0, 1, 1, { step: 0.01 }),
+      param('sawLevel', 0, 1, 0, { step: 0.01 }),
+      param('subLevel', 0, 1, 0, { step: 0.01 }),
+      param('pw', 0.01, 0.99, 0.5, { step: 0.01 }),
+      param('sawPhase', -0.5, 0.5, 0, { step: 0.01 }),
+      param('soft', 0, 1, 0, { step: 1, choices: ['off', 'on'] }),
+    ],
+  },
+  init: () => ({ phase: 0 }),
+  process(c, s) {
+    const base = (c.p.coarse ?? 0) / 12 + (c.p.fine ?? 0) / 1200;
+    const pw = c.p.pw ?? 0.5, sqr = c.p.sqrLevel ?? 1, saw = c.p.sawLevel ?? 0;
+    const sub = c.p.subLevel ?? 0, phaseMod = c.p.sawPhase ?? 0, soft = c.p.soft ?? 0;
+    for (let i = 0; i < c.n; i++) {
+      const f = C4 * Math.pow(2, c.inp.pitch[i] + base), dt = Math.min(f / c.sr, 0.45);
+      s.phase += dt; if (s.phase >= 1) s.phase -= 1;
+      const pulse = wave(3, s.phase, dt, Math.min(.99, Math.max(.01, pw + (c.inp.pw[i] || 0) * .25)));
+      let sh = s.phase + phaseMod + (c.inp.phase[i] || 0) * .25; sh -= Math.floor(sh);
+      const sawV = wave(2, sh, dt);
+      const subV = wave(3, s.phase * .5, Math.min(dt * .5, .45), .5) * (soft ? .65 : 1);
+      c.out.out[i] = pulse * sqr + sawV * saw + subV * sub;
+    }
+  },
+};
+
 // G2 Osc B is the shapeable oscillator: its fifth waveform is DualSaw and
 // the Shape control changes both pulse width and the DualSaw phase offset.
 const oscB: ModuleImpl<{ phase: number }> = { ...osc,
@@ -963,7 +996,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

@@ -9,6 +9,7 @@ MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "OscPM": "osc-phase", "OscPhaseMod": "osc-phase",
               "OscShapeA": "osc-shape-a", "OscShpA": "osc-shape-a",
               "OscShapeB": "osc-shape-b", "OscShpB": "osc-shape-b",
+              "OscDual": "osc-dual", "Dual": "osc-dual",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise", "EnvMulti": "env-multi"}
@@ -61,7 +62,15 @@ def convert(path: Path) -> dict:
         kind = MODULE_MAP[module.type.shortnm]
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
-        if kind in ("osc", "osc-phase", "osc-shape-a", "osc-shape-b", "osc-b", "osc-d"):
+        if kind == "osc-dual":
+            add = {"coarse": p.get("FreqCoarse", 64) - 64, "fine": (p.get("FreqFine", 64) - 64) * 0.8,
+                   "sqrLevel": _clamp(p.get("SqrLevel", 127) / 127, 0, 1),
+                   "sawLevel": _clamp(p.get("SawLevel", 0) / 127, 0, 1),
+                   "subLevel": _clamp(p.get("SubOctLevel", 0) / 127, 0, 1),
+                   "pw": _clamp(p.get("SqrPW", 64) / 127, .01, .99),
+                   "sawPhase": (p.get("SawPhase", 64) - 64) / 127,
+                   "soft": int(bool(p.get("Soft", 0)))}
+        elif kind in ("osc", "osc-phase", "osc-shape-a", "osc-shape-b", "osc-b", "osc-d"):
             if module.type.shortnm == "OscB":
                 g2_wave = p.get("Waveform", 0)
                 # Osc B: sine, triangle, saw, shapeable pulse, DualSaw.
