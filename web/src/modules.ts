@@ -145,6 +145,40 @@ const osc: ModuleImpl<{ phase: number }> = {
   },
 };
 
+// G2 Osc Phase Mod: a dedicated oscillator whose phase is driven by the PM
+// input.  Keeping it separate from the general Oscillator makes converted G2
+// patches readable and gives us a place to refine the G2 phase response.
+const oscPhase: ModuleImpl<{ phase: number }> = { ...osc,
+  def: {
+    ...osc.def,
+    type: 'osc-phase',
+    label: 'Osc Phase Mod',
+    inputs: osc.def.inputs.map((input) => ({ ...input })),
+    outputs: osc.def.outputs.map((output) => ({ ...output })),
+    params: osc.def.params.map((paramDef, i) => i === 0
+      ? { ...paramDef, choices: ['sine', 'triangle', 'saw', 'square'], morph: false }
+      : { ...paramDef }),
+  },
+  process(c, s) {
+    const { pitch, pm } = c.inp;
+    const base = (c.p.coarse ?? 0) / 12 + (c.p.fine ?? 0) / 1200;
+    const kind = Math.min(3, Math.max(0, Math.round(c.p.wave ?? 0)));
+    const depth = c.p.pm ?? 0;
+    const pw = Math.min(0.95, Math.max(0.05, c.p.pw ?? 0.5));
+    const lvl = c.p.level ?? 1;
+    const out = c.out.out;
+    for (let i = 0; i < c.n; i++) {
+      const f = C4 * Math.pow(2, pitch[i] + base);
+      const dt = Math.min(f / c.sr, 0.45);
+      s.phase += dt;
+      if (s.phase >= 1) s.phase -= 1;
+      let ph = s.phase + (depth * pm[i]) / (2 * Math.PI);
+      ph -= Math.floor(ph);
+      out[i] = wave(kind, ph, dt, pw) * lvl;
+    }
+  },
+};
+
 // G2 Osc B is the shapeable oscillator: its fifth waveform is DualSaw and
 // the Shape control changes both pulse width and the DualSaw phase offset.
 const oscB: ModuleImpl<{ phase: number }> = { ...osc,
@@ -838,7 +872,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

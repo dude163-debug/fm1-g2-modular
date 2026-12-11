@@ -3,10 +3,11 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 19
+#define N_TYPES 20
 enum {
     T_FM1,
     T_OSC,
+    T_OSC_PHASE,
     T_LFO,
     T_NOISE,
     T_CONST,
@@ -61,6 +62,34 @@ enum {
 #define OSC_NOUT 1
 #define OSC_NPAR 6
 #define OSC_CVBASE 2
+
+/* osc-phase: Osc Phase Mod */
+#define OSC_PHASE_I_PITCH 0
+#define OSC_PHASE_I_PM 1
+#define OSC_PHASE_I_P1 2
+#define OSC_PHASE_I_P2 3
+#define OSC_PHASE_O_OUT 0
+#define OSC_PHASE_P_WAVE 0
+#define OSC_PHASE_P_PW 1
+#define OSC_PHASE_P_COARSE 2
+#define OSC_PHASE_P_FINE 3
+#define OSC_PHASE_P_PM 4
+#define OSC_PHASE_P_LEVEL 5
+#define OSC_PHASE_NIN 4
+#define OSC_PHASE_NOUT 1
+#define OSC_PHASE_NPAR 6
+#define OSC_PHASE_CVBASE 2
+static const int32_t OSC_PHASE_MIN[] = {0, 3277, -3145728, -6553600, 0, 0};
+static const int32_t OSC_PHASE_MAX[] = {196608, 62259, 3145728, 6553600, 524288, 65536};
+static const int32_t OSC_PHASE_DEF[] = {0, 32768, 0, 0, 0, 52429};
+static const int32_t OSC_PHASE_INC[] = {65536, 655, 65536, 131072, 5243, 655};
+static const char *const OSC_PHASE_PN[] = {"WAVE", "PW", "COARSE", "FINE", "PM", "LEVEL"};
+static const char *const OSC_PHASE_INNAMES[] = {"PITCH", "PM", "P1", "P2"};
+static const uint8_t OSC_PHASE_LOG[] = {0, 0, 0, 0, 0, 0};
+static const char *const OSC_PHASE_UNIT[] = {"", "", "ST", "CT", "", ""};
+static const char *const OSC_PHASE_CH0[] = {"SINE", "TRIANGLE", "SAW", "SQUARE", 0};
+static const uint8_t OSC_PHASE_MORPH[] = {0, 0, 0, 0, 0, 0};
+static const char *const *const OSC_PHASE_CH[] = {OSC_PHASE_CH0, 0, 0, 0, 0, 0};
 
 /* lfo: LFO */
 #define LFO_I_CLK 0
@@ -521,6 +550,7 @@ static const char *const *const ENV_MULTI_CH[] = {0, 0, 0, 0, 0, 0, 0, 0};
 static const def_t DEFS[N_TYPES] = {
     {FM1_NIN, FM1_NOUT, FM1_NPAR, FM1_CVBASE, FM1_MIN, FM1_MAX, FM1_DEF, FM1_INC, "MAIN", FM1_PN, FM1_INNAMES, FM1_LOG, FM1_UNIT, FM1_CH, FM1_MORPH},   /* fm1 */
     {OSC_NIN, OSC_NOUT, OSC_NPAR, OSC_CVBASE, OSC_MIN, OSC_MAX, OSC_DEF, OSC_INC, "OSCILLATOR", OSC_PN, OSC_INNAMES, OSC_LOG, OSC_UNIT, OSC_CH, OSC_MORPH},   /* osc */
+    {OSC_PHASE_NIN, OSC_PHASE_NOUT, OSC_PHASE_NPAR, OSC_PHASE_CVBASE, OSC_PHASE_MIN, OSC_PHASE_MAX, OSC_PHASE_DEF, OSC_PHASE_INC, "OSC PHASE MOD", OSC_PHASE_PN, OSC_PHASE_INNAMES, OSC_PHASE_LOG, OSC_PHASE_UNIT, OSC_PHASE_CH, OSC_PHASE_MORPH},   /* osc-phase */
     {LFO_NIN, LFO_NOUT, LFO_NPAR, LFO_CVBASE, LFO_MIN, LFO_MAX, LFO_DEF, LFO_INC, "LFO", LFO_PN, LFO_INNAMES, LFO_LOG, LFO_UNIT, LFO_CH, LFO_MORPH},   /* lfo */
     {NOISE_NIN, NOISE_NOUT, NOISE_NPAR, NOISE_CVBASE, NOISE_MIN, NOISE_MAX, NOISE_DEF, NOISE_INC, "NOISE", NOISE_PN, NOISE_INNAMES, NOISE_LOG, NOISE_UNIT, NOISE_CH, NOISE_MORPH},   /* noise */
     {CONST_NIN, CONST_NOUT, CONST_NPAR, CONST_CVBASE, CONST_MIN, CONST_MAX, CONST_DEF, CONST_INC, "CONSTANT", CONST_PN, CONST_INNAMES, CONST_LOG, CONST_UNIT, CONST_CH, CONST_MORPH},   /* const */

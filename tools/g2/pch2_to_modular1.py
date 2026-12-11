@@ -6,6 +6,7 @@ from pathlib import Path
 from nord.g2.file import Pch2File
 
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
+              "OscPM": "osc-phase", "OscPhaseMod": "osc-phase",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise", "EnvMulti": "env-multi"}
@@ -58,20 +59,32 @@ def convert(path: Path) -> dict:
         kind = MODULE_MAP[module.type.shortnm]
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
-        if kind in ("osc", "osc-b", "osc-d"):
+        if kind in ("osc", "osc-phase", "osc-b", "osc-d"):
             if module.type.shortnm == "OscB":
                 g2_wave = p.get("Waveform", 0)
                 # Osc B: sine, triangle, saw, shapeable pulse, DualSaw.
                 wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4}.get(g2_wave, 0)
                 pulse_width = _clamp(p.get("Shape", 64) / 127, .05, .95)
-            else:
+            elif kind == "osc-d":
                 g2_wave = getattr(module.modes[0], "value", 0)
                 # G2 Osc D: six fixed waveforms selected in the editor.
                 wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}.get(g2_wave, 0)
                 pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
+            elif kind == "osc-phase":
+                # OscPM uses a fixed waveform selector in most G2 patches;
+                # retain it when present and map the dedicated PhaseMod
+                # amount to Modular-1's phase modulation depth.
+                g2_wave = getattr(module.modes[0], "value", 0) if getattr(module, "modes", None) else 0
+                wave = _clamp(g2_wave, 0, 3)
+                pulse_width = _clamp(p.get("PW", p.get("Shape", 64)) / 127, .05, .95)
+            else:
+                g2_wave = p.get("Waveform", getattr(module.modes[0], "value", 0) if getattr(module, "modes", None) else 0)
+                wave = _clamp(g2_wave, 0, 3)
+                pulse_width = _clamp(p.get("PW", p.get("Shape", 64)) / 127, .05, .95)
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
                    "pw": pulse_width,
+                   "pm": _clamp(p.get("PhaseMod", p.get("PM", 0)) / 16, 0, 8) if kind == "osc-phase" else 0,
                    "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
         elif kind == "lfo":
             g2_wave = getattr(module.modes[0], "value", 0)
@@ -110,7 +123,7 @@ def convert(path: Path) -> dict:
         else:
             add = {"level": .65}
         graph["modules"].append({"id": remap[old_id], "type": kind, "x": x, "y": y, "params": add})
-        if kind in ("osc", "osc-b", "osc-d"):
+        if kind in ("osc", "osc-phase", "osc-b", "osc-d"):
             graph["modules"][-1]["map"] = {"p1": ["fine"]}
             graph["modules"][-1]["att"] = [p.get("PitchMod", 0) / 200, 1]
 
