@@ -10,6 +10,7 @@ claim of binary G2 compatibility.
 | Osc B (`OscB`) | Osc B | Distinct editor/firmware identity using the shared oscillator DSP. Coarse/fine pitch, waveform, and shape/pulse width are mapped. Dual-saw is approximated as saw. |
 | Osc D (`OscD`) | Osc D | Distinct editor/firmware identity using the shared oscillator DSP. Coarse/fine pitch and waveform are mapped. |
 | Noise (`Noise`) | Noise | The noise source and level are mapped. G2 colour shaping is currently approximated as white noise. |
+| Envelope Multi (`EnvMulti`) | Envelope Multi | Four level/time stages are mapped to a gate-driven multi-stage envelope. G2 input, AM, sustain-mode, and curve variants remain approximations. |
 | LFO C (`LfoC`) | LFO | Rate and depth are retained. The current Modular-1 LFO uses its own waveform/range model. |
 | Envelope ADSR (`EnvADSR`) | ADSR | Attack, decay, sustain, release, and gate are retained. G2 shape/output-mode variants are approximated. |
 | Mixer 4-1A (`Mix4-1A`) | Mixer 4 | Four connected inputs are summed with equal initial levels. |

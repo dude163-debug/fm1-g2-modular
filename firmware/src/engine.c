@@ -190,6 +190,7 @@ typedef struct {
         struct { uint32_t seed; } noise;
         struct { uint32_t phase, noise_clock, arp; uint16_t lfsr; uint8_t step; } chip;
         struct { int32_t v; uint8_t stage, prev; } adsr;
+        struct { int32_t v; uint8_t stage, prev; } env_multi;
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
         struct { int16_t *buf; uint32_t w, t, seen, beat; uint32_t ring[DELAY_CLK_PPQN]; uint8_t prev; } dly;
         struct { int16_t *buf; uint16_t ci[4], ai[2]; int32_t lp[4]; } rev;
@@ -856,6 +857,35 @@ static void m_adsr(node_t *nd, uint32_t n)
     nd->s.adsr.prev = prev;
 }
 
+static void m_env_multi(node_t *nd, uint32_t n)
+{
+    const sig_t *gate = nd->in[ENV_MULTI_I_GATE];
+    sig_t *out = nd->out[ENV_MULTI_O_ENV];
+    int32_t v = nd->s.env_multi.v;
+    uint8_t stage = nd->s.env_multi.stage, prev = nd->s.env_multi.prev;
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        uint8_t g = gate[i] > 32768 ? 1 : 0;
+        if (g && !prev) { stage = 1; v = 0; }
+        else if (!g && prev) { stage = 0; v = 0; }
+        prev = g;
+        if (stage >= 1 && stage <= 4) {
+            uint32_t li = (uint32_t)(stage - 1) * 2u;
+            int32_t target = EF(nd, li) << 14;
+            int32_t rate = env_rate(EF(nd, li + 1u));
+            int32_t d = target - v;
+            v += mulq(d, rate, 30);
+            d = target - v;
+            if ((d < 0 ? -d : d) < 107374 && stage < 4)
+                stage++;
+        }
+        out[i] = v >> 14;
+    }
+    nd->s.env_multi.v = v;
+    nd->s.env_multi.stage = stage;
+    nd->s.env_multi.prev = prev;
+}
+
 static void m_vca(node_t *nd, uint32_t n)
 {
     const sig_t *in = nd->in[VCA_I_IN], *cv = nd->in[VCA_I_CV];
@@ -1157,6 +1187,7 @@ static void process(node_t *nd, uint32_t n)
     case T_CONST: m_const(nd, n); break;
     case T_SCALE: m_scale(nd, n); break;
     case T_ADSR: m_adsr(nd, n); break;
+    case T_ENV_MULTI: m_env_multi(nd, n); break;
     case T_VCA: m_vca(nd, n); break;
     case T_FILTER: m_filter(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;

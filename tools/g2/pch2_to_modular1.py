@@ -8,7 +8,7 @@ from nord.g2.file import Pch2File
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
-              "Noise": "noise"}
+              "Noise": "noise", "EnvMulti": "env-multi"}
 SUPPORTED = set(MODULE_MAP)
 
 
@@ -89,6 +89,11 @@ def convert(path: Path) -> dict:
                    "d": min(5, .022 * 2 ** (p.get("Decay", 0) / 11.17)),
                    "s": _clamp(p.get("Sustain", 127) / 127, 0, 1),
                    "r": min(5, .0048 * 2 ** (p.get("Release", 0) / 8.26))}
+        elif kind == "env-multi":
+            add = {}
+            for n in range(1, 5):
+                add[f"l{n}"] = _clamp(p.get(f"Level{n}", 64) / 127, 0, 1)
+                add[f"t{n}"] = min(5, .0005 * 2 ** (p.get(f"Time{n}", 0) / 17.8))
         elif kind == "filter":
             if p.get("FilterType", 0) != 0:
                 warnings.append(f"module {old_id}: filter mode approximated as low-pass")
@@ -127,7 +132,7 @@ def convert(path: Path) -> dict:
     for old_id, module in source.items():
         if module.type.shortnm == "OscC":
             panel_wire("pitch", old_id, "pitch")
-        elif module.type.shortnm == "EnvADSR":
+        elif module.type.shortnm in ("EnvADSR", "EnvMulti"):
             panel_wire("gate", old_id, "gate")
 
     out_map = {"Out": "out", "Env": "env"}

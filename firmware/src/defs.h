@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 18
+#define N_TYPES 19
 enum {
     T_FM1,
     T_OSC,
@@ -23,6 +23,7 @@ enum {
     T_OVERDRIVE,
     T_OSC_B,
     T_OSC_D,
+    T_ENV_MULTI,
 };
 
 /* fm1: Main */
@@ -486,6 +487,34 @@ static const char *const *const OVERDRIVE_CH[] = {0};
 #define OSC_D_CH OSC_CH
 #define OSC_D_MORPH OSC_MORPH
 
+/* env-multi: Envelope Multi */
+#define ENV_MULTI_I_GATE 0
+#define ENV_MULTI_I_P1 1
+#define ENV_MULTI_I_P2 2
+#define ENV_MULTI_O_ENV 0
+#define ENV_MULTI_P_L1 0
+#define ENV_MULTI_P_T1 1
+#define ENV_MULTI_P_L2 2
+#define ENV_MULTI_P_T2 3
+#define ENV_MULTI_P_L3 4
+#define ENV_MULTI_P_T3 5
+#define ENV_MULTI_P_L4 6
+#define ENV_MULTI_P_T4 7
+#define ENV_MULTI_NIN 3
+#define ENV_MULTI_NOUT 1
+#define ENV_MULTI_NPAR 8
+#define ENV_MULTI_CVBASE 1
+static const char *const ENV_MULTI_INNAMES[] = {"GATE", "P1", "P2"};
+static const int32_t ENV_MULTI_MIN[] = {0, 66, 0, 66, 0, 66, 0, 66};
+static const int32_t ENV_MULTI_MAX[] = {65536, 327680, 65536, 327680, 65536, 327680, 65536, 327680};
+static const int32_t ENV_MULTI_DEF[] = {65536, 13107, 39322, 13107, 39322, 13107, 39322, 13107};
+static const int32_t ENV_MULTI_INC[] = {655, 66, 655, 66, 655, 66, 655, 66};
+static const char *const ENV_MULTI_PN[] = {"L1", "T1", "L2", "T2", "L3", "T3", "L4", "T4"};
+static const uint8_t ENV_MULTI_LOG[] = {0, 0, 0, 0, 0, 0, 0, 0};
+static const char *const ENV_MULTI_UNIT[] = {"", "S", "", "S", "", "S", "", "S"};
+static const uint8_t ENV_MULTI_MORPH[] = {0, 0, 0, 0, 0, 0, 0, 0};
+static const char *const *const ENV_MULTI_CH[] = {0, 0, 0, 0, 0, 0, 0, 0};
+
 static const def_t DEFS[N_TYPES] = {
     {FM1_NIN, FM1_NOUT, FM1_NPAR, FM1_CVBASE, FM1_MIN, FM1_MAX, FM1_DEF, FM1_INC, "MAIN", FM1_PN, FM1_INNAMES, FM1_LOG, FM1_UNIT, FM1_CH, FM1_MORPH},   /* fm1 */
     {OSC_NIN, OSC_NOUT, OSC_NPAR, OSC_CVBASE, OSC_MIN, OSC_MAX, OSC_DEF, OSC_INC, "OSCILLATOR", OSC_PN, OSC_INNAMES, OSC_LOG, OSC_UNIT, OSC_CH, OSC_MORPH},   /* osc */
@@ -505,4 +534,5 @@ static const def_t DEFS[N_TYPES] = {
     {OVERDRIVE_NIN, OVERDRIVE_NOUT, OVERDRIVE_NPAR, OVERDRIVE_CVBASE, OVERDRIVE_MIN, OVERDRIVE_MAX, OVERDRIVE_DEF, OVERDRIVE_INC, "OVERDRIVE", OVERDRIVE_PN, OVERDRIVE_INNAMES, OVERDRIVE_LOG, OVERDRIVE_UNIT, OVERDRIVE_CH, OVERDRIVE_MORPH},   /* overdrive */
     {OSC_B_NIN, OSC_B_NOUT, OSC_B_NPAR, OSC_B_CVBASE, OSC_B_MIN, OSC_B_MAX, OSC_B_DEF, OSC_B_INC, "OSC B", OSC_B_PN, OSC_B_INNAMES, OSC_B_LOG, OSC_B_UNIT, OSC_B_CH, OSC_B_MORPH},   /* osc-b */
     {OSC_D_NIN, OSC_D_NOUT, OSC_D_NPAR, OSC_D_CVBASE, OSC_D_MIN, OSC_D_MAX, OSC_D_DEF, OSC_D_INC, "OSC D", OSC_D_PN, OSC_D_INNAMES, OSC_D_LOG, OSC_D_UNIT, OSC_D_CH, OSC_D_MORPH},   /* osc-d */
+    {ENV_MULTI_NIN, ENV_MULTI_NOUT, ENV_MULTI_NPAR, ENV_MULTI_CVBASE, ENV_MULTI_MIN, ENV_MULTI_MAX, ENV_MULTI_DEF, ENV_MULTI_INC, "ENVELOPE MULTI", ENV_MULTI_PN, ENV_MULTI_INNAMES, ENV_MULTI_LOG, ENV_MULTI_UNIT, ENV_MULTI_CH, ENV_MULTI_MORPH},   /* env-multi */
 };

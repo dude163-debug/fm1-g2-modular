@@ -470,6 +470,35 @@ const adsr: ModuleImpl<AdsrState> = {
   },
 };
 
+interface EnvMultiState { stage: number; v: number; prev: number; }
+
+const envMulti: ModuleImpl<EnvMultiState> = {
+  def: {
+    type: 'env-multi', label: 'Envelope Multi', inputs: [gate('gate')], outputs: [control('env')],
+    params: [1, 2, 3, 4].flatMap((n) => [
+      param(`l${n}`, 0, 1, n === 1 ? 1 : 0.6, { step: 0.01 }),
+      param(`t${n}`, 0.001, 5, 0.2, { unit: 's', step: 0.001 }),
+    ]),
+  },
+  init: () => ({ stage: 0, v: 0, prev: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const g = c.inp.gate[i] > 0.5 ? 1 : 0;
+      if (g && !s.prev) { s.stage = 1; s.v = 0; }
+      else if (!g && s.prev) { s.stage = 0; s.v = 0; }
+      s.prev = g;
+      if (s.stage > 0) {
+        const n = s.stage;
+        const target = c.p[`l${n}`] ?? 0;
+        const time = c.p[`t${n}`] ?? 0.2;
+        s.v += (target - s.v) * (1 - Math.exp(-4.6 / Math.max(time * c.sr, 1)));
+        if (Math.abs(target - s.v) < 1e-4 && s.stage < 4) s.stage++;
+      }
+      c.out.env[i] = s.v;
+    }
+  },
+};
+
 const vca: ModuleImpl<null> = {
   def: {
     type: 'vca',
@@ -733,7 +762,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD];
+const ALL = [fm1, osc, lfo, noise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
