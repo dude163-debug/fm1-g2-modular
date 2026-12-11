@@ -145,8 +145,8 @@ const osc: ModuleImpl<{ phase: number }> = {
   },
 };
 
-// G2 keeps Osc B and Osc D as distinct module identities even though their
-// first FM-1 implementation uses the same band-limited oscillator core.
+// G2 Osc B is the shapeable oscillator: its fifth waveform is DualSaw and
+// the Shape control changes both pulse width and the DualSaw phase offset.
 const oscB: ModuleImpl<{ phase: number }> = { ...osc,
   // Clone the definition arrays: the common pin-expansion pass appends p1/p2
   // to each module's inputs, so aliases must not share Osc A's arrays.
@@ -156,9 +156,46 @@ const oscB: ModuleImpl<{ phase: number }> = { ...osc,
     label: 'Osc B',
     inputs: osc.def.inputs.map((input) => ({ ...input })),
     outputs: osc.def.outputs.map((output) => ({ ...output })),
-    params: osc.def.params.map((paramDef) => ({ ...paramDef })),
+    params: osc.def.params.map((paramDef, i) => i === 0
+      ? { ...paramDef, max: 4, step: 1, choices: ['sine', 'triangle', 'saw', 'pulse', 'dual saw'], morph: false }
+      : { ...paramDef }),
+  },
+  process(c, s) {
+    const { pitch, pm } = c.inp;
+    const shape = Math.min(0.99, Math.max(0.01, c.p.pw ?? 0.5));
+    const base = (c.p.coarse ?? 0) / 12 + (c.p.fine ?? 0) / 1200;
+    const kind = Math.min(4, Math.max(0, Math.round(c.p.wave ?? 0)));
+    const idx = c.p.pm ?? 0;
+    const lvl = c.p.level ?? 1;
+    const pulse = Math.min(0.5, shape <= 0.5 ? shape : 1 - shape);
+    const out = c.out.out;
+    for (let i = 0; i < c.n; i++) {
+      const f = C4 * Math.pow(2, pitch[i] + base);
+      const dt = Math.min(f / c.sr, 0.45);
+      s.phase += dt;
+      if (s.phase >= 1) s.phase -= 1;
+      let ph = s.phase;
+      if (idx > 0) {
+        ph += (idx * pm[i]) / (2 * Math.PI);
+        ph -= Math.floor(ph);
+      }
+      let a: number;
+      if (kind === 3) {
+        a = wave(3, ph, dt, pulse);
+      } else if (kind === 4) {
+        const offset = (shape - 0.5) * 0.5;
+        a = (wave(2, ph, dt, 0.5) + wave(2, ph + offset - Math.floor(ph + offset), dt, 0.5)) * 0.5;
+      } else {
+        a = wave(kind, ph, dt, 0.5);
+      }
+      out[i] = a * lvl;
+    }
   },
 };
+
+// G2 Osc D is the compact, preselected-waveform oscillator. Unlike the
+// morphing base oscillator it selects one of six fixed waves, including the
+// 25% and 10% pulse variants.
 const oscD: ModuleImpl<{ phase: number }> = { ...osc,
   def: {
     ...osc.def,
@@ -166,7 +203,30 @@ const oscD: ModuleImpl<{ phase: number }> = { ...osc,
     label: 'Osc D',
     inputs: osc.def.inputs.map((input) => ({ ...input })),
     outputs: osc.def.outputs.map((output) => ({ ...output })),
-    params: osc.def.params.map((paramDef) => ({ ...paramDef })),
+    params: osc.def.params.map((paramDef, i) => i === 0
+      ? { ...paramDef, max: 5, step: 1, choices: ['sine', 'triangle', 'saw', 'square', 'pulse 25%', 'pulse 10%'], morph: false }
+      : { ...paramDef }),
+  },
+  process(c, s) {
+    const { pitch, pm } = c.inp;
+    const base = (c.p.coarse ?? 0) / 12 + (c.p.fine ?? 0) / 1200;
+    const kind = Math.min(5, Math.max(0, Math.round(c.p.wave ?? 0)));
+    const idx = c.p.pm ?? 0;
+    const lvl = c.p.level ?? 1;
+    const pw = kind === 4 ? 0.25 : kind === 5 ? 0.1 : 0.5;
+    const out = c.out.out;
+    for (let i = 0; i < c.n; i++) {
+      const f = C4 * Math.pow(2, pitch[i] + base);
+      const dt = Math.min(f / c.sr, 0.45);
+      s.phase += dt;
+      if (s.phase >= 1) s.phase -= 1;
+      let ph = s.phase;
+      if (idx > 0) {
+        ph += (idx * pm[i]) / (2 * Math.PI);
+        ph -= Math.floor(ph);
+      }
+      out[i] = wave(kind >= 4 ? 3 : kind, ph, dt, pw) * lvl;
+    }
   },
 };
 

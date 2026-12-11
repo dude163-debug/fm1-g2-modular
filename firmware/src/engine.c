@@ -107,6 +107,15 @@ static int32_t wave(int32_t kind, uint32_t ph, uint32_t dt, uint32_t pw)
     }
 }
 
+/* G2 Osc B's DualSaw: two band-limited saws with a shape-controlled phase
+ * offset. Shape 50% is unison; Shape 99% is approximately 90 degrees. */
+static int32_t dual_saw(uint32_t ph, uint32_t dt, uint32_t shape)
+{
+    int32_t offset = ((int32_t)shape - 32768) << 15; /* Q16 shape -> turn fraction */
+    uint32_t ph2 = ph + (uint32_t)offset;
+    return (wave(2, ph, dt, 0x80000000u) + wave(2, ph2, dt, 0x80000000u)) / 2;
+}
+
 
 /* log2 of a Q16 value (or of any positive integer: the offset cancels in ratios), Q16 */
 static int32_t log2_q16(uint32_t x)
@@ -600,17 +609,25 @@ static void m_fm1(node_t *nd, uint32_t n)
     }
 }
 
-static void m_osc(node_t *nd, uint32_t n)
+static void m_osc_variant(node_t *nd, uint32_t n, int variant)
 {
     const sig_t *pitch = nd->in[OSC_I_PITCH], *pm = nd->in[OSC_I_PM];
     sig_t *out = nd->out[OSC_O_OUT];
-    int32_t pw_q = clampi(EF(nd, OSC_P_PW), 3277, 62259);                  /* 0.05 .. 0.95 */
+    int32_t shape_q = variant == 0 ? clampi(EF(nd, OSC_P_PW), 3277, 62259) :
+                      clampi(EF(nd, OSC_P_PW), 655, 64881);                /* G2 Shape: 1..99% */
+    int32_t pw_q = variant == 0 ? shape_q :
+                   clampi(shape_q <= 32768 ? shape_q : 65536 - shape_q, 655, 32768);
     uint32_t pw = (uint32_t)pw_q << 16, phase = nd->s.osc.phase, i;
     int32_t base = EF(nd, OSC_P_COARSE) / 12 + EF(nd, OSC_P_FINE) / 1200;
-    int32_t morph = clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16), kind = morph >> 16, mix, idx = EF(nd, OSC_P_PM), lvl = EF(nd, OSC_P_LEVEL);
-    if (kind > 2)
-        kind = 2;
-    mix = morph - (kind << 16);                                            /* 0 sine .. 1 triangle .. 2 saw .. 3 square: crossfaded in between */
+    int32_t wave_q = variant == 0 ? clampi(EF(nd, OSC_P_WAVE), 0, 3 << 16) :
+                     clampi(EF(nd, OSC_P_WAVE), 0, (variant == 1 ? 4 : 5) << 16);
+    int32_t kind = variant == 0 ? wave_q >> 16 : (wave_q + 32768) >> 16, mix = 0;
+    int32_t idx = EF(nd, OSC_P_PM), lvl = EF(nd, OSC_P_LEVEL);
+    if (variant == 0) {
+        if (kind > 2)
+            kind = 2;
+        mix = wave_q - (kind << 16);                                        /* base oscillator morphs between waves */
+    }
     for (i = 0; i < n; i++) {
         uint32_t dt = exp2_scale(INC_C4, pitch[i] + base), ph;
         if (dt > DT_MAX)
@@ -619,15 +636,30 @@ static void m_osc(node_t *nd, uint32_t n)
         ph = phase;
         if (idx > 0)
             ph += (uint32_t)(((int64_t)mul16(idx, pm[i]) * TURN_PER_RAD) >> 16);
-        int32_t a = wave(kind, ph, dt, pw);
-        if (mix == ENG_ONE)
-            a = wave(kind + 1, ph, dt, pw);
-        else if (mix)
-            a += mul16(wave(kind + 1, ph, dt, pw) - a, mix);
+        int32_t a;
+        if (variant == 0) {
+            a = wave(kind, ph, dt, pw);
+            if (mix == ENG_ONE)
+                a = wave(kind + 1, ph, dt, pw);
+            else if (mix)
+                a += mul16(wave(kind + 1, ph, dt, pw) - a, mix);
+        } else if (variant == 1 && kind == 4) {
+            a = dual_saw(ph, dt, (uint32_t)shape_q);
+        } else if (variant == 1 && kind == 3) {
+            a = wave(3, ph, dt, pw);
+        } else if (variant == 2 && kind >= 4) {
+            a = wave(3, ph, dt, kind == 4 ? 16384u << 16 : 6554u << 16);
+        } else {
+            a = wave(kind, ph, dt, 0x80000000u);
+        }
         out[i] = mul16(a, lvl);
     }
     nd->s.osc.phase = phase;
 }
+
+static void m_osc(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 0); }
+static void m_osc_b(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 1); }
+static void m_osc_d(node_t *nd, uint32_t n) { m_osc_variant(nd, n, 2); }
 
 static const uint32_t CHIP_DUTY[4] = {0x20000000u, 0x40000000u, 0x80000000u, 0xC0000000u};   /* pulse 12.5, 25, 50, 75 % */
 
@@ -1180,8 +1212,8 @@ static void process(node_t *nd, uint32_t n)
     switch (nd->type) {
     case T_FM1: m_fm1(nd, n); break;
     case T_OSC: m_osc(nd, n); break;
-    case T_OSC_B: m_osc(nd, n); break;
-    case T_OSC_D: m_osc(nd, n); break;
+    case T_OSC_B: m_osc_b(nd, n); break;
+    case T_OSC_D: m_osc_d(nd, n); break;
     case T_LFO: m_lfo(nd, n); break;
     case T_NOISE: m_noise(nd, n); break;
     case T_CONST: m_const(nd, n); break;

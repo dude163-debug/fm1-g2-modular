@@ -456,36 +456,39 @@ static const char *const OVERDRIVE_UNIT[] = {""};
 static const uint8_t OVERDRIVE_MORPH[] = {0};
 static const char *const *const OVERDRIVE_CH[] = {0};
 
-/* osc-b and osc-d reuse the oscillator DSP and parameter ranges while keeping
- * distinct type identities for readable G2 patch graphs. */
+/* Osc B: shapeable pulse and DualSaw, matching the G2's five fixed waves. */
 #define OSC_B_NIN OSC_NIN
 #define OSC_B_NOUT OSC_NOUT
 #define OSC_B_NPAR OSC_NPAR
 #define OSC_B_CVBASE OSC_CVBASE
-#define OSC_B_MIN OSC_MIN
-#define OSC_B_MAX OSC_MAX
-#define OSC_B_DEF OSC_DEF
-#define OSC_B_INC OSC_INC
+static const int32_t OSC_B_MIN[] = {0, 3277, -3145728, -6553600, 0, 0};
+static const int32_t OSC_B_MAX[] = {262144, 62259, 3145728, 6553600, 524288, 65536};
+static const int32_t OSC_B_DEF[] = {0, 32768, 0, 0, 0, 52429};
+static const int32_t OSC_B_INC[] = {16384, 655, 65536, 131072, 5243, 655};
 #define OSC_B_PN OSC_PN
 #define OSC_B_INNAMES OSC_INNAMES
 #define OSC_B_LOG OSC_LOG
 #define OSC_B_UNIT OSC_UNIT
-#define OSC_B_CH OSC_CH
-#define OSC_B_MORPH OSC_MORPH
+static const char *const OSC_B_CH0[] = {"SINE", "TRIANGLE", "SAW", "PULSE", "DUALSAW", 0};
+static const uint8_t OSC_B_MORPH[] = {0, 0, 0, 0, 0, 0};
+static const char *const *const OSC_B_CH[] = {OSC_B_CH0, 0, 0, 0, 0, 0};
+
+/* Osc D: compact preselected oscillator with six fixed waves. */
 #define OSC_D_NIN OSC_NIN
 #define OSC_D_NOUT OSC_NOUT
 #define OSC_D_NPAR OSC_NPAR
 #define OSC_D_CVBASE OSC_CVBASE
-#define OSC_D_MIN OSC_MIN
-#define OSC_D_MAX OSC_MAX
-#define OSC_D_DEF OSC_DEF
-#define OSC_D_INC OSC_INC
+static const int32_t OSC_D_MIN[] = {0, 3277, -3145728, -6553600, 0, 0};
+static const int32_t OSC_D_MAX[] = {327680, 62259, 3145728, 6553600, 524288, 65536};
+static const int32_t OSC_D_DEF[] = {0, 32768, 0, 0, 0, 52429};
+static const int32_t OSC_D_INC[] = {13107, 655, 65536, 131072, 5243, 655};
 #define OSC_D_PN OSC_PN
 #define OSC_D_INNAMES OSC_INNAMES
 #define OSC_D_LOG OSC_LOG
 #define OSC_D_UNIT OSC_UNIT
-#define OSC_D_CH OSC_CH
-#define OSC_D_MORPH OSC_MORPH
+static const char *const OSC_D_CH0[] = {"SINE", "TRIANGLE", "SAW", "SQUARE", "PULSE25", "PULSE10", 0};
+static const uint8_t OSC_D_MORPH[] = {0, 0, 0, 0, 0, 0};
+static const char *const *const OSC_D_CH[] = {OSC_D_CH0, 0, 0, 0, 0, 0};
 
 /* env-multi: Envelope Multi */
 #define ENV_MULTI_I_GATE 0

@@ -61,18 +61,14 @@ def convert(path: Path) -> dict:
         if kind in ("osc", "osc-b", "osc-d"):
             if module.type.shortnm == "OscB":
                 g2_wave = p.get("Waveform", 0)
-                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 2}.get(g2_wave, 0)
+                # Osc B: sine, triangle, saw, shapeable pulse, DualSaw.
+                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4}.get(g2_wave, 0)
                 pulse_width = _clamp(p.get("Shape", 64) / 127, .05, .95)
-                if g2_wave == 4:
-                    warnings.append(f"module {old_id}: G2 dual-saw approximated as saw")
             else:
                 g2_wave = getattr(module.modes[0], "value", 0)
-                # G2 Osc C/D: 0 sine, 1 triangle, 2 saw, 3 square, 4/5
-                # narrow pulses. Modular-1 uses square plus pulse width.
-                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 3, 5: 3}.get(g2_wave, 0)
+                # G2 Osc D: six fixed waveforms selected in the editor.
+                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}.get(g2_wave, 0)
                 pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
-                if g2_wave in (4, 5):
-                    warnings.append(f"module {old_id}: G2 pulse waveform approximated as square")
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
                    "pw": pulse_width,
