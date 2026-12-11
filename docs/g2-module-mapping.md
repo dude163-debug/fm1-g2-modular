@@ -7,6 +7,9 @@ claim of binary G2 compatibility.
 | G2 module | Modular-1 block | Current treatment |
 | --- | --- | --- |
 | Osc C (`OscC`) | Oscillator | Coarse/fine pitch, level, saw mode, and pitch modulation are retained. Other waveforms need explicit waveform-table mapping. |
+| Osc B (`OscB`) | Oscillator | Coarse/fine pitch, waveform, and shape/pulse width are mapped to the shared oscillator. Dual-saw is approximated as saw. |
+| Osc D (`OscD`) | Oscillator | Coarse/fine pitch and waveform are mapped to the shared oscillator. |
+| Noise (`Noise`) | Noise | The noise source and level are mapped. G2 colour shaping is currently approximated as white noise. |
 | LFO C (`LfoC`) | LFO | Rate and depth are retained. The current Modular-1 LFO uses its own waveform/range model. |
 | Envelope ADSR (`EnvADSR`) | ADSR | Attack, decay, sustain, release, and gate are retained. G2 shape/output-mode variants are approximated. |
 | Mixer 4-1A (`Mix4-1A`) | Mixer 4 | Four connected inputs are summed with equal initial levels. |

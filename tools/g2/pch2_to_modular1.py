@@ -7,7 +7,8 @@ from nord.g2.file import Pch2File
 
 MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
-              "Overdrive": "overdrive"}
+              "Overdrive": "overdrive", "OscB": "osc", "OscD": "osc",
+              "Noise": "noise"}
 SUPPORTED = set(MODULE_MAP)
 
 
@@ -58,14 +59,20 @@ def convert(path: Path) -> dict:
         p = _params(module)
         x, y = _position(module, ordinal % 5, ordinal // 5)
         if kind == "osc":
-            g2_wave = getattr(module.modes[0], "value", 0)
-            # G2 Osc C: 0 sine, 1 triangle, 2 saw, 3 square, 4/5 narrow
-            # pulses. Modular-1 has no pulse-width mode on this block, so
-            # narrow pulses are approximated by its square wave.
-            wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 3, 5: 3}.get(g2_wave, 0)
-            pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
-            if g2_wave in (4, 5):
-                warnings.append(f"module {old_id}: G2 pulse waveform approximated as square")
+            if module.type.shortnm == "OscB":
+                g2_wave = p.get("Waveform", 0)
+                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 2}.get(g2_wave, 0)
+                pulse_width = _clamp(p.get("Shape", 64) / 127, .05, .95)
+                if g2_wave == 4:
+                    warnings.append(f"module {old_id}: G2 dual-saw approximated as saw")
+            else:
+                g2_wave = getattr(module.modes[0], "value", 0)
+                # G2 Osc C/D: 0 sine, 1 triangle, 2 saw, 3 square, 4/5
+                # narrow pulses. Modular-1 uses square plus pulse width.
+                wave = {0: 0, 1: 1, 2: 2, 3: 3, 4: 3, 5: 3}.get(g2_wave, 0)
+                pulse_width = {4: 0.25, 5: 0.10}.get(g2_wave, 0.5)
+                if g2_wave in (4, 5):
+                    warnings.append(f"module {old_id}: G2 pulse waveform approximated as square")
             add = {"wave": wave, "coarse": p.get("FreqCoarse", 64) - 64,
                    "fine": (p.get("FreqFine", 64) - 64) * 0.8,
                    "pw": pulse_width,
@@ -93,6 +100,10 @@ def convert(path: Path) -> dict:
                    "cvamt": _clamp(p.get("PitchMod", 0) / 24, 0, 4)}
         elif kind == "overdrive":
             add = {"amount": _clamp(p.get("Amount", 0) / 127, 0, 1)}
+        elif kind == "noise":
+            add = {"level": 0.7}
+            if p.get("Color", 0):
+                warnings.append(f"module {old_id}: G2 noise color approximated as white noise")
         elif kind == "mixer":
             add = {"l1": .25, "l2": .25, "l3": .25, "l4": .25}
         else:
