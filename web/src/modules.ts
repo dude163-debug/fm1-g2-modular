@@ -687,6 +687,48 @@ const levConv: ModuleImpl<null> = {
   },
 };
 
+type LogicState = { prev: boolean; count: number; remain: number };
+const gate: ModuleImpl<null> = {
+  def: { type: 'gate', label: 'Gate', inputs: [control('in')], outputs: [control('out')], params: [param('threshold', -1, 1, 0, { step: 0.01 })] },
+  init: () => null,
+  process(c) { const t = c.p.threshold ?? 0; for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] > t ? 1 : 0; },
+};
+
+const logicInv: ModuleImpl<null> = {
+  def: { type: 'logic-inv', label: 'Logic Inverter', inputs: [control('in')], outputs: [control('out')], params: [] },
+  init: () => null,
+  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] > 0.5 ? 0 : 1; },
+};
+
+const pulse: ModuleImpl<LogicState> = {
+  def: { type: 'pulse', label: 'Pulse', inputs: [control('trig')], outputs: [control('out')], params: [param('time', 1, 1000, 10, { unit: 'ms', step: 1 })] },
+  init: () => ({ prev: false, count: 0, remain: 0 }),
+  process(c, s) {
+    const length = Math.max(1, Math.round(c.sr * (c.p.time ?? 10) / 1000));
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.trig[i] > 0.5;
+      if (hi && !s.prev) s.remain = length;
+      s.prev = hi;
+      c.out.out[i] = s.remain > 0 ? 1 : 0;
+      if (s.remain > 0) s.remain--;
+    }
+  },
+};
+
+const clockDivider: ModuleImpl<LogicState> = {
+  def: { type: 'clock-divider', label: 'Clock Divider', inputs: [control('clk')], outputs: [control('out')], params: [param('div', 1, 16, 2, { step: 1 })] },
+  init: () => ({ prev: false, count: 0, remain: 0 }),
+  process(c, s) {
+    const div = Math.max(1, Math.round(c.p.div ?? 2));
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.clk[i] > 0.5;
+      c.out.out[i] = 0;
+      if (hi && !s.prev && ++s.count >= div) { s.count = 0; c.out.out[i] = 1; }
+      s.prev = hi;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1181,7 +1223,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gate, logicInv, pulse, clockDivider];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

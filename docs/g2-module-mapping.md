@@ -31,6 +31,10 @@ claim of binary G2 compatibility.
 | Level Amp (`LevAmp`) | Lev Amp | FM-1 stateless gain/attenuation utility, limited to ×0.25..×4. |
 | Level Add (`LevAdd`) | Lev Add | Adds a modulated offset with a bounded amount control. |
 | Level Converter (`LevConv`) | Lev Conv | Converts bipolar/positive/negative signal polarity, including inverted forms. |
+| Gate | Gate | Strict thresholded control-rate gate output. |
+| Logic Inverter | Logic Inverter | Strict digital inversion, separate from analog polarity conversion. |
+| Pulse | Pulse | Rising-edge triggered pulse with bounded millisecond duration. |
+| Clock Divider | Clock Divider | Counts rising clock edges and emits a pulse at the selected division. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future

@@ -13,7 +13,7 @@ MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "Mix4-1A": "mixer", "FltNord": "filter", "2-Out": "output",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise", "EnvMulti": "env-multi"}
-MODULE_MAP.update({"MetallicNoise": "metal-noise", "FilterLowpass": "g2-filter", "FilterHighpass": "g2-hpf", "FilterMulti": "g2-mmf", "FilterClassic": "g2-classic", "FilterComb": "g2-cmb-filter", "LevAmp": "lev-amp", "LevAdd": "lev-add", "LevConv": "lev-conv"})
+MODULE_MAP.update({"MetallicNoise": "metal-noise", "FilterLowpass": "g2-filter", "FilterHighpass": "g2-hpf", "FilterMulti": "g2-mmf", "FilterClassic": "g2-classic", "FilterComb": "g2-cmb-filter", "LevAmp": "lev-amp", "LevAdd": "lev-add", "LevConv": "lev-conv", "Gate": "gate", "LogicInv": "logic-inv", "Pulse": "pulse", "ClockDiv": "clock-divider"})
 SUPPORTED = set(MODULE_MAP)
 
 

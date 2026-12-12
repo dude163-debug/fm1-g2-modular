@@ -201,6 +201,7 @@ typedef struct {
         struct { int32_t v; uint8_t stage, prev; } adsr;
         struct { int32_t v; uint8_t stage, prev; } env_multi;
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
+        struct { uint8_t prev; uint16_t count; uint32_t remain; } logic;
         struct { int16_t *buf; uint32_t w, t, seen, beat; uint32_t ring[DELAY_CLK_PPQN]; uint8_t prev; } dly;
         struct { int16_t *buf; uint16_t ci[4], ai[2]; int32_t lp[4]; } rev;
     } s;
@@ -1215,6 +1216,49 @@ static void m_lev_conv(node_t *nd, uint32_t n)
     }
 }
 
+static void m_gate(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[GATE_I_IN]; sig_t *out = nd->out[GATE_O_OUT];
+    int32_t threshold = EF(nd, GATE_P_THRESHOLD); uint32_t i;
+    for (i = 0; i < n; i++) out[i] = in[i] > threshold ? ENG_ONE : 0;
+}
+
+static void m_logic_inv(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LOGIC_INV_I_IN]; sig_t *out = nd->out[LOGIC_INV_O_OUT]; uint32_t i;
+    for (i = 0; i < n; i++) out[i] = in[i] > ENG_ONE / 2 ? 0 : ENG_ONE;
+}
+
+static void m_pulse(node_t *nd, uint32_t n)
+{
+    const sig_t *trig = nd->in[PULSE_I_TRIG]; sig_t *out = nd->out[PULSE_O_OUT];
+    uint32_t remain = nd->s.logic.remain, length = (uint32_t)(((int64_t)EF(nd, PULSE_P_TIME) * ENG_SR) / (1000 * ENG_ONE));
+    uint8_t prev = nd->s.logic.prev; uint32_t i;
+    if (!length) length = 1;
+    for (i = 0; i < n; i++) {
+        int hi = trig[i] > ENG_ONE / 2;
+        if (hi && !prev) remain = length;
+        prev = (uint8_t)hi;
+        out[i] = remain ? ENG_ONE : 0;
+        if (remain) remain--;
+    }
+    nd->s.logic.remain = remain; nd->s.logic.prev = prev;
+}
+
+static void m_clock_divider(node_t *nd, uint32_t n)
+{
+    const sig_t *clk = nd->in[CLOCK_DIVIDER_I_CLK]; sig_t *out = nd->out[CLOCK_DIVIDER_O_OUT];
+    uint32_t div = (uint32_t)((EF(nd, CLOCK_DIVIDER_P_DIV) + ENG_ONE / 2) >> 16), count = nd->s.logic.count; uint8_t prev = nd->s.logic.prev; uint32_t i;
+    if (!div) div = 1;
+    for (i = 0; i < n; i++) {
+        int hi = clk[i] > ENG_ONE / 2;
+        out[i] = 0;
+        if (hi && !prev && ++count >= div) { count = 0; out[i] = ENG_ONE; }
+        prev = (uint8_t)hi;
+    }
+    nd->s.logic.count = (uint16_t)count; nd->s.logic.prev = prev;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1465,6 +1509,10 @@ static void process(node_t *nd, uint32_t n)
     case T_LEV_AMP: m_lev_amp(nd, n); break;
     case T_LEV_ADD: m_lev_add(nd, n); break;
     case T_LEV_CONV: m_lev_conv(nd, n); break;
+    case T_GATE: m_gate(nd, n); break;
+    case T_LOGIC_INV: m_logic_inv(nd, n); break;
+    case T_PULSE: m_pulse(nd, n); break;
+    case T_CLOCK_DIVIDER: m_clock_divider(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

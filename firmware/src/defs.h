@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 33
+#define N_TYPES 37
 enum {
     T_FM1,
     T_OSC,
@@ -38,6 +38,10 @@ enum {
     T_LEV_AMP,
     T_LEV_ADD,
     T_LEV_CONV,
+    T_GATE,
+    T_LOGIC_INV,
+    T_PULSE,
+    T_CLOCK_DIVIDER,
 };
 
 /* fm1: Main */
@@ -380,6 +384,47 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define LEV_CONV_NPAR 1
 #define LEV_CONV_CVBASE 1
 
+/* gate: Gate */
+#define GATE_I_IN 0
+#define GATE_I_P1 1
+#define GATE_I_P2 2
+#define GATE_O_OUT 0
+#define GATE_P_THRESHOLD 0
+#define GATE_NIN 3
+#define GATE_NOUT 1
+#define GATE_NPAR 1
+#define GATE_CVBASE 1
+
+/* logic-inv: Logic Inverter */
+#define LOGIC_INV_I_IN 0
+#define LOGIC_INV_O_OUT 0
+#define LOGIC_INV_NIN 1
+#define LOGIC_INV_NOUT 1
+#define LOGIC_INV_NPAR 0
+#define LOGIC_INV_CVBASE 0
+
+/* pulse: Pulse */
+#define PULSE_I_TRIG 0
+#define PULSE_I_P1 1
+#define PULSE_I_P2 2
+#define PULSE_O_OUT 0
+#define PULSE_P_TIME 0
+#define PULSE_NIN 3
+#define PULSE_NOUT 1
+#define PULSE_NPAR 1
+#define PULSE_CVBASE 1
+
+/* clock-divider: Clock Divider */
+#define CLOCK_DIVIDER_I_CLK 0
+#define CLOCK_DIVIDER_I_P1 1
+#define CLOCK_DIVIDER_I_P2 2
+#define CLOCK_DIVIDER_O_OUT 0
+#define CLOCK_DIVIDER_P_DIV 0
+#define CLOCK_DIVIDER_NIN 3
+#define CLOCK_DIVIDER_NOUT 1
+#define CLOCK_DIVIDER_NPAR 1
+#define CLOCK_DIVIDER_CVBASE 1
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -706,6 +751,37 @@ static const char *const LEV_CONV_UNIT[] = {""};
 static const char *const LEV_CONV_CH0[] = {"BIP", "POS", "NEG", "BIP INV", "POS INV", "NEG INV", 0};
 static const uint8_t LEV_CONV_MORPH[] = {0};
 static const char *const *const LEV_CONV_CH[] = {LEV_CONV_CH0};
+static const char *const GATE_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t GATE_MIN[] = {-65536};
+static const int32_t GATE_MAX[] = {65536};
+static const int32_t GATE_DEF[] = {0};
+static const int32_t GATE_INC[] = {655};
+static const char *const GATE_PN[] = {"THRESHOLD"};
+static const uint8_t GATE_LOG[] = {0};
+static const char *const GATE_UNIT[] = {""};
+static const uint8_t GATE_MORPH[] = {0};
+static const char *const *const GATE_CH[] = {0};
+static const char *const LOGIC_INV_INNAMES[] = {"IN"};
+static const char *const PULSE_INNAMES[] = {"TRIG", "P1", "P2"};
+static const int32_t PULSE_MIN[] = {66};
+static const int32_t PULSE_MAX[] = {65536000};
+static const int32_t PULSE_DEF[] = {655360};
+static const int32_t PULSE_INC[] = {65536};
+static const char *const PULSE_PN[] = {"TIME"};
+static const uint8_t PULSE_LOG[] = {0};
+static const char *const PULSE_UNIT[] = {"MS"};
+static const uint8_t PULSE_MORPH[] = {0};
+static const char *const *const PULSE_CH[] = {0};
+static const char *const CLOCK_DIVIDER_INNAMES[] = {"CLK", "P1", "P2"};
+static const int32_t CLOCK_DIVIDER_MIN[] = {65536};
+static const int32_t CLOCK_DIVIDER_MAX[] = {1048576};
+static const int32_t CLOCK_DIVIDER_DEF[] = {131072};
+static const int32_t CLOCK_DIVIDER_INC[] = {65536};
+static const char *const CLOCK_DIVIDER_PN[] = {"DIV"};
+static const uint8_t CLOCK_DIVIDER_LOG[] = {0};
+static const char *const CLOCK_DIVIDER_UNIT[] = {""};
+static const uint8_t CLOCK_DIVIDER_MORPH[] = {0};
+static const char *const *const CLOCK_DIVIDER_CH[] = {0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -879,4 +955,8 @@ static const def_t DEFS[N_TYPES] = {
     {LEV_AMP_NIN, LEV_AMP_NOUT, LEV_AMP_NPAR, LEV_AMP_CVBASE, LEV_AMP_MIN, LEV_AMP_MAX, LEV_AMP_DEF, LEV_AMP_INC, "LEV AMP", LEV_AMP_PN, LEV_AMP_INNAMES, LEV_AMP_LOG, LEV_AMP_UNIT, LEV_AMP_CH, LEV_AMP_MORPH},   /* lev-amp */
     {LEV_ADD_NIN, LEV_ADD_NOUT, LEV_ADD_NPAR, LEV_ADD_CVBASE, LEV_ADD_MIN, LEV_ADD_MAX, LEV_ADD_DEF, LEV_ADD_INC, "LEV ADD", LEV_ADD_PN, LEV_ADD_INNAMES, LEV_ADD_LOG, LEV_ADD_UNIT, LEV_ADD_CH, LEV_ADD_MORPH},   /* lev-add */
     {LEV_CONV_NIN, LEV_CONV_NOUT, LEV_CONV_NPAR, LEV_CONV_CVBASE, LEV_CONV_MIN, LEV_CONV_MAX, LEV_CONV_DEF, LEV_CONV_INC, "LEV CONV", LEV_CONV_PN, LEV_CONV_INNAMES, LEV_CONV_LOG, LEV_CONV_UNIT, LEV_CONV_CH, LEV_CONV_MORPH},   /* lev-conv */
+    {GATE_NIN, GATE_NOUT, GATE_NPAR, GATE_CVBASE, GATE_MIN, GATE_MAX, GATE_DEF, GATE_INC, "GATE", GATE_PN, GATE_INNAMES, GATE_LOG, GATE_UNIT, GATE_CH, GATE_MORPH},   /* gate */
+    {LOGIC_INV_NIN, LOGIC_INV_NOUT, LOGIC_INV_NPAR, LOGIC_INV_CVBASE, 0, 0, 0, 0, "LOGIC INVERTER", 0, LOGIC_INV_INNAMES, 0, 0, 0, 0},   /* logic-inv */
+    {PULSE_NIN, PULSE_NOUT, PULSE_NPAR, PULSE_CVBASE, PULSE_MIN, PULSE_MAX, PULSE_DEF, PULSE_INC, "PULSE", PULSE_PN, PULSE_INNAMES, PULSE_LOG, PULSE_UNIT, PULSE_CH, PULSE_MORPH},   /* pulse */
+    {CLOCK_DIVIDER_NIN, CLOCK_DIVIDER_NOUT, CLOCK_DIVIDER_NPAR, CLOCK_DIVIDER_CVBASE, CLOCK_DIVIDER_MIN, CLOCK_DIVIDER_MAX, CLOCK_DIVIDER_DEF, CLOCK_DIVIDER_INC, "CLOCK DIVIDER", CLOCK_DIVIDER_PN, CLOCK_DIVIDER_INNAMES, CLOCK_DIVIDER_LOG, CLOCK_DIVIDER_UNIT, CLOCK_DIVIDER_CH, CLOCK_DIVIDER_MORPH},   /* clock-divider */
 };

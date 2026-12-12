@@ -132,10 +132,10 @@ FM-1 DSP independently from documented behavior and test patches.
 
 ### Logic and clock utilities
 
-- [ ] Gate: threshold/boolean gate with clean digital output.
-- [ ] Logic Inverter: strict gate inversion, separate from analog `Lev Conv`.
-- [ ] Pulse: edge-triggered pulse generator with a bounded pulse time.
-- [ ] Clock Divider: divide incoming clock edges by selectable ratios.
+- [x] Gate: threshold/boolean gate with clean digital output.
+- [x] Logic Inverter: strict gate inversion, separate from analog `Lev Conv`.
+- [x] Pulse: edge-triggered pulse generator with a bounded pulse time.
+- [x] Clock Divider: divide incoming clock edges by selectable ratios.
 - [ ] Logic Delay: clock/gate delay with a small FM-1-safe timing range.
 - [ ] Basic counters: 8 Counter and Binary Counter if the memory budget allows.
 
