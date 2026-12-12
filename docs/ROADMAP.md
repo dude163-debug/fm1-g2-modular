@@ -36,6 +36,12 @@ flash is attempted.
 - [x] G2 Noise mapping.
 - [x] Envelope Multi mapping.
 - [x] Nord-style filter mapping.
+- [x] G2 lowpass, highpass, and multimode filter variants with FM-1-safe
+  resonance feedback.
+- [x] G2 frequency comb filter, while retaining the original delay-style comb
+  as `CMB2`.
+- [x] FM-1 resource budget indicator for modules, cables, delay/comb buffers,
+  and reverb.
 - [x] Overdrive module and converter path.
 - [x] Preset bank and FM-1 knob matrix support inherited from Modular-1.
 - [x] Module selection and LCD parameter paging inherited from Modular-1.
@@ -43,13 +49,38 @@ flash is attempted.
 ## Phase 1 - Core G2 voice modules
 
 - [ ] Additional G2 noise/metallic oscillator variants.
-- [ ] G2 filter variants: Classic, Highpass, Multi-mode, Comb.
+- [ ] Classic lowpass filter with FM-1-safe resonance and slope choices.
 - [ ] Additional envelope modes and curve behavior.
 - [ ] LFO A/B/C differences and sync behavior.
 
 Acceptance: each module appears in the editor dropdown, survives a converted
 patch, renders in the browser, builds in firmware CI, and has a documented
 approximation level.
+
+## G2Alike-informed FM-1 features
+
+These are design patterns we can reproduce without copying G2Alike source.
+They are deliberately limited to features that make sense on the FM-1 or in
+the companion editor.
+
+- [ ] Capability matrix for every module: browser DSP, firmware DSP, `.pch2`
+  conversion, parameter count, and approximation notes.
+- [ ] Patch diagnostics view showing unsupported modules, approximations, and
+  FM-1 resource usage before a patch is flashed.
+- [ ] Compact performance view with the current patch name, four assigned
+  macros, active variation, and a small signal-flow summary.
+- [ ] Explicit macro/performance assignments for cutoff, resonance, drive,
+  envelope amount, oscillator mix, and effect depth.
+- [ ] Host/editor automation model for the browser companion, kept separate
+  from the FM-1 firmware protocol so it cannot increase firmware memory use.
+- [ ] Four-slot patch comparison and safe copy of parameters between slots,
+  implemented through the existing preset/patch format.
+- [ ] Portable reference patches that demonstrate each approximation and its
+  expected G2-style sound.
+
+Out of scope for the FM-1 port: a full G2 canvas renderer on the hardware,
+unlimited polyphony, arbitrary VST hosting, and binary-compatible G2 DSP. A
+desktop VST/editor can be considered later as a separate companion project.
 
 ## Phase 2 - Utilities and modulation
 
@@ -80,6 +111,8 @@ approximation level.
 - [ ] G2-style variations/morph snapshots.
 - [ ] Controlled mutate/randomize operation with parameter locks.
 - [ ] Performance templates for common knob assignments.
+- [ ] Patch diagnostics and capability report before Send/Store on FM-1.
+- [ ] Four-slot compare/copy workflow in the browser editor.
 
 ## Release gates
 
@@ -94,4 +127,6 @@ Before flashing hardware:
 
 ## Current next step
 
-Validate **Osc Shape B**, then begin the G2 filter variants.
+Finish the filter phase by implementing and validating **Classic**, then add
+the capability matrix and pre-flash diagnostics before expanding into utility
+modules.
