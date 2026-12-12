@@ -126,7 +126,7 @@ FM-1 DSP independently from documented behavior and test patches.
 ## Phase 2 - Utilities and modulation
 
 - [ ] Level multiplier, modulator, and envelope follower.
-- [ ] Switches, multiplexers, sample/track-and-hold.
+- [x] Switch and sample/track-and-hold utilities with bounded state.
 - [ ] Quantizers, scalers, glide, pitch tracker, and zero-crossing utilities.
 - [ ] Random generators and clocked random modules.
 

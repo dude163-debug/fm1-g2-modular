@@ -729,6 +729,27 @@ const clockDivider: ModuleImpl<LogicState> = {
   },
 };
 
+const switchModule: ModuleImpl<null> = {
+  def: { type: 'switch', label: 'Switch', inputs: [audio('a'), audio('b'), control('sel')], outputs: [audio('out')], params: [] },
+  init: () => null,
+  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.sel[i] > 0.5 ? c.inp.b[i] : c.inp.a[i]; },
+};
+
+type HoldState = { held: number; prev: boolean };
+const sampleHold: ModuleImpl<HoldState> = {
+  def: { type: 'sample-hold', label: 'Sample/Track Hold', inputs: [audio('in'), control('trig')], outputs: [control('out')], params: [param('mode', 0, 1, 0, { step: 1, choices: ['sample', 'track'] })] },
+  init: () => ({ held: 0, prev: false }),
+  process(c, s) {
+    const track = Math.round(c.p.mode ?? 0) >= 1;
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.trig[i] > 0.5;
+      if (track ? hi : hi && !s.prev) s.held = c.inp.in[i];
+      s.prev = hi;
+      c.out.out[i] = s.held;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1223,7 +1244,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

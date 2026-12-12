@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 37
+#define N_TYPES 39
 enum {
     T_FM1,
     T_OSC,
@@ -42,6 +42,8 @@ enum {
     T_LOGIC_INV,
     T_PULSE,
     T_CLOCK_DIVIDER,
+    T_SWITCH,
+    T_SAMPLE_HOLD,
 };
 
 /* fm1: Main */
@@ -425,6 +427,28 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define CLOCK_DIVIDER_NPAR 1
 #define CLOCK_DIVIDER_CVBASE 1
 
+/* switch: Switch */
+#define SWITCH_I_A 0
+#define SWITCH_I_B 1
+#define SWITCH_I_SEL 2
+#define SWITCH_O_OUT 0
+#define SWITCH_NIN 3
+#define SWITCH_NOUT 1
+#define SWITCH_NPAR 0
+#define SWITCH_CVBASE -1
+
+/* sample-hold: Sample/Track Hold */
+#define SAMPLE_HOLD_I_IN 0
+#define SAMPLE_HOLD_I_TRIG 1
+#define SAMPLE_HOLD_I_P1 2
+#define SAMPLE_HOLD_I_P2 3
+#define SAMPLE_HOLD_O_OUT 0
+#define SAMPLE_HOLD_P_MODE 0
+#define SAMPLE_HOLD_NIN 4
+#define SAMPLE_HOLD_NOUT 1
+#define SAMPLE_HOLD_NPAR 1
+#define SAMPLE_HOLD_CVBASE 2
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -782,6 +806,18 @@ static const uint8_t CLOCK_DIVIDER_LOG[] = {0};
 static const char *const CLOCK_DIVIDER_UNIT[] = {""};
 static const uint8_t CLOCK_DIVIDER_MORPH[] = {0};
 static const char *const *const CLOCK_DIVIDER_CH[] = {0};
+static const char *const SWITCH_INNAMES[] = {"A", "B", "SEL"};
+static const char *const SAMPLE_HOLD_INNAMES[] = {"IN", "TRIG", "P1", "P2"};
+static const int32_t SAMPLE_HOLD_MIN[] = {0};
+static const int32_t SAMPLE_HOLD_MAX[] = {65536};
+static const int32_t SAMPLE_HOLD_DEF[] = {0};
+static const int32_t SAMPLE_HOLD_INC[] = {65536};
+static const char *const SAMPLE_HOLD_PN[] = {"MODE"};
+static const uint8_t SAMPLE_HOLD_LOG[] = {0};
+static const char *const SAMPLE_HOLD_UNIT[] = {""};
+static const char *const SAMPLE_HOLD_CH0[] = {"SAMPLE", "TRACK", 0};
+static const uint8_t SAMPLE_HOLD_MORPH[] = {0};
+static const char *const *const SAMPLE_HOLD_CH[] = {SAMPLE_HOLD_CH0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -959,4 +995,6 @@ static const def_t DEFS[N_TYPES] = {
     {LOGIC_INV_NIN, LOGIC_INV_NOUT, LOGIC_INV_NPAR, LOGIC_INV_CVBASE, 0, 0, 0, 0, "LOGIC INVERTER", 0, LOGIC_INV_INNAMES, 0, 0, 0, 0},   /* logic-inv */
     {PULSE_NIN, PULSE_NOUT, PULSE_NPAR, PULSE_CVBASE, PULSE_MIN, PULSE_MAX, PULSE_DEF, PULSE_INC, "PULSE", PULSE_PN, PULSE_INNAMES, PULSE_LOG, PULSE_UNIT, PULSE_CH, PULSE_MORPH},   /* pulse */
     {CLOCK_DIVIDER_NIN, CLOCK_DIVIDER_NOUT, CLOCK_DIVIDER_NPAR, CLOCK_DIVIDER_CVBASE, CLOCK_DIVIDER_MIN, CLOCK_DIVIDER_MAX, CLOCK_DIVIDER_DEF, CLOCK_DIVIDER_INC, "CLOCK DIVIDER", CLOCK_DIVIDER_PN, CLOCK_DIVIDER_INNAMES, CLOCK_DIVIDER_LOG, CLOCK_DIVIDER_UNIT, CLOCK_DIVIDER_CH, CLOCK_DIVIDER_MORPH},   /* clock-divider */
+    {SWITCH_NIN, SWITCH_NOUT, SWITCH_NPAR, SWITCH_CVBASE, 0, 0, 0, 0, "SWITCH", 0, SWITCH_INNAMES, 0, 0, 0, 0},   /* switch */
+    {SAMPLE_HOLD_NIN, SAMPLE_HOLD_NOUT, SAMPLE_HOLD_NPAR, SAMPLE_HOLD_CVBASE, SAMPLE_HOLD_MIN, SAMPLE_HOLD_MAX, SAMPLE_HOLD_DEF, SAMPLE_HOLD_INC, "SAMPLE/TRACK HOLD", SAMPLE_HOLD_PN, SAMPLE_HOLD_INNAMES, SAMPLE_HOLD_LOG, SAMPLE_HOLD_UNIT, SAMPLE_HOLD_CH, SAMPLE_HOLD_MORPH},   /* sample-hold */
 };
