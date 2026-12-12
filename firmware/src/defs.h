@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 30
+#define N_TYPES 33
 enum {
     T_FM1,
     T_OSC,
@@ -35,6 +35,9 @@ enum {
     T_G2_CMB,
     T_G2_CMB_FILTER,
     T_G2_CLASSIC,
+    T_LEV_AMP,
+    T_LEV_ADD,
+    T_LEV_CONV,
 };
 
 /* fm1: Main */
@@ -343,6 +346,40 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define G2_CLASSIC_NPAR 4
 #define G2_CLASSIC_CVBASE 2
 
+/* lev-amp: Lev Amp */
+#define LEV_AMP_I_IN 0
+#define LEV_AMP_I_P1 1
+#define LEV_AMP_I_P2 2
+#define LEV_AMP_O_OUT 0
+#define LEV_AMP_P_GAIN 0
+#define LEV_AMP_NIN 3
+#define LEV_AMP_NOUT 1
+#define LEV_AMP_NPAR 1
+#define LEV_AMP_CVBASE 1
+
+/* lev-add: Lev Add */
+#define LEV_ADD_I_IN 0
+#define LEV_ADD_I_OFFSET 1
+#define LEV_ADD_I_P1 2
+#define LEV_ADD_I_P2 3
+#define LEV_ADD_O_OUT 0
+#define LEV_ADD_P_AMOUNT 0
+#define LEV_ADD_NIN 4
+#define LEV_ADD_NOUT 1
+#define LEV_ADD_NPAR 1
+#define LEV_ADD_CVBASE 2
+
+/* lev-conv: Lev Conv */
+#define LEV_CONV_I_IN 0
+#define LEV_CONV_I_P1 1
+#define LEV_CONV_I_P2 2
+#define LEV_CONV_O_OUT 0
+#define LEV_CONV_P_MODE 0
+#define LEV_CONV_NIN 3
+#define LEV_CONV_NOUT 1
+#define LEV_CONV_NPAR 1
+#define LEV_CONV_CVBASE 1
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -638,6 +675,37 @@ static const char *const G2_CLASSIC_CH2[] = {"12", "18", "24", 0};
 static const char *const G2_CLASSIC_CH[] = {0};
 static const uint8_t G2_CLASSIC_MORPH[] = {0, 0, 0, 0};
 static const char *const *const G2_CLASSIC_CHOICE[] = {0, 0, G2_CLASSIC_CH2, 0};
+static const char *const LEV_AMP_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t LEV_AMP_MIN[] = {16384};
+static const int32_t LEV_AMP_MAX[] = {262144};
+static const int32_t LEV_AMP_DEF[] = {65536};
+static const int32_t LEV_AMP_INC[] = {655};
+static const char *const LEV_AMP_PN[] = {"GAIN"};
+static const uint8_t LEV_AMP_LOG[] = {0};
+static const char *const LEV_AMP_UNIT[] = {""};
+static const uint8_t LEV_AMP_MORPH[] = {0};
+static const char *const *const LEV_AMP_CH[] = {0};
+static const char *const LEV_ADD_INNAMES[] = {"IN", "OFFSET", "P1", "P2"};
+static const int32_t LEV_ADD_MIN[] = {-65536};
+static const int32_t LEV_ADD_MAX[] = {65536};
+static const int32_t LEV_ADD_DEF[] = {0};
+static const int32_t LEV_ADD_INC[] = {655};
+static const char *const LEV_ADD_PN[] = {"AMOUNT"};
+static const uint8_t LEV_ADD_LOG[] = {0};
+static const char *const LEV_ADD_UNIT[] = {""};
+static const uint8_t LEV_ADD_MORPH[] = {0};
+static const char *const *const LEV_ADD_CH[] = {0};
+static const char *const LEV_CONV_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t LEV_CONV_MIN[] = {0};
+static const int32_t LEV_CONV_MAX[] = {327680};
+static const int32_t LEV_CONV_DEF[] = {0};
+static const int32_t LEV_CONV_INC[] = {65536};
+static const char *const LEV_CONV_PN[] = {"MODE"};
+static const uint8_t LEV_CONV_LOG[] = {0};
+static const char *const LEV_CONV_UNIT[] = {""};
+static const char *const LEV_CONV_CH0[] = {"BIP", "POS", "NEG", "BIP INV", "POS INV", "NEG INV", 0};
+static const uint8_t LEV_CONV_MORPH[] = {0};
+static const char *const *const LEV_CONV_CH[] = {LEV_CONV_CH0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -808,4 +876,7 @@ static const def_t DEFS[N_TYPES] = {
     {G2_CMB_NIN, G2_CMB_NOUT, G2_CMB_NPAR, G2_CMB_CVBASE, G2_CMB_MIN, G2_CMB_MAX, G2_CMB_DEF, G2_CMB_INC, "G2 CMB", G2_CMB_PN, G2_CMB_INNAMES, G2_CMB_LOG, G2_CMB_UNIT, G2_CMB_CH, G2_CMB_MORPH},   /* g2-cmb */
     {G2_CMB_FILTER_NIN, G2_CMB_FILTER_NOUT, G2_CMB_FILTER_NPAR, G2_CMB_FILTER_CVBASE, G2_CMB_FILTER_MIN, G2_CMB_FILTER_MAX, G2_CMB_FILTER_DEF, G2_CMB_FILTER_INC, "G2 CMB FILTER", G2_CMB_FILTER_PN, G2_CMB_FILTER_INNAMES, G2_CMB_FILTER_LOG, G2_CMB_FILTER_UNIT, G2_CMB_FILTER_CH, G2_CMB_FILTER_MORPH},   /* g2-cmb-filter */
     {G2_CLASSIC_NIN, G2_CLASSIC_NOUT, G2_CLASSIC_NPAR, G2_CLASSIC_CVBASE, G2_CLASSIC_MIN, G2_CLASSIC_MAX, G2_CLASSIC_DEF, G2_CLASSIC_INC, "G2 CLASSIC", G2_CLASSIC_PN, G2_CLASSIC_INNAMES, G2_CLASSIC_LOG, G2_CLASSIC_UNIT, G2_CLASSIC_CHOICE, G2_CLASSIC_MORPH},   /* g2-classic */
+    {LEV_AMP_NIN, LEV_AMP_NOUT, LEV_AMP_NPAR, LEV_AMP_CVBASE, LEV_AMP_MIN, LEV_AMP_MAX, LEV_AMP_DEF, LEV_AMP_INC, "LEV AMP", LEV_AMP_PN, LEV_AMP_INNAMES, LEV_AMP_LOG, LEV_AMP_UNIT, LEV_AMP_CH, LEV_AMP_MORPH},   /* lev-amp */
+    {LEV_ADD_NIN, LEV_ADD_NOUT, LEV_ADD_NPAR, LEV_ADD_CVBASE, LEV_ADD_MIN, LEV_ADD_MAX, LEV_ADD_DEF, LEV_ADD_INC, "LEV ADD", LEV_ADD_PN, LEV_ADD_INNAMES, LEV_ADD_LOG, LEV_ADD_UNIT, LEV_ADD_CH, LEV_ADD_MORPH},   /* lev-add */
+    {LEV_CONV_NIN, LEV_CONV_NOUT, LEV_CONV_NPAR, LEV_CONV_CVBASE, LEV_CONV_MIN, LEV_CONV_MAX, LEV_CONV_DEF, LEV_CONV_INC, "LEV CONV", LEV_CONV_PN, LEV_CONV_INNAMES, LEV_CONV_LOG, LEV_CONV_UNIT, LEV_CONV_CH, LEV_CONV_MORPH},   /* lev-conv */
 };

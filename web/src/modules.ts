@@ -660,6 +660,33 @@ const scale: ModuleImpl<null> = {
   },
 };
 
+// Compact G2 Level-group utilities. They are intentionally separate from the
+// existing Scale and VCA modules so converted G2 patches retain their signal
+// semantics and names.
+const levAmp: ModuleImpl<null> = {
+  def: { type: 'lev-amp', label: 'Lev Amp', inputs: [audio('in')], outputs: [audio('out')], params: [param('gain', 0.25, 4, 1, { step: 0.01 })] },
+  init: () => null,
+  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] * (c.p.gain ?? 1); },
+};
+
+const levAdd: ModuleImpl<null> = {
+  def: { type: 'lev-add', label: 'Lev Add', inputs: [audio('in'), control('offset')], outputs: [audio('out')], params: [param('amount', -1, 1, 0, { step: 0.01 })] },
+  init: () => null,
+  process(c) { for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] + (c.inp.offset[i] ?? 0) * (c.p.amount ?? 0); },
+};
+
+const levConv: ModuleImpl<null> = {
+  def: { type: 'lev-conv', label: 'Lev Conv', inputs: [audio('in')], outputs: [audio('out')], params: [param('mode', 0, 5, 0, { step: 1, choices: ['bip', 'pos', 'neg', 'bip inv', 'pos inv', 'neg inv'] })] },
+  init: () => null,
+  process(c) {
+    const mode = Math.round(c.p.mode ?? 0);
+    for (let i = 0; i < c.n; i++) {
+      const x = c.inp.in[i], pos = Math.max(0, x), neg = Math.min(0, x);
+      c.out.out[i] = mode === 1 ? pos : mode === 2 ? neg : mode === 3 ? -x : mode === 4 ? -pos : mode === 5 ? -neg : x;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1154,7 +1181,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

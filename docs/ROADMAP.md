@@ -42,6 +42,7 @@ flash is attempted.
   as `CMB2`.
 - [x] FM-1 resource budget indicator for modules, cables, delay/comb buffers,
   and reverb.
+- [x] Level-group foundation: Lev Amp, Lev Add, and Lev Conv.
 - [x] Overdrive module and converter path.
 - [x] Preset bank and FM-1 knob matrix support inherited from Modular-1.
 - [x] Module selection and LCD parameter paging inherited from Modular-1.
@@ -124,8 +125,7 @@ FM-1 DSP independently from documented behavior and test patches.
 
 ## Phase 2 - Utilities and modulation
 
-- [ ] Level add, converter, amplifier, multiplier, modulator, and envelope
-  follower.
+- [ ] Level multiplier, modulator, and envelope follower.
 - [ ] Switches, multiplexers, sample/track-and-hold.
 - [ ] Quantizers, scalers, glide, pitch tracker, and zero-crossing utilities.
 - [ ] Random generators and clocked random modules.

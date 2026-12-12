@@ -1191,6 +1191,30 @@ static void m_g2_classic(node_t *nd, uint32_t n)
     nd->s.flt.ic1 = lp; nd->s.flt.ic2 = lp2;
 }
 
+static void m_lev_amp(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LEV_AMP_I_IN]; sig_t *out = nd->out[LEV_AMP_O_OUT];
+    int32_t gain = EF(nd, LEV_AMP_P_GAIN); uint32_t i;
+    for (i = 0; i < n; i++) out[i] = mul16(in[i], gain);
+}
+
+static void m_lev_add(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LEV_ADD_I_IN], *off = nd->in[LEV_ADD_I_OFFSET];
+    sig_t *out = nd->out[LEV_ADD_O_OUT]; int32_t amount = EF(nd, LEV_ADD_P_AMOUNT); uint32_t i;
+    for (i = 0; i < n; i++) out[i] = in[i] + mul16(off[i], amount);
+}
+
+static void m_lev_conv(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LEV_CONV_I_IN]; sig_t *out = nd->out[LEV_CONV_O_OUT];
+    int32_t mode = EF(nd, LEV_CONV_P_MODE) >> 16; uint32_t i;
+    for (i = 0; i < n; i++) {
+        int32_t x = in[i], pos = x > 0 ? x : 0, neg = x < 0 ? x : 0;
+        out[i] = mode == 1 ? pos : mode == 2 ? neg : mode == 3 ? -x : mode == 4 ? -pos : mode == 5 ? -neg : x;
+    }
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1438,6 +1462,9 @@ static void process(node_t *nd, uint32_t n)
     case T_G2_HPF: m_g2_hpf(nd, n); break;
     case T_G2_MMF: m_g2_mmf(nd, n); break;
     case T_G2_CLASSIC: m_g2_classic(nd, n); break;
+    case T_LEV_AMP: m_lev_amp(nd, n); break;
+    case T_LEV_ADD: m_lev_add(nd, n); break;
+    case T_LEV_CONV: m_lev_conv(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

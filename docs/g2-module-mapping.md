@@ -28,6 +28,9 @@ claim of binary G2 compatibility.
 | Mixer 4-1A (`Mix4-1A`) | Mixer 4 | Four connected inputs are summed with equal initial levels. |
 | Filter Nord (`FltNord`) | Filter | Frequency, resonance, keyboard tracking, and envelope CV amount are retained. The current filter exposes its own LP12/LP24/BP/HP outputs. |
 | Overdrive | Overdrive | Amount is translated to a controllable soft-clipping stage. G2 type and shape variants remain approximations. |
+| Level Amp (`LevAmp`) | Lev Amp | FM-1 stateless gain/attenuation utility, limited to ×0.25..×4. |
+| Level Add (`LevAdd`) | Lev Add | Adds a modulated offset with a bounded amount control. |
+| Level Converter (`LevConv`) | Lev Conv | Converts bipolar/positive/negative signal polarity, including inverted forms. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future
