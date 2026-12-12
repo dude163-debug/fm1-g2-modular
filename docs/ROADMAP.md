@@ -82,6 +82,46 @@ Out of scope for the FM-1 port: a full G2 canvas renderer on the hardware,
 unlimited polyphony, arbitrary VST hosting, and binary-compatible G2 DSP. A
 desktop VST/editor can be considered later as a separate companion project.
 
+## Shared-engine review and port priorities
+
+The Chris Purusha projects are a reference and optional desktop companion, not
+a replacement for the FM-1 implementation. Existing browser and firmware
+modules remain authoritative for the FM-1 and are preserved. New work is
+prioritized as follows:
+
+### Tier 1 — port first
+
+Low-memory, deterministic modules that map naturally to the current engine:
+
+- oscillators, Shape/Phase variants, noise, envelopes, LFOs, mixers, level
+  utilities, logic, clocks, switches, and scalers;
+- lowpass/highpass/multimode/classic/comb filters using bounded state;
+- compact distortion, compressor, chorus, phaser, and short delay effects;
+- performance controls, morph-style macro routing, and patch diagnostics.
+
+### Tier 2 — port with explicit limits
+
+Useful modules that need bounded buffers, reduced voices, or simplified DSP:
+
+- longer delays and reverb;
+- frequency/pitch shifters, flanger, digitizer, and resonator;
+- sequencers, sample-and-hold, random generators, and MIDI utilities;
+- richer multi-output routing and four-slot performance behavior.
+
+Each Tier 2 module must declare its RAM/DSP cost and fallback behavior before
+being added to firmware.
+
+### Tier 3 — desktop/reference only unless profiling proves otherwise
+
+Modules that are likely to exceed the FM-1's practical budget, such as large
+sample playback, unrestricted polyphony, full G2 slot emulation, and arbitrary
+host/plugin features. These may still inform the browser editor or a future
+desktop companion without being placed in the firmware catalog.
+
+The shared engine and editor repositories are GPL-3. If source code is ever
+used directly, preserve the license and attribution; otherwise implement the
+FM-1 DSP independently from documented behavior and test patches.
+
 ## Phase 2 - Utilities and modulation
 
 - [ ] Level add, converter, amplifier, multiplier, modulator, and envelope
@@ -130,3 +170,8 @@ Before flashing hardware:
 Finish the filter phase by implementing and validating **Classic**, then add
 the capability matrix and pre-flash diagnostics before expanding into utility
 modules.
+
+The next planning task is to audit the existing module catalog against the
+three tiers above, marking each item as **keep**, **adapt**, **defer**, or
+**desktop-only**. This audit must not remove or rewrite the modules already
+working in the FM-1 browser/firmware path.
