@@ -15,7 +15,7 @@
 #define ENG_MAX_MODULES 24          /* per voice */
 #define ENG_MAX_CABLES 128
 #define ENG_NBUF 40u                /* signal buffers of ENG_BLOCK samples per voice (a connected output, a summed input) */
-#define ENG_NDELAY 2                /* delay and comb modules per patch */
+#define ENG_NDELAY 3                /* delay and comb modules per patch */
 #define ENG_NREV 1                  /* reverb modules per patch */
 #define RV_LEN 5934u                /* the four combs (1116 1188 1277 1356) and two allpasses (556 441), int16 Q13 */
 #define DELAY_LEN 23000u            /* 521 ms (the reference has 1.05 s: four voices do not fit in the pool with it); web/src/modules.ts caps the delay the same */
@@ -340,7 +340,7 @@ int eng_load(const uint8_t *p, uint32_t len)
             for (j = 0; j < RV_LEN; j++)
                 nd->s.rev.buf[j] = 0;
         }
-        if (nd->type == T_DELAY || nd->type == T_G2_CMB) {
+        if (nd->type == T_DELAY || nd->type == T_G2_CMB || nd->type == T_G2_CMB_FILTER) {
             if (E.ndly >= ENG_NDELAY)
                 return -4;
             nd->s.dly.buf = dly_pool[VOICE_NO][E.ndly++];
@@ -1274,6 +1274,35 @@ static void m_g2_cmb(node_t *nd, uint32_t n)
     nd->s.dly.w = w;
 }
 
+static void m_g2_cmb_filter(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[G2_CMB_FILTER_I_IN], *pitch = nd->in[G2_CMB_FILTER_I_PITCH], *fbv = nd->in[G2_CMB_FILTER_I_FB];
+    sig_t *out = nd->out[G2_CMB_FILTER_O_OUT];
+    int16_t *buf = nd->s.dly.buf;
+    uint32_t w = nd->s.dly.w, i; int32_t prev = 0;
+    for (i = 0; i < n; i++) {
+        int32_t freq = EF(nd, G2_CMB_FILTER_P_FREQ);
+        int32_t shift = mul16(pitch[i], EF(nd, G2_CMB_FILTER_P_FREQM));
+        if (EF(nd, G2_CMB_FILTER_P_KBT) >= 32768)
+            shift += mul16(E.voice.pitch, EF(nd, G2_CMB_FILTER_P_KBT) >> 2);
+        freq = clampi(freq + mul16(freq, shift), 1310720, 262144000);
+        uint32_t d = (uint32_t)(((int64_t)ENG_SR * ENG_ONE) / freq);
+        d = d < 1 ? 1 : d >= DELAY_LEN ? DELAY_LEN - 1 : d;
+        uint32_t r = w >= d ? w - d : w + DELAY_LEN - d;
+        int32_t delayed = ((int32_t)buf[r]) << 3;
+        int32_t fb = clampi(EF(nd, G2_CMB_FILTER_P_FB) + mul16(fbv[i], EF(nd, G2_CMB_FILTER_P_FBMOD)), -65536, 65536);
+        int32_t x = mul16(in[i], EF(nd, G2_CMB_FILTER_P_LEV));
+        int32_t absfb = fb < 0 ? -fb : fb;
+        uint32_t mode = (uint32_t)(EF(nd, G2_CMB_FILTER_P_TYPE) >> 16);
+        int32_t y = mode == 0 ? x - mul16(delayed, absfb) : mode == 1 ? x + mul16(delayed, absfb) : x + mul16(delayed, fb);
+        buf[w] = dly_pack(x + mul16(delayed, fb));
+        out[i] = y; prev = delayed;
+        if (++w == DELAY_LEN) w = 0;
+    }
+    (void)prev;
+    nd->s.dly.w = w;
+}
+
 /* ---- reverb: the same Freeverb-style network as modules.ts, in Q16 with int16 (Q13) delay memory */
 
 static const uint16_t RV_COMB[4] = {1116, 1188, 1277, 1356};
@@ -1385,6 +1414,7 @@ static void process(node_t *nd, uint32_t n)
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;
+    case T_G2_CMB_FILTER: m_g2_cmb_filter(nd, n); break;
     case T_REVERB: m_reverb(nd, n); break;
     case T_CHIP: m_chip(nd, n); break;
     case T_TRANSPOSE: m_transpose(nd, n); break;

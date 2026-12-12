@@ -899,7 +899,7 @@ const g2Mmf: ModuleImpl<G2FilterState> = {
 };
 
 const g2Cmb: ModuleImpl<{ buf: Float32Array; w: number }> = {
-  def: { type: 'g2-cmb', label: 'G2 CMB', inputs: [audio('in')], outputs: [audio('out')], params: [
+  def: { type: 'g2-cmb', label: 'CMB2', inputs: [audio('in')], outputs: [audio('out')], params: [
     param('time', 1, 1000, 35, { unit: 'ms', step: 1 }),
     param('feedback', 0, 0.98, 0.65, { step: 0.01 }),
     param('damping', 0, 1, 0.2, { step: 0.01 }),
@@ -915,6 +915,35 @@ const g2Cmb: ModuleImpl<{ buf: Float32Array; w: number }> = {
       const filtered = delayed * (1 - damp) + (i ? s.buf[(r + s.buf.length - 1) % s.buf.length] : delayed) * damp;
       s.buf[s.w] = c.inp.in[i] + filtered * fb;
       c.out.out[i] = delayed;
+      s.w = (s.w + 1) % s.buf.length;
+    }
+  },
+};
+
+const g2CmbFilter: ModuleImpl<{ buf: Float32Array; w: number }> = {
+  def: { type: 'g2-cmb-filter', label: 'G2 CMB', inputs: [audio('in'), control('pitch'), control('fb')], outputs: [audio('out')], params: [
+    param('freq', 20, 4000, 330, { unit: 'Hz', step: 1, log: true }),
+    param('freqM', 0, 1, 0, { step: 0.01 }),
+    param('kbt', 0, 4, 0, { step: 1, choices: ['off', '25%', '50%', '75%', '100%'] }),
+    param('fb', -1, 1, 0, { step: 0.01 }),
+    param('fbMod', 0, 1, 0, { step: 0.01 }),
+    param('type', 0, 2, 0, { step: 1, choices: ['notch', 'peak', 'deep'] }),
+    param('lev', 0, 1, 1, { step: 0.01 }),
+  ] },
+  init: (sr) => ({ buf: new Float32Array(Math.max(64, Math.round(sr / 20) + 2)), w: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const tracking = (c.p.kbt ?? 0) * 0.25 * c.voice.pitch;
+      const hz = Math.min(4000, Math.max(20, (c.p.freq ?? 330) * Math.pow(2, tracking + (c.inp.pitch[i] ?? 0) * (c.p.freqM ?? 0))));
+      const d = Math.max(1, Math.min(s.buf.length - 1, Math.round(c.sr / hz)));
+      const r = (s.w - d + s.buf.length) % s.buf.length;
+      const delayed = s.buf[r];
+      const fb = Math.max(-1, Math.min(1, (c.p.fb ?? 0) + (c.inp.fb[i] ?? 0) * (c.p.fbMod ?? 0)));
+      const input = c.inp.in[i] * (c.p.lev ?? 1);
+      const mode = Math.round(c.p.type ?? 0);
+      const y = mode === 0 ? input - delayed * Math.abs(fb) : mode === 1 ? input + delayed * Math.abs(fb) : input + delayed * fb;
+      s.buf[s.w] = input + delayed * fb;
+      c.out.out[i] = y;
       s.w = (s.w + 1) % s.buf.length;
     }
   },
@@ -1095,7 +1124,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
