@@ -130,6 +130,19 @@ FM-1 DSP independently from documented behavior and test patches.
 - [ ] Quantizers, scalers, glide, pitch tracker, and zero-crossing utilities.
 - [ ] Random generators and clocked random modules.
 
+### Logic and clock utilities
+
+- [ ] Gate: threshold/boolean gate with clean digital output.
+- [ ] Logic Inverter: strict gate inversion, separate from analog `Lev Conv`.
+- [ ] Pulse: edge-triggered pulse generator with a bounded pulse time.
+- [ ] Clock Divider: divide incoming clock edges by selectable ratios.
+- [ ] Logic Delay: clock/gate delay with a small FM-1-safe timing range.
+- [ ] Basic counters: 8 Counter and Binary Counter if the memory budget allows.
+
+These modules must use explicit thresholded gate semantics so noisy analog
+signals cannot be mistaken for clocks. They are planned as compact control-rate
+DSP and should not allocate audio-rate delay buffers.
+
 ## Phase 3 - Effects and routing
 
 - [ ] Chorus, phaser, flanger, frequency shifter, pitch shifter.
