@@ -1121,10 +1121,10 @@ static void m_g2_filter(node_t *nd, uint32_t n)
     uint32_t i; int stages = 1 + (EF(nd, G2_FILTER_P_SLOPE) >> 16);
     if (stages > 6) stages = 6;
     for (i = 0; i < n; i++) {
-        int32_t g = g2_filter_g(nd, i, cv), x = in[i], y = x, k;
+        int32_t g = g2_filter_g(nd, i, cv), x = in[i], resonance = mul16(res, 62259), y = clampi(x - mul16(lp2, resonance), -4 * ENG_ONE, 4 * ENG_ONE), k;
         for (k = 0; k < stages; k++) {
             int32_t *state = k == 0 ? &lp : &lp2;
-            *state += mul16(y - *state, g / (1 + (res >> 15)));
+            *state += mul16(y - *state, g);
             y = *state;
         }
         out[i] = y;
@@ -1140,10 +1140,10 @@ static void m_g2_hpf(node_t *nd, uint32_t n)
     uint32_t i; int stages = 1 + (EF(nd, G2_HPF_P_SLOPE) >> 16);
     if (stages > 6) stages = 6;
     for (i = 0; i < n; i++) {
-        int32_t g = g2_filter_g(nd, i, cv), x = in[i], y = x, k;
+        int32_t g = g2_filter_g(nd, i, cv), x = in[i], resonance = mul16(res, 62259), y = clampi(x - mul16(lp2, resonance), -4 * ENG_ONE, 4 * ENG_ONE), k;
         for (k = 0; k < stages; k++) {
             int32_t *state = k == 0 ? &lp : &lp2;
-            *state += mul16(y - *state, g / (1 + (res >> 15)));
+            *state += mul16(y - *state, g);
             y = *state;
         }
         out[i] = x - y;

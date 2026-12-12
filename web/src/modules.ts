@@ -858,7 +858,8 @@ const g2Filter: ModuleImpl<G2FilterState> = {
     for (let i = 0; i < c.n; i++) {
       const g = Math.min(1, 2 * Math.PI * g2Cutoff(c, i) / c.sr), x = c.inp.in[i];
       const stages = Math.round(c.p.slope ?? 3) + 1;
-      let y = x;
+      const resonance = Math.min(0.95, Math.max(0, c.p.res ?? 0) * 0.95);
+      let y = x - s.lp2 * resonance;
       for (let k = 0; k < stages; k++) y = g2OnePole(y, k === 0 ? s.lp1 : s.lp2, g / (1 + (c.p.res ?? 0) * 0.35));
       s.lp1 = g2OnePole(x, s.lp1, g); s.lp2 = g2OnePole(s.lp1, s.lp2, g);
       c.out.out[i] = y;
@@ -872,7 +873,9 @@ const g2Hpf: ModuleImpl<G2FilterState> = {
   process(c, s) {
     for (let i = 0; i < c.n; i++) {
       const g = Math.min(1, 2 * Math.PI * g2Cutoff(c, i) / c.sr), x = c.inp.in[i];
-      s.lp1 = g2OnePole(x, s.lp1, g); s.lp2 = g2OnePole(s.lp1, s.lp2, g);
+      const resonance = Math.min(0.95, Math.max(0, c.p.res ?? 0) * 0.95);
+      const driven = x - s.lp2 * resonance;
+      s.lp1 = g2OnePole(driven, s.lp1, g); s.lp2 = g2OnePole(s.lp1, s.lp2, g);
       const stages = Math.round(c.p.slope ?? 3) + 1;
       let low = s.lp2;
       for (let k = 2; k < stages; k++) low = g2OnePole(low, s.lp2, g);
