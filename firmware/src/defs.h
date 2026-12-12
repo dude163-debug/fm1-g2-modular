@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 24
+#define N_TYPES 27
 enum {
     T_FM1,
     T_OSC,
@@ -19,6 +19,9 @@ enum {
     T_ADSR,
     T_VCA,
     T_FILTER,
+    T_G2_FILTER,
+    T_G2_HPF,
+    T_G2_MMF,
     T_MIXER,
     T_DELAY,
     T_REVERB,
@@ -241,6 +244,54 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define FILTER_NOUT 5
 #define FILTER_NPAR 5
 #define FILTER_CVBASE 3
+
+/* g2-filter: G2 Filter */
+#define G2_FILTER_I_IN 0
+#define G2_FILTER_I_CV 1
+#define G2_FILTER_I_P1 2
+#define G2_FILTER_I_P2 3
+#define G2_FILTER_O_OUT 0
+#define G2_FILTER_P_CUTOFF 0
+#define G2_FILTER_P_RES 1
+#define G2_FILTER_P_SLOPE 2
+#define G2_FILTER_P_TRACK 3
+#define G2_FILTER_NIN 4
+#define G2_FILTER_NOUT 1
+#define G2_FILTER_NPAR 4
+#define G2_FILTER_CVBASE 2
+
+/* g2-hpf: G2 HPF */
+#define G2_HPF_I_IN 0
+#define G2_HPF_I_CV 1
+#define G2_HPF_I_P1 2
+#define G2_HPF_I_P2 3
+#define G2_HPF_O_OUT 0
+#define G2_HPF_P_CUTOFF 0
+#define G2_HPF_P_RES 1
+#define G2_HPF_P_SLOPE 2
+#define G2_HPF_P_TRACK 3
+#define G2_HPF_NIN 4
+#define G2_HPF_NOUT 1
+#define G2_HPF_NPAR 4
+#define G2_HPF_CVBASE 2
+
+/* g2-mmf: G2 MMF */
+#define G2_MMF_I_IN 0
+#define G2_MMF_I_CV 1
+#define G2_MMF_I_RES 2
+#define G2_MMF_I_P1 3
+#define G2_MMF_I_P2 4
+#define G2_MMF_O_HP 0
+#define G2_MMF_O_BP 1
+#define G2_MMF_O_LP 2
+#define G2_MMF_P_CUTOFF 0
+#define G2_MMF_P_RES 1
+#define G2_MMF_P_SLOPE 2
+#define G2_MMF_P_TRACK 3
+#define G2_MMF_NIN 5
+#define G2_MMF_NOUT 3
+#define G2_MMF_NPAR 4
+#define G2_MMF_CVBASE 3
 
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
@@ -473,6 +524,36 @@ static const char *const FILTER_UNIT[] = {"HZ", "", "OCT", "", ""};
 static const char *const FILTER_CH3[] = {"OFF", "ON", 0};
 static const uint8_t FILTER_MORPH[] = {0, 0, 0, 0, 0};
 static const char *const *const FILTER_CH[] = {0, 0, 0, FILTER_CH3, 0};
+static const char *const G2_FILTER_INNAMES[] = {"IN", "CV", "P1", "P2"};
+static const int32_t G2_FILTER_MIN[] = {1310720, 0, 0, 0};
+static const int32_t G2_FILTER_MAX[] = {262144000, 65536, 327680, 65536};
+static const int32_t G2_FILTER_DEF[] = {78643200, 13107, 196608, 0};
+static const int32_t G2_FILTER_INC[] = {2608333, 655, 65536, 65536};
+static const char *const G2_FILTER_PN[] = {"CUTOFF", "RES", "SLOPE", "TRACK"};
+static const uint8_t G2_FILTER_LOG[] = {2, 0, 0, 0};
+static const char *const G2_FILTER_UNIT[] = {"HZ", "", "DB/OCT", ""};
+static const char *const G2_FILTER_CH2[] = {"6", "12", "18", "24", "30", "36", 0};
+static const char *const G2_FILTER_CH3[] = {"OFF", "ON", 0};
+static const uint8_t G2_FILTER_MORPH[] = {0, 0, 0, 0};
+static const char *const *const G2_FILTER_CH[] = {0, 0, G2_FILTER_CH2, G2_FILTER_CH3};
+static const char *const G2_HPF_INNAMES[] = {"IN", "CV", "P1", "P2"};
+static const int32_t G2_HPF_MIN[] = {1310720, 0, 0, 0};
+static const int32_t G2_HPF_MAX[] = {262144000, 65536, 327680, 65536};
+static const int32_t G2_HPF_DEF[] = {78643200, 13107, 196608, 0};
+static const int32_t G2_HPF_INC[] = {2608333, 655, 65536, 65536};
+static const char *const G2_HPF_PN[] = {"CUTOFF", "RES", "SLOPE", "TRACK"};
+static const uint8_t G2_HPF_LOG[] = {2, 0, 0, 0};
+static const char *const G2_HPF_UNIT[] = {"HZ", "", "DB/OCT", ""};
+static const char *const *const G2_HPF_CH[] = {0, 0, G2_FILTER_CH2, G2_FILTER_CH3};
+static const char *const G2_MMF_INNAMES[] = {"IN", "CV", "RES", "P1", "P2"};
+static const int32_t G2_MMF_MIN[] = {1310720, 0, 0, 0};
+static const int32_t G2_MMF_MAX[] = {262144000, 65536, 327680, 65536};
+static const int32_t G2_MMF_DEF[] = {78643200, 13107, 196608, 0};
+static const int32_t G2_MMF_INC[] = {2608333, 655, 65536, 65536};
+static const char *const G2_MMF_PN[] = {"CUTOFF", "RES", "SLOPE", "TRACK"};
+static const uint8_t G2_MMF_LOG[] = {2, 0, 0, 0};
+static const char *const G2_MMF_UNIT[] = {"HZ", "", "DB/OCT", ""};
+static const char *const *const G2_MMF_CH[] = {0, 0, G2_FILTER_CH2, G2_FILTER_CH3};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -627,6 +708,9 @@ static const def_t DEFS[N_TYPES] = {
     {ADSR_NIN, ADSR_NOUT, ADSR_NPAR, ADSR_CVBASE, ADSR_MIN, ADSR_MAX, ADSR_DEF, ADSR_INC, "ADSR", ADSR_PN, ADSR_INNAMES, ADSR_LOG, ADSR_UNIT, ADSR_CH, ADSR_MORPH},   /* adsr */
     {VCA_NIN, VCA_NOUT, VCA_NPAR, VCA_CVBASE, VCA_MIN, VCA_MAX, VCA_DEF, VCA_INC, "VCA", VCA_PN, VCA_INNAMES, VCA_LOG, VCA_UNIT, VCA_CH, VCA_MORPH},   /* vca */
     {FILTER_NIN, FILTER_NOUT, FILTER_NPAR, FILTER_CVBASE, FILTER_MIN, FILTER_MAX, FILTER_DEF, FILTER_INC, "FILTER", FILTER_PN, FILTER_INNAMES, FILTER_LOG, FILTER_UNIT, FILTER_CH, FILTER_MORPH},   /* filter */
+    {G2_FILTER_NIN, G2_FILTER_NOUT, G2_FILTER_NPAR, G2_FILTER_CVBASE, G2_FILTER_MIN, G2_FILTER_MAX, G2_FILTER_DEF, G2_FILTER_INC, "G2 FILTER", G2_FILTER_PN, G2_FILTER_INNAMES, G2_FILTER_LOG, G2_FILTER_UNIT, G2_FILTER_CH, G2_FILTER_MORPH},   /* g2-filter */
+    {G2_HPF_NIN, G2_HPF_NOUT, G2_HPF_NPAR, G2_HPF_CVBASE, G2_HPF_MIN, G2_HPF_MAX, G2_HPF_DEF, G2_HPF_INC, "G2 HPF", G2_HPF_PN, G2_HPF_INNAMES, G2_HPF_LOG, G2_HPF_UNIT, G2_HPF_CH, G2_FILTER_MORPH},   /* g2-hpf */
+    {G2_MMF_NIN, G2_MMF_NOUT, G2_MMF_NPAR, G2_MMF_CVBASE, G2_MMF_MIN, G2_MMF_MAX, G2_MMF_DEF, G2_MMF_INC, "G2 MMF", G2_MMF_PN, G2_MMF_INNAMES, G2_MMF_LOG, G2_MMF_UNIT, G2_MMF_CH, G2_FILTER_MORPH},   /* g2-mmf */
     {MIXER_NIN, MIXER_NOUT, MIXER_NPAR, MIXER_CVBASE, MIXER_MIN, MIXER_MAX, MIXER_DEF, MIXER_INC, "MIXER 4", MIXER_PN, MIXER_INNAMES, MIXER_LOG, MIXER_UNIT, MIXER_CH, MIXER_MORPH},   /* mixer */
     {DELAY_NIN, DELAY_NOUT, DELAY_NPAR, DELAY_CVBASE, DELAY_MIN, DELAY_MAX, DELAY_DEF, DELAY_INC, "DELAY", DELAY_PN, DELAY_INNAMES, DELAY_LOG, DELAY_UNIT, DELAY_CH, DELAY_MORPH},   /* delay */
     {REVERB_NIN, REVERB_NOUT, REVERB_NPAR, REVERB_CVBASE, REVERB_MIN, REVERB_MAX, REVERB_DEF, REVERB_INC, "REVERB", REVERB_PN, REVERB_INNAMES, REVERB_LOG, REVERB_UNIT, REVERB_CH, REVERB_MORPH},   /* reverb */

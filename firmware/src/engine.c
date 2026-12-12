@@ -1102,6 +1102,69 @@ static void m_filter(node_t *nd, uint32_t n)
     nd->s.flt.jc2 = jc2;
 }
 
+/* Compact G2 filter-family variants.  They deliberately share the FM-1's
+ * bounded state-variable storage while exposing distinct low-pass, high-pass,
+ * and simultaneous multi-mode outputs. */
+static inline int32_t g2_filter_g(node_t *nd, uint32_t i, const sig_t *cv)
+{
+    int32_t hz = EF(nd, 0);
+    if (nd->conn & (1u << 1)) hz = (int32_t)(((int64_t)hz * (65536 + cv[i])) >> 16);
+    hz = clampi(hz, 1310720, 262144000);
+    return clampi((int32_t)(((int64_t)hz * 4) / ENG_SR), 1, 65536);
+}
+
+static void m_g2_filter(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[G2_FILTER_I_IN], *cv = nd->in[G2_FILTER_I_CV];
+    sig_t *out = nd->out[0];
+    int32_t lp = nd->s.flt.ic1, lp2 = nd->s.flt.ic2, res = EF(nd, G2_FILTER_P_RES);
+    uint32_t i; int stages = 1 + (EF(nd, G2_FILTER_P_SLOPE) >> 16);
+    if (stages > 6) stages = 6;
+    for (i = 0; i < n; i++) {
+        int32_t g = g2_filter_g(nd, i, cv), x = in[i], y = x, k;
+        for (k = 0; k < stages; k++) {
+            int32_t *state = k == 0 ? &lp : &lp2;
+            *state += mul16(y - *state, g / (1 + (res >> 15)));
+            y = *state;
+        }
+        out[i] = y;
+    }
+    nd->s.flt.ic1 = lp; nd->s.flt.ic2 = lp2;
+}
+
+static void m_g2_hpf(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[G2_HPF_I_IN], *cv = nd->in[G2_HPF_I_CV];
+    sig_t *out = nd->out[0];
+    int32_t lp = nd->s.flt.ic1, lp2 = nd->s.flt.ic2, res = EF(nd, G2_HPF_P_RES);
+    uint32_t i; int stages = 1 + (EF(nd, G2_HPF_P_SLOPE) >> 16);
+    if (stages > 6) stages = 6;
+    for (i = 0; i < n; i++) {
+        int32_t g = g2_filter_g(nd, i, cv), x = in[i], y = x, k;
+        for (k = 0; k < stages; k++) {
+            int32_t *state = k == 0 ? &lp : &lp2;
+            *state += mul16(y - *state, g / (1 + (res >> 15)));
+            y = *state;
+        }
+        out[i] = x - y;
+    }
+    nd->s.flt.ic1 = lp; nd->s.flt.ic2 = lp2;
+}
+
+static void m_g2_mmf(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[G2_MMF_I_IN], *cv = nd->in[G2_MMF_I_CV], *rv = nd->in[G2_MMF_I_RES];
+    int32_t *hp = nd->out[G2_MMF_O_HP], *bp = nd->out[G2_MMF_O_BP], *lp = nd->out[G2_MMF_O_LP];
+    int32_t low = nd->s.flt.ic1, band = nd->s.flt.ic2, res = EF(nd, G2_MMF_P_RES); uint32_t i;
+    for (i = 0; i < n; i++) {
+        int32_t g = g2_filter_g(nd, i, cv), damp = clampi(65536 - res - mul16(rv[i], 16384), 3277, 65536);
+        int32_t high = in[i] - low - mul16(band, damp);
+        band += mul16(high, g); low += mul16(band, g);
+        hp[i] = high; bp[i] = band; lp[i] = low;
+    }
+    nd->s.flt.ic1 = low; nd->s.flt.ic2 = band;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1296,6 +1359,9 @@ static void process(node_t *nd, uint32_t n)
     case T_ENV_MULTI: m_env_multi(nd, n); break;
     case T_VCA: m_vca(nd, n); break;
     case T_FILTER: m_filter(nd, n); break;
+    case T_G2_FILTER: m_g2_filter(nd, n); break;
+    case T_G2_HPF: m_g2_hpf(nd, n); break;
+    case T_G2_MMF: m_g2_mmf(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_REVERB: m_reverb(nd, n); break;

@@ -12,6 +12,9 @@ claim of binary G2 compatibility.
 | Osc Shape B (`OscShpB`) | Osc Shape B | Eight-wave approximation: Sine1–4, TriSaw, DoubleSaw, Pulse, and SymPulse. Shape spans 50–99%; DoubleSaw phase offset and pulse-width behavior are retained approximately. |
 | Osc Dual (`OscDual`) | Osc Dual | Pulse, saw, and suboctave-square layers with independent levels, pulse width, saw phase, and Soft suboctave control. Sync/tuning modes remain approximations. |
 | Metallic Noise (`MetallicNoise`) | Metallic Noise | FM-1 coloured-noise approximation with level and colour controls. |
+| Filter Lowpass (`FilterLowpass`) | G2 Filter | FM-1 four-pole low-pass approximation with selectable slope and cutoff tracking. |
+| Filter Highpass (`FilterHighpass`) | G2 HPF | FM-1 high-pass approximation with selectable slope and cutoff tracking. |
+| Filter Multi (`FilterMulti`) | G2 MMF | FM-1 state-variable multi-mode approximation with simultaneous HP/BP/LP outputs. |
 | Scope | Scope | Transparent browser diagnostic tap; the live waveform monitor is not sent to the FM-1. |
 | Osc B (`OscB`) | Osc B | Shapeable G2-style oscillator: sine, triangle, saw, pulse, and DualSaw. Shape controls asymmetric pulse width and DualSaw phase offset. |
 | Osc D (`OscD`) | Osc D | Compact fixed-wave oscillator: sine, triangle, saw, square, 25% pulse, and 10% pulse. Waveforms are discrete rather than morphing. |

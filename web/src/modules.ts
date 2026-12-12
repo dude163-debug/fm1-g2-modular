@@ -836,6 +836,65 @@ const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }>
   },
 };
 
+type G2FilterState = { lp1: number; lp2: number; bp: number };
+const g2FilterParams = [
+  param('cutoff', 20, 4000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
+  param('res', 0, 1, 0.2, { step: 0.01 }),
+  param('slope', 0, 5, 3, { step: 1, choices: ['6', '12', '18', '24', '30', '36'] }),
+  param('track', 0, 1, 0, { step: 1, choices: ['off', 'on'], toggle: true }),
+];
+
+function g2Cutoff(c: Ctx, i: number): number {
+  const tr = (c.p.track ?? 0) >= 0.5 ? c.voice.pitch : 0;
+  return Math.min((c.p.cutoff ?? 1000) * Math.pow(2, c.inp.cv[i] + tr), c.sr * 0.45);
+}
+
+function g2OnePole(x: number, y: number, g: number): number { return y + g * (x - y); }
+
+const g2Filter: ModuleImpl<G2FilterState> = {
+  def: { type: 'g2-filter', label: 'G2 Filter', inputs: [audio('in'), control('cv')], outputs: [audio('out')], params: g2FilterParams },
+  init: () => ({ lp1: 0, lp2: 0, bp: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const g = Math.min(1, 2 * Math.PI * g2Cutoff(c, i) / c.sr), x = c.inp.in[i];
+      const stages = Math.round(c.p.slope ?? 3) + 1;
+      let y = x;
+      for (let k = 0; k < stages; k++) y = g2OnePole(y, k === 0 ? s.lp1 : s.lp2, g / (1 + (c.p.res ?? 0) * 0.35));
+      s.lp1 = g2OnePole(x, s.lp1, g); s.lp2 = g2OnePole(s.lp1, s.lp2, g);
+      c.out.out[i] = y;
+    }
+  },
+};
+
+const g2Hpf: ModuleImpl<G2FilterState> = {
+  def: { type: 'g2-hpf', label: 'G2 HPF', inputs: [audio('in'), control('cv')], outputs: [audio('out')], params: g2FilterParams },
+  init: () => ({ lp1: 0, lp2: 0, bp: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const g = Math.min(1, 2 * Math.PI * g2Cutoff(c, i) / c.sr), x = c.inp.in[i];
+      s.lp1 = g2OnePole(x, s.lp1, g); s.lp2 = g2OnePole(s.lp1, s.lp2, g);
+      const stages = Math.round(c.p.slope ?? 3) + 1;
+      let low = s.lp2;
+      for (let k = 2; k < stages; k++) low = g2OnePole(low, s.lp2, g);
+      c.out.out[i] = x - low;
+    }
+  },
+};
+
+const g2Mmf: ModuleImpl<G2FilterState> = {
+  def: { type: 'g2-mmf', label: 'G2 MMF', inputs: [audio('in'), control('cv'), control('res')], outputs: [audio('hp'), audio('bp'), audio('lp')], params: g2FilterParams },
+  init: () => ({ lp1: 0, lp2: 0, bp: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const g = Math.min(1, 2 * Math.PI * g2Cutoff(c, i) / c.sr), x = c.inp.in[i];
+      const damp = Math.max(0.05, 1 - (c.p.res ?? 0) * 0.92 - (c.inp.res[i] ?? 0) * 0.25);
+      const hp = x - s.lp1 - s.bp * damp;
+      s.bp += g * hp; s.lp1 += g * s.bp; s.lp2 = s.lp1;
+      c.out.hp[i] = hp; c.out.bp[i] = s.bp; c.out.lp[i] = s.lp2;
+    }
+  },
+};
+
 const mixer: ModuleImpl<null> = {
   def: {
     type: 'mixer',
@@ -1011,7 +1070,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
