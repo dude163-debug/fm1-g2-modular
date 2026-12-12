@@ -15,7 +15,7 @@
 #define ENG_MAX_MODULES 24          /* per voice */
 #define ENG_MAX_CABLES 128
 #define ENG_NBUF 40u                /* signal buffers of ENG_BLOCK samples per voice (a connected output, a summed input) */
-#define ENG_NDELAY 3                /* delay and comb modules per patch */
+#define ENG_NDELAY 2                /* shared delay/comb buffers; bounded by FM-1 pool */
 #define ENG_NREV 1                  /* reverb modules per patch */
 #define RV_LEN 5934u                /* the four combs (1116 1188 1277 1356) and two allpasses (556 441), int16 Q13 */
 #define DELAY_LEN 23000u            /* 521 ms (the reference has 1.05 s: four voices do not fit in the pool with it); web/src/modules.ts caps the delay the same */
