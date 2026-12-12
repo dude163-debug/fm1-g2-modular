@@ -688,7 +688,7 @@ const levConv: ModuleImpl<null> = {
 };
 
 type LogicState = { prev: boolean; count: number; remain: number };
-const gate: ModuleImpl<null> = {
+const gateModule: ModuleImpl<null> = {
   def: { type: 'gate', label: 'Gate', inputs: [control('in')], outputs: [control('out')], params: [param('threshold', -1, 1, 0, { step: 0.01 })] },
   init: () => null,
   process(c) { const t = c.p.threshold ?? 0; for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] > t ? 1 : 0; },
@@ -1223,7 +1223,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gate, logicInv, pulse, clockDivider];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an
