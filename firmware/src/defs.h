@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 29
+#define N_TYPES 30
 enum {
     T_FM1,
     T_OSC,
@@ -34,6 +34,7 @@ enum {
     T_ENV_MULTI,
     T_G2_CMB,
     T_G2_CMB_FILTER,
+    T_G2_CLASSIC,
 };
 
 /* fm1: Main */
@@ -327,6 +328,21 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define G2_CMB_FILTER_NPAR 7
 #define G2_CMB_FILTER_CVBASE 3
 
+/* g2-classic: G2 Classic */
+#define G2_CLASSIC_I_IN 0
+#define G2_CLASSIC_I_CV 1
+#define G2_CLASSIC_I_P1 2
+#define G2_CLASSIC_I_P2 3
+#define G2_CLASSIC_O_OUT 0
+#define G2_CLASSIC_P_CUTOFF 0
+#define G2_CLASSIC_P_RES 1
+#define G2_CLASSIC_P_SLOPE 2
+#define G2_CLASSIC_P_TRACK 3
+#define G2_CLASSIC_NIN 4
+#define G2_CLASSIC_NOUT 1
+#define G2_CLASSIC_NPAR 4
+#define G2_CLASSIC_CVBASE 2
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -610,6 +626,18 @@ static const char *const G2_CMB_FILTER_CH2[] = {"OFF", "25%", "50%", "75%", "100
 static const char *const G2_CMB_FILTER_CH5[] = {"NOTCH", "PEAK", "DEEP", 0};
 static const uint8_t G2_CMB_FILTER_MORPH[] = {0, 0, 0, 0, 0, 0, 0};
 static const char *const *const G2_CMB_FILTER_CH[] = {0, 0, G2_CMB_FILTER_CH2, 0, 0, G2_CMB_FILTER_CH5, 0};
+static const char *const G2_CLASSIC_INNAMES[] = {"IN", "CV", "P1", "P2"};
+static const int32_t G2_CLASSIC_MIN[] = {1310720, 0, 0, 0};
+static const int32_t G2_CLASSIC_MAX[] = {262144000, 65536, 131072, 65536};
+static const int32_t G2_CLASSIC_DEF[] = {78643200, 13107, 131072, 0};
+static const int32_t G2_CLASSIC_INC[] = {2608333, 655, 65536, 65536};
+static const char *const G2_CLASSIC_PN[] = {"CUTOFF", "RES", "SLOPE", "TRACK"};
+static const uint8_t G2_CLASSIC_LOG[] = {2, 0, 0, 0};
+static const char *const G2_CLASSIC_UNIT[] = {"HZ", "", "DB/OCT", ""};
+static const char *const G2_CLASSIC_CH2[] = {"12", "18", "24", 0};
+static const char *const G2_CLASSIC_CH[] = {0};
+static const uint8_t G2_CLASSIC_MORPH[] = {0, 0, 0, 0};
+static const char *const *const G2_CLASSIC_CHOICE[] = {0, 0, G2_CLASSIC_CH2, 0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -779,4 +807,5 @@ static const def_t DEFS[N_TYPES] = {
     {ENV_MULTI_NIN, ENV_MULTI_NOUT, ENV_MULTI_NPAR, ENV_MULTI_CVBASE, ENV_MULTI_MIN, ENV_MULTI_MAX, ENV_MULTI_DEF, ENV_MULTI_INC, "ENVELOPE MULTI", ENV_MULTI_PN, ENV_MULTI_INNAMES, ENV_MULTI_LOG, ENV_MULTI_UNIT, ENV_MULTI_CH, ENV_MULTI_MORPH},   /* env-multi */
     {G2_CMB_NIN, G2_CMB_NOUT, G2_CMB_NPAR, G2_CMB_CVBASE, G2_CMB_MIN, G2_CMB_MAX, G2_CMB_DEF, G2_CMB_INC, "G2 CMB", G2_CMB_PN, G2_CMB_INNAMES, G2_CMB_LOG, G2_CMB_UNIT, G2_CMB_CH, G2_CMB_MORPH},   /* g2-cmb */
     {G2_CMB_FILTER_NIN, G2_CMB_FILTER_NOUT, G2_CMB_FILTER_NPAR, G2_CMB_FILTER_CVBASE, G2_CMB_FILTER_MIN, G2_CMB_FILTER_MAX, G2_CMB_FILTER_DEF, G2_CMB_FILTER_INC, "G2 CMB FILTER", G2_CMB_FILTER_PN, G2_CMB_FILTER_INNAMES, G2_CMB_FILTER_LOG, G2_CMB_FILTER_UNIT, G2_CMB_FILTER_CH, G2_CMB_FILTER_MORPH},   /* g2-cmb-filter */
+    {G2_CLASSIC_NIN, G2_CLASSIC_NOUT, G2_CLASSIC_NPAR, G2_CLASSIC_CVBASE, G2_CLASSIC_MIN, G2_CLASSIC_MAX, G2_CLASSIC_DEF, G2_CLASSIC_INC, "G2 CLASSIC", G2_CLASSIC_PN, G2_CLASSIC_INNAMES, G2_CLASSIC_LOG, G2_CLASSIC_UNIT, G2_CLASSIC_CHOICE, G2_CLASSIC_MORPH},   /* g2-classic */
 };

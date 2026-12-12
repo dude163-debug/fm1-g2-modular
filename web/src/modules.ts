@@ -898,6 +898,36 @@ const g2Mmf: ModuleImpl<G2FilterState> = {
   },
 };
 
+// G2 Filter Classic: a deliberately compact, warmer two-pole ladder-style
+// low-pass. It keeps the G2's resonant character while using only the same two
+// state variables as the other FM-1 filter variants. The slope selector adds
+// one final pole for 18/24 dB without allocating extra per-voice state.
+const g2Classic: ModuleImpl<G2FilterState> = {
+  def: { type: 'g2-classic', label: 'G2 Classic', inputs: [audio('in'), control('cv')], outputs: [audio('out')], params: [
+    param('cutoff', 20, 4000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
+    param('res', 0, 1, 0.2, { step: 0.01 }),
+    param('slope', 0, 2, 2, { step: 1, choices: ['12', '18', '24'] }),
+    param('track', 0, 1, 0, { step: 1, choices: ['off', 'on'], toggle: true }),
+  ] },
+  init: () => ({ lp1: 0, lp2: 0, bp: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const fc = g2Cutoff(c, i);
+      const g = Math.min(1, 2 * Math.PI * fc / c.sr);
+      const res = Math.min(0.96, Math.max(0, c.p.res ?? 0) * 0.96);
+      // Mild saturation in the feedback path gives the classic filter a
+      // softer resonance than the neutral G2 low-pass approximation.
+      const driven = Math.tanh((c.inp.in[i] - s.lp2 * res) * (1 + res * 1.5));
+      s.lp1 += g * (driven - s.lp1);
+      s.lp2 += g * (s.lp1 - s.lp2);
+      let y = s.lp2;
+      if ((c.p.slope ?? 2) >= 1) y += g * (s.lp2 - y);
+      if ((c.p.slope ?? 2) >= 2) y += g * (s.lp2 - y);
+      c.out.out[i] = y;
+    }
+  },
+};
+
 const g2Cmb: ModuleImpl<{ buf: Float32Array; w: number }> = {
   def: { type: 'g2-cmb', label: 'CMB2', inputs: [audio('in')], outputs: [audio('out')], params: [
     param('time', 1, 1000, 35, { unit: 'ms', step: 1 }),
@@ -1124,7 +1154,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

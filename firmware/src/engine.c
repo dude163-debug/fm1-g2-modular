@@ -1165,6 +1165,32 @@ static void m_g2_mmf(node_t *nd, uint32_t n)
     nd->s.flt.ic1 = low; nd->s.flt.ic2 = band;
 }
 
+/* Classic G2 low-pass: a compact two-pole ladder-style response with a
+ * bounded resonant feedback path. The optional third pole supplies the 18/24
+ * dB slopes without adding state. */
+static void m_g2_classic(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[G2_CLASSIC_I_IN], *cv = nd->in[G2_CLASSIC_I_CV];
+    sig_t *out = nd->out[0];
+    int32_t lp = nd->s.flt.ic1, lp2 = nd->s.flt.ic2, res = EF(nd, G2_CLASSIC_P_RES);
+    uint32_t i; int stages = 2 + (EF(nd, G2_CLASSIC_P_SLOPE) >> 16);
+    if (stages > 4) stages = 4;
+    for (i = 0; i < n; i++) {
+        int32_t g = g2_filter_g(nd, i, cv), x = in[i];
+        int32_t resonance = mul16(res, 62915); /* just under unity */
+        int32_t drive = clampi(x - mul16(lp2, resonance), -2 * ENG_ONE, 2 * ENG_ONE);
+        /* softens the ladder's feedback peak without a lookup table */
+        drive -= mul16(drive, mul16(drive < 0 ? -drive : drive, 8192));
+        lp += mul16(drive - lp, g);
+        lp2 += mul16(lp - lp2, g);
+        int32_t y = lp2;
+        if (stages >= 3) y += mul16(lp2 - y, g);
+        if (stages >= 4) y += mul16(lp2 - y, g);
+        out[i] = clampi(y, -ENG_ONE, ENG_ONE);
+    }
+    nd->s.flt.ic1 = lp; nd->s.flt.ic2 = lp2;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1411,6 +1437,7 @@ static void process(node_t *nd, uint32_t n)
     case T_G2_FILTER: m_g2_filter(nd, n); break;
     case T_G2_HPF: m_g2_hpf(nd, n); break;
     case T_G2_MMF: m_g2_mmf(nd, n); break;
+    case T_G2_CLASSIC: m_g2_classic(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;
