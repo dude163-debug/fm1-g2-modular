@@ -250,10 +250,10 @@ describe('engine', () => {
     });
   });
 
-  it('every module but fm1 and output has the two parameter inputs and a matrix', () => {
+  it('parameterized modules have the two parameter inputs and a matrix', () => {
     for (const d of Object.values(DEFS)) {
       const has = d.inputs.filter((i) => i.pin).map((i) => i.name);
-      if (['fm1', 'output'].includes(d.type)) expect(has, d.type).toEqual([]);
+      if (['fm1', 'output'].includes(d.type) || !d.params.length) expect(has, d.type).toEqual([]);
       else expect(has, d.type).toEqual(['p1', 'p2']);
       const m = addModule(emptyPatch(), d, 0, 0);
       expect(!!m.map, d.type).toBe(!!d.paramInputs);
