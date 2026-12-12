@@ -50,6 +50,16 @@ let dirty = false;
 const devStatus = (s: string): void => {
   $('dev-status').textContent = s;
 };
+function updateBudget(p: Patch): void {
+  const moduleLimit = 24, cableLimit = 128, bufferLimit = 2;
+  const buffers = p.modules.filter((m) => ['delay', 'g2-cmb', 'g2-cmb-filter'].includes(m.type)).length;
+  const reverbs = p.modules.filter((m) => m.type === 'reverb').length;
+  const over = p.modules.length > moduleLimit || p.cables.length > cableLimit || buffers > bufferLimit || reverbs > 1;
+  const warn = p.modules.length >= moduleLimit - 2 || p.cables.length >= cableLimit - 16 || buffers >= bufferLimit || reverbs >= 1;
+  const el = $('fm1-budget');
+  el.className = `budget ${over ? 'over' : warn ? 'warn' : 'safe'}`;
+  el.textContent = `FM-1: ${p.modules.length}/${moduleLimit} modules · ${p.cables.length}/${cableLimit} cables · ${buffers}/${bufferLimit} delay/comb · ${reverbs}/1 reverb${over ? ' · OVER BUDGET' : ''}`;
+}
 device.onStatus = devStatus;
 /** upload the current patch; changes made meanwhile cause one more upload */
 async function sendPatch(): Promise<void> {
@@ -86,6 +96,7 @@ const sink = {
 const editor = new Editor($('canvas'), loadSaved() ?? PRESETS['Bright Saw'](), {
   onStructure(p) {
     host.setPatch(p);
+    updateBudget(p);
     queueSave(p);
     if (live()) queueUpload();
   },
@@ -106,6 +117,7 @@ const editor = new Editor($('canvas'), loadSaved() ?? PRESETS['Bright Saw'](), {
   },
 });
 host.setPatch(editor.patch);
+updateBudget(editor.patch);
 
 // toolbar
 const presetSel = $<HTMLSelectElement>('preset');

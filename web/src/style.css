@@ -47,6 +47,10 @@ main { padding: 12px 16px 32px; }
 .dot.audio { color: var(--audio); } .dot.control { color: var(--control); } .dot.gate { color: var(--gate); }
 .scope-monitor { margin: 8px 16px; max-width: 640px; border: 1px solid var(--line); background: #111; }
 .scope-monitor canvas { display: block; width: 100%; height: 120px; }
+.budget { margin-left: 12px; font-size: 12px; white-space: nowrap; }
+.budget.safe { color: #16803c; }
+.budget.warn { color: #a16207; }
+.budget.over { color: #b42318; font-weight: 700; }
 .dot:hover { background: currentColor; }
 .params { padding: 4px 8px 8px; display: grid; gap: 4px; border-top: 1px solid var(--line); }
 .param { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 6px; font-size: 12px; }
