@@ -15,6 +15,7 @@ claim of binary G2 compatibility.
 | Filter Lowpass (`FilterLowpass`) | G2 Filter | FM-1 four-pole low-pass approximation with selectable slope and cutoff tracking. |
 | Filter Highpass (`FilterHighpass`) | G2 HPF | FM-1 high-pass approximation with selectable slope and cutoff tracking. |
 | Filter Multi (`FilterMulti`) | G2 MMF | FM-1 state-variable multi-mode approximation with simultaneous HP/BP/LP outputs. |
+| Filter Comb (`FilterComb`) | G2 CMB | FM-1 feedback comb approximation with time, feedback, and damping controls. |
 | Scope | Scope | Transparent browser diagnostic tap; the live waveform monitor is not sent to the FM-1. |
 | Osc B (`OscB`) | Osc B | Shapeable G2-style oscillator: sine, triangle, saw, pulse, and DualSaw. Shape controls asymmetric pulse width and DualSaw phase offset. |
 | Osc D (`OscD`) | Osc D | Compact fixed-wave oscillator: sine, triangle, saw, square, 25% pulse, and 10% pulse. Waveforms are discrete rather than morphing. |

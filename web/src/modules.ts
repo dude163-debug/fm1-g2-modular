@@ -898,6 +898,28 @@ const g2Mmf: ModuleImpl<G2FilterState> = {
   },
 };
 
+const g2Cmb: ModuleImpl<{ buf: Float32Array; w: number }> = {
+  def: { type: 'g2-cmb', label: 'G2 CMB', inputs: [audio('in')], outputs: [audio('out')], params: [
+    param('time', 1, 1000, 35, { unit: 'ms', step: 1 }),
+    param('feedback', 0, 0.98, 0.65, { step: 0.01 }),
+    param('damping', 0, 1, 0.2, { step: 0.01 }),
+  ] },
+  init: (sr) => ({ buf: new Float32Array(Math.max(64, Math.round(sr * 1.0))), w: 0 }),
+  process(c, s) {
+    const d = Math.max(1, Math.min(s.buf.length - 1, Math.round(c.sr * (c.p.time ?? 35) / 1000)));
+    const fb = Math.min(0.98, Math.max(0, c.p.feedback ?? 0.65));
+    const damp = Math.min(1, Math.max(0, c.p.damping ?? 0.2));
+    for (let i = 0; i < c.n; i++) {
+      const r = (s.w - d + s.buf.length) % s.buf.length;
+      const delayed = s.buf[r];
+      const filtered = delayed * (1 - damp) + (i ? s.buf[(r + s.buf.length - 1) % s.buf.length] : delayed) * damp;
+      s.buf[s.w] = c.inp.in[i] + filtered * fb;
+      c.out.out[i] = delayed;
+      s.w = (s.w + 1) % s.buf.length;
+    }
+  },
+};
+
 const mixer: ModuleImpl<null> = {
   def: {
     type: 'mixer',
@@ -1073,7 +1095,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb];
 
 /**
  * Every module except the FM-1 panel (the input) and the output has two parameter inputs, p1 and p2, each with an

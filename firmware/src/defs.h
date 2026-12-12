@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 27
+#define N_TYPES 28
 enum {
     T_FM1,
     T_OSC,
@@ -32,6 +32,7 @@ enum {
     T_OSC_B,
     T_OSC_D,
     T_ENV_MULTI,
+    T_G2_CMB,
 };
 
 /* fm1: Main */
@@ -292,6 +293,19 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define G2_MMF_NOUT 3
 #define G2_MMF_NPAR 4
 #define G2_MMF_CVBASE 3
+
+/* g2-cmb: G2 CMB */
+#define G2_CMB_I_IN 0
+#define G2_CMB_I_P1 1
+#define G2_CMB_I_P2 2
+#define G2_CMB_O_OUT 0
+#define G2_CMB_P_TIME 0
+#define G2_CMB_P_FEEDBACK 1
+#define G2_CMB_P_DAMPING 2
+#define G2_CMB_NIN 3
+#define G2_CMB_NOUT 1
+#define G2_CMB_NPAR 3
+#define G2_CMB_CVBASE 1
 
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
@@ -554,6 +568,16 @@ static const char *const G2_MMF_PN[] = {"CUTOFF", "RES", "SLOPE", "TRACK"};
 static const uint8_t G2_MMF_LOG[] = {2, 0, 0, 0};
 static const char *const G2_MMF_UNIT[] = {"HZ", "", "DB/OCT", ""};
 static const char *const *const G2_MMF_CH[] = {0, 0, G2_FILTER_CH2, G2_FILTER_CH3};
+static const char *const G2_CMB_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t G2_CMB_MIN[] = {65536, 0, 0};
+static const int32_t G2_CMB_MAX[] = {65536000, 64225, 65536};
+static const int32_t G2_CMB_DEF[] = {2293760, 42598, 13107};
+static const int32_t G2_CMB_INC[] = {65536, 655, 655};
+static const char *const G2_CMB_PN[] = {"TIME", "FEEDBACK", "DAMPING"};
+static const uint8_t G2_CMB_LOG[] = {0, 0, 0};
+static const char *const G2_CMB_UNIT[] = {"MS", "", ""};
+static const uint8_t G2_CMB_MORPH[] = {0, 0, 0};
+static const char *const *const G2_CMB_CH[] = {0, 0, 0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -721,4 +745,5 @@ static const def_t DEFS[N_TYPES] = {
     {OSC_B_NIN, OSC_B_NOUT, OSC_B_NPAR, OSC_B_CVBASE, OSC_B_MIN, OSC_B_MAX, OSC_B_DEF, OSC_B_INC, "OSC B", OSC_B_PN, OSC_B_INNAMES, OSC_B_LOG, OSC_B_UNIT, OSC_B_CH, OSC_B_MORPH},   /* osc-b */
     {OSC_D_NIN, OSC_D_NOUT, OSC_D_NPAR, OSC_D_CVBASE, OSC_D_MIN, OSC_D_MAX, OSC_D_DEF, OSC_D_INC, "OSC D", OSC_D_PN, OSC_D_INNAMES, OSC_D_LOG, OSC_D_UNIT, OSC_D_CH, OSC_D_MORPH},   /* osc-d */
     {ENV_MULTI_NIN, ENV_MULTI_NOUT, ENV_MULTI_NPAR, ENV_MULTI_CVBASE, ENV_MULTI_MIN, ENV_MULTI_MAX, ENV_MULTI_DEF, ENV_MULTI_INC, "ENVELOPE MULTI", ENV_MULTI_PN, ENV_MULTI_INNAMES, ENV_MULTI_LOG, ENV_MULTI_UNIT, ENV_MULTI_CH, ENV_MULTI_MORPH},   /* env-multi */
+    {G2_CMB_NIN, G2_CMB_NOUT, G2_CMB_NPAR, G2_CMB_CVBASE, G2_CMB_MIN, G2_CMB_MAX, G2_CMB_DEF, G2_CMB_INC, "G2 CMB", G2_CMB_PN, G2_CMB_INNAMES, G2_CMB_LOG, G2_CMB_UNIT, G2_CMB_CH, G2_CMB_MORPH},   /* g2-cmb */
 };
