@@ -47,6 +47,7 @@ const live = (): boolean => device.connected && $<HTMLInputElement>('dev-live').
 let uploadTimer = 0;
 let uploading = false;
 let dirty = false;
+let flashAllowed = true;
 const devStatus = (s: string): void => {
   $('dev-status').textContent = s;
 };
@@ -56,13 +57,25 @@ function updateBudget(p: Patch): void {
   const reverbs = p.modules.filter((m) => m.type === 'reverb').length;
   const over = p.modules.length > moduleLimit || p.cables.length > cableLimit || buffers > bufferLimit || reverbs > 1;
   const warn = p.modules.length >= moduleLimit - 2 || p.cables.length >= cableLimit - 16 || buffers >= bufferLimit || reverbs >= 1;
+  const unknown = p.modules.filter((m) => !DEFS[m.type]);
+  const approximations = p.modules.filter((m) => ['g2-filter', 'g2-hpf', 'g2-mmf', 'g2-classic', 'g2-cmb-filter', 'osc-shape-a', 'osc-shape-b', 'osc-phase', 'osc-b', 'osc-d', 'osc-dual', 'env-multi', 'metal-noise', 'overdrive'].includes(m.type));
+  flashAllowed = !over && unknown.length === 0;
   const el = $('fm1-budget');
   el.className = `budget ${over ? 'over' : warn ? 'warn' : 'safe'}`;
   el.textContent = `FM-1: ${p.modules.length}/${moduleLimit} modules · ${p.cables.length}/${cableLimit} cables · ${buffers}/${bufferLimit} delay/comb · ${reverbs}/1 reverb${over ? ' · OVER BUDGET' : ''}`;
+  const diag = $('fm1-diagnostics');
+  const state = over || unknown.length ? 'over' : approximations.length || warn ? 'warn' : 'safe';
+  diag.className = `diagnostics ${state}`;
+  diag.textContent = unknown.length ? `${unknown.length} unsupported module${unknown.length === 1 ? '' : 's'} — cannot flash` : approximations.length ? `${approximations.length} G2 approximation${approximations.length === 1 ? '' : 's'} · review before flash` : 'FM-1 compatible';
+  diag.title = unknown.length ? `Unsupported: ${unknown.map((m) => m.type).join(', ')}` : approximations.length ? 'These modules use FM-1-safe approximations of G2 behavior.' : 'All modules have a firmware implementation.';
 }
 device.onStatus = devStatus;
 /** upload the current patch; changes made meanwhile cause one more upload */
 async function sendPatch(): Promise<void> {
+  if (!flashAllowed) {
+    devStatus('patch exceeds FM-1 limits; reduce modules, cables, or delay/comb buffers first');
+    return;
+  }
   if (uploading) {
     dirty = true;
     return;

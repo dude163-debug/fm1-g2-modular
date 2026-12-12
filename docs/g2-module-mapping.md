@@ -15,6 +15,7 @@ claim of binary G2 compatibility.
 | Filter Lowpass (`FilterLowpass`) | G2 Filter | FM-1 four-pole low-pass approximation with selectable slope and cutoff tracking. |
 | Filter Highpass (`FilterHighpass`) | G2 HPF | FM-1 high-pass approximation with selectable slope and cutoff tracking. |
 | Filter Multi (`FilterMulti`) | G2 MMF | FM-1 state-variable multi-mode approximation with simultaneous HP/BP/LP outputs. |
+| Filter Classic (`FilterClassic`) | G2 Classic | FM-1-safe two-pole ladder-style low-pass with bounded resonance and selectable 12/18/24 dB slope. |
 | Filter Comb (`FilterComb`) | G2 CMB | FM-1 frequency-spaced comb approximation with bipolar feedback, modulation, tracking, and notch/peak/deep modes. |
 | Legacy delay comb | CMB2 | Retained as a useful delay-style comb effect; not the G2 frequency-spaced comb model. |
 | Scope | Scope | Transparent browser diagnostic tap; the live waveform monitor is not sent to the FM-1. |
@@ -32,3 +33,7 @@ claim of binary G2 compatibility.
 The G2 module reference in the supplied manual is the source for future
 parameter and signal-behaviour refinements. Unsupported G2 modules are
 rejected by the converter rather than silently dropped.
+
+The editor's FM-1 diagnostics report marks these mapped modules as G2
+approximations before Send/Store. It also blocks flashing when a patch exceeds
+the current module, cable, delay/comb, or reverb limits.
