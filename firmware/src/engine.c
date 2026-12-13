@@ -1284,10 +1284,12 @@ static void m_sample_hold(node_t *nd, uint32_t n)
 static void m_quantizer(node_t *nd, uint32_t n)
 {
     const sig_t *in = nd->in[QUANTIZER_I_IN]; sig_t *out = nd->out[QUANTIZER_O_OUT];
+    int32_t range = (EF(nd, QUANTIZER_P_RANGE) + ENG_ONE / 2) >> 16;
     int32_t notes = (EF(nd, QUANTIZER_P_NOTES) + ENG_ONE / 2) >> 16; uint32_t i;
+    if (range < 1) range = 1;
     if (notes < 1) notes = 1;
     for (i = 0; i < n; i++) {
-        int64_t scaled = (int64_t)in[i] * 12;
+        int64_t scaled = (int64_t)in[i] * 12 * range / 127;
         int32_t q = scaled >= 0 ? (int32_t)((scaled + ENG_ONE / 2) / ENG_ONE) : -(int32_t)((-scaled + ENG_ONE / 2) / ENG_ONE);
         { int32_t aq = q < 0 ? -q : q, quant = ((aq + notes / 2) / notes) * notes; if (q < 0) quant = -quant; out[i] = (int32_t)(((int64_t)quant * ENG_ONE) / 12); }
     }

@@ -751,11 +751,11 @@ const sampleHold: ModuleImpl<HoldState> = {
 };
 
 const quantizer: ModuleImpl<null> = {
-  def: { type: 'quantizer', label: 'Note Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('notes', 1, 127, 1, { step: 1 })] },
+  def: { type: 'quantizer', label: 'Note Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('range', 1, 127, 127, { step: 1 }), param('notes', 1, 127, 1, { step: 1 })] },
   init: () => null,
   process(c) {
-    const notes = Math.max(1, Math.round(c.p.notes ?? 1));
-    for (let i = 0; i < c.n; i++) c.out.out[i] = Math.round(c.inp.in[i] * 12 / notes) * notes / 12;
+    const range = Math.max(1, c.p.range ?? 127), notes = Math.max(1, Math.round(c.p.notes ?? 1));
+    for (let i = 0; i < c.n; i++) c.out.out[i] = Math.round(c.inp.in[i] * 12 * range / 127 / notes) * notes / 12;
   },
 };
 

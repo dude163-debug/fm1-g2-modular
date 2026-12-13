@@ -458,10 +458,11 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define QUANTIZER_I_P1 1
 #define QUANTIZER_I_P2 2
 #define QUANTIZER_O_OUT 0
-#define QUANTIZER_P_NOTES 0
+#define QUANTIZER_P_RANGE 0
+#define QUANTIZER_P_NOTES 1
 #define QUANTIZER_NIN 3
 #define QUANTIZER_NOUT 1
-#define QUANTIZER_NPAR 1
+#define QUANTIZER_NPAR 2
 #define QUANTIZER_CVBASE 1
 
 /* glide: Glide */
@@ -880,15 +881,15 @@ static const char *const SAMPLE_HOLD_CH0[] = {"SAMPLE", "TRACK", 0};
 static const uint8_t SAMPLE_HOLD_MORPH[] = {0};
 static const char *const *const SAMPLE_HOLD_CH[] = {SAMPLE_HOLD_CH0};
 static const char *const QUANTIZER_INNAMES[] = {"IN", "P1", "P2"};
-static const int32_t QUANTIZER_MIN[] = {65536};
-static const int32_t QUANTIZER_MAX[] = {8323072};
-static const int32_t QUANTIZER_DEF[] = {65536};
-static const int32_t QUANTIZER_INC[] = {65536};
-static const char *const QUANTIZER_PN[] = {"NOTES"};
-static const uint8_t QUANTIZER_LOG[] = {0};
-static const char *const QUANTIZER_UNIT[] = {""};
+static const int32_t QUANTIZER_MIN[] = {65536, 65536};
+static const int32_t QUANTIZER_MAX[] = {8323072, 8323072};
+static const int32_t QUANTIZER_DEF[] = {8323072, 65536};
+static const int32_t QUANTIZER_INC[] = {65536, 65536};
+static const char *const QUANTIZER_PN[] = {"RANGE", "NOTES"};
+static const uint8_t QUANTIZER_LOG[] = {0, 0};
+static const char *const QUANTIZER_UNIT[] = {"", ""};
 static const uint8_t QUANTIZER_MORPH[] = {0};
-static const char *const *const QUANTIZER_CH[] = {0};
+static const char *const *const QUANTIZER_CH[] = {0, 0};
 static const char *const GLIDE_INNAMES[] = {"IN", "P1", "P2"};
 static const int32_t GLIDE_MIN[] = {0};
 static const int32_t GLIDE_MAX[] = {131072};
