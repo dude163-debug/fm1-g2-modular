@@ -1284,12 +1284,12 @@ static void m_sample_hold(node_t *nd, uint32_t n)
 static void m_quantizer(node_t *nd, uint32_t n)
 {
     const sig_t *in = nd->in[QUANTIZER_I_IN]; sig_t *out = nd->out[QUANTIZER_O_OUT];
-    int32_t steps = (EF(nd, QUANTIZER_P_STEPS) + ENG_ONE / 2) >> 16; uint32_t i;
-    if (steps < 1) steps = 1;
+    int32_t notes = (EF(nd, QUANTIZER_P_NOTES) + ENG_ONE / 2) >> 16; uint32_t i;
+    if (notes < 1) notes = 1;
     for (i = 0; i < n; i++) {
-        int64_t scaled = (int64_t)in[i] * steps;
+        int64_t scaled = (int64_t)in[i] * 12;
         int32_t q = scaled >= 0 ? (int32_t)((scaled + ENG_ONE / 2) / ENG_ONE) : -(int32_t)((-scaled + ENG_ONE / 2) / ENG_ONE);
-        out[i] = q * ENG_ONE / steps;
+        { int32_t aq = q < 0 ? -q : q, quant = ((aq + notes / 2) / notes) * notes; if (q < 0) quant = -quant; out[i] = (int32_t)(((int64_t)quant * ENG_ONE) / 12); }
     }
 }
 
@@ -1307,6 +1307,42 @@ static void m_glide(node_t *nd, uint32_t n)
         out[i] = value;
     }
     nd->s.glide.value = value;
+}
+
+static void m_key_quantizer(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[KEY_QUANTIZER_I_IN]; sig_t *out = nd->out[KEY_QUANTIZER_O_OUT];
+    int32_t range = (EF(nd, KEY_QUANTIZER_P_RANGE) + ENG_ONE / 2) >> 16;
+    int evenly = (EF(nd, KEY_QUANTIZER_P_CAPTURE) + ENG_ONE / 2) >> 16;
+    int notes[12], count = 0, j; uint32_t i;
+    if (range < 1) range = 1;
+    for (j = 0; j < 12; j++) if (EF(nd, KEY_QUANTIZER_P_NOTE_C + j) > ENG_ONE / 2) notes[count++] = j;
+    if (!count) for (j = 0; j < 12; j++) notes[count++] = j;
+    for (i = 0; i < n; i++) {
+        int32_t semis = (int32_t)(((int64_t)in[i] * 12 * range) / (64 * ENG_ONE));
+        int octave = semis / 12, frac = semis % 12, best = notes[0], k;
+        if (frac < 0) { frac += 12; octave--; }
+        if (evenly) best = notes[(frac * count + 6) / 12 >= count ? count - 1 : (frac * count + 6) / 12];
+        else {
+            int dist = 100;
+            for (k = 0; k < count; k++) { int d = notes[k] - frac; if (d < 0) d = -d; if (d < dist) { best = notes[k]; dist = d; } }
+            if (frac > 6 && best == notes[0]) best += 12;
+        }
+        out[i] = (int32_t)(((int64_t)(octave * 12 + best) * ENG_ONE) / 12);
+    }
+}
+
+static void m_partial_quantizer(node_t *nd, uint32_t n)
+{
+    static const int32_t log2q[32] = {0, 65536, 103872, 131072, 152169, 169206, 183809, 196608, 207590, 217706, 226717, 234944, 242512, 249518, 256039, 262144, 267878, 273280, 278392, 283242, 287856, 292253, 296458, 300480, 304339, 308048, 311580, 315054, 318373, 321575, 324678, 327680};
+    const sig_t *in = nd->in[PARTIAL_QUANTIZER_I_IN]; sig_t *out = nd->out[PARTIAL_QUANTIZER_O_OUT];
+    int32_t range = (EF(nd, PARTIAL_QUANTIZER_P_RANGE) + ENG_ONE / 2) >> 16; uint32_t i;
+    if (range < 1) range = 1; if (range > 32) range = 32;
+    for (i = 0; i < n; i++) {
+        int32_t x = in[i] < -ENG_ONE ? -ENG_ONE : in[i] > ENG_ONE ? ENG_ONE : in[i];
+        int part = 1 + (int)(((int64_t)(x < 0 ? -x : x) * (range - 1) + ENG_ONE / 2) / ENG_ONE);
+        out[i] = x < 0 ? -log2q[part - 1] : log2q[part - 1];
+    }
 }
 
 static void m_mixer(node_t *nd, uint32_t n)
@@ -1567,6 +1603,8 @@ static void process(node_t *nd, uint32_t n)
     case T_SAMPLE_HOLD: m_sample_hold(nd, n); break;
     case T_QUANTIZER: m_quantizer(nd, n); break;
     case T_GLIDE: m_glide(nd, n); break;
+    case T_KEY_QUANTIZER: m_key_quantizer(nd, n); break;
+    case T_PARTIAL_QUANTIZER: m_partial_quantizer(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

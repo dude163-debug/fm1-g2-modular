@@ -751,11 +751,11 @@ const sampleHold: ModuleImpl<HoldState> = {
 };
 
 const quantizer: ModuleImpl<null> = {
-  def: { type: 'quantizer', label: 'Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('steps', 1, 24, 12, { step: 1 })] },
+  def: { type: 'quantizer', label: 'Note Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('notes', 1, 127, 1, { step: 1 })] },
   init: () => null,
   process(c) {
-    const steps = Math.max(1, Math.round(c.p.steps ?? 12));
-    for (let i = 0; i < c.n; i++) c.out.out[i] = Math.round(c.inp.in[i] * steps) / steps;
+    const notes = Math.max(1, Math.round(c.p.notes ?? 1));
+    for (let i = 0; i < c.n; i++) c.out.out[i] = Math.round(c.inp.in[i] * 12 / notes) * notes / 12;
   },
 };
 
@@ -770,6 +770,46 @@ const glide: ModuleImpl<GlideState> = {
       const target = c.inp.in[i], delta = target - s.value;
       s.value += Math.abs(delta) <= step ? delta : Math.sign(delta) * step;
       c.out.out[i] = s.value;
+    }
+  },
+};
+
+const KEY_NOTES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'] as const;
+const keyQuantizer: ModuleImpl<null> = {
+  def: {
+    type: 'key-quantizer', label: 'Key Quantizer', inputs: [control('in')], outputs: [control('out')],
+    params: [param('range', 1, 64, 64, { step: 1 }), param('capture', 0, 1, 0, { step: 1, choices: ['closest', 'evenly'] }),
+      ...KEY_NOTES.map((n, i) => param(`note-${n}`, 0, 1, [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0][i], { toggle: true }))],
+  },
+  init: () => null,
+  process(c) {
+    const range = Math.max(1, c.p.range ?? 64), capture = Math.round(c.p.capture ?? 0);
+    const selected = KEY_NOTES.map((n, i) => (c.p[`note-${n}`] ?? 0) > 0.5 ? i : -1).filter((i) => i >= 0);
+    const notes = selected.length ? selected : KEY_NOTES.map((_, i) => i);
+    for (let i = 0; i < c.n; i++) {
+      const semis = c.inp.in[i] * 12 * range / 64;
+      const octave = Math.floor(semis / 12), frac = semis - octave * 12;
+      let best = notes[0], bestDist = Infinity;
+      if (capture) {
+        best = notes[Math.max(0, Math.min(notes.length - 1, Math.round(frac / 12 * notes.length)))];
+      } else {
+        for (const note of notes) { const d = Math.abs(note - frac); if (d < bestDist) { best = note; bestDist = d; } }
+        if (frac > 6 && best === notes[0]) best = notes[0] + 12;
+      }
+      c.out.out[i] = (octave * 12 + best) / 12;
+    }
+  },
+};
+
+const partialQuantizer: ModuleImpl<null> = {
+  def: { type: 'partial-quantizer', label: 'Partial Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('range', 1, 32, 16, { step: 1 })] },
+  init: () => null,
+  process(c) {
+    const range = Math.max(1, Math.round(c.p.range ?? 16));
+    for (let i = 0; i < c.n; i++) {
+      const x = Math.max(-1, Math.min(1, c.inp.in[i]));
+      const n = 1 + Math.round(Math.abs(x) * (range - 1));
+      c.out.out[i] = x < 0 ? -Math.log2(n) : Math.log2(n);
     }
   },
 };
@@ -1268,7 +1308,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

@@ -39,6 +39,9 @@ claim of binary G2 compatibility.
 | Sample/Track Hold (`S&H`, `T&H`) | Sample/Track Hold | One-sample state utility with bounded hold state. |
 | Quantizer | Quantizer | Snaps a control signal to configurable divisions per octave. |
 | Glide | Glide | Bounded one-pole slew for pitch and control signals. |
+| Note Quantizer (`NoteQuant`) | Quantizer | Basic semitone quantizer retained for FM-1 compatibility. |
+| Key Quantizer (`KeyQuant`) | Key Quantizer | Scale-aware quantizer with selectable octave note mask. |
+| Partial Quantizer (`PartQuant`) | Partial Quantizer | Harmonic/undertone quantizer with a bounded partial range. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future

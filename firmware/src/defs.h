@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 41
+#define N_TYPES 43
 enum {
     T_FM1,
     T_OSC,
@@ -46,6 +46,8 @@ enum {
     T_SAMPLE_HOLD,
     T_QUANTIZER,
     T_GLIDE,
+    T_KEY_QUANTIZER,
+    T_PARTIAL_QUANTIZER,
 };
 
 /* fm1: Main */
@@ -456,7 +458,7 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define QUANTIZER_I_P1 1
 #define QUANTIZER_I_P2 2
 #define QUANTIZER_O_OUT 0
-#define QUANTIZER_P_STEPS 0
+#define QUANTIZER_P_NOTES 0
 #define QUANTIZER_NIN 3
 #define QUANTIZER_NOUT 1
 #define QUANTIZER_NPAR 1
@@ -472,6 +474,41 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define GLIDE_NOUT 1
 #define GLIDE_NPAR 1
 #define GLIDE_CVBASE 1
+
+/* key-quantizer: Key Quantizer */
+#define KEY_QUANTIZER_I_IN 0
+#define KEY_QUANTIZER_I_P1 1
+#define KEY_QUANTIZER_I_P2 2
+#define KEY_QUANTIZER_O_OUT 0
+#define KEY_QUANTIZER_P_RANGE 0
+#define KEY_QUANTIZER_P_CAPTURE 1
+#define KEY_QUANTIZER_P_NOTE_C 2
+#define KEY_QUANTIZER_P_NOTE_C_ 3
+#define KEY_QUANTIZER_P_NOTE_D 4
+#define KEY_QUANTIZER_P_NOTE_D_ 5
+#define KEY_QUANTIZER_P_NOTE_E 6
+#define KEY_QUANTIZER_P_NOTE_F 7
+#define KEY_QUANTIZER_P_NOTE_F_ 8
+#define KEY_QUANTIZER_P_NOTE_G 9
+#define KEY_QUANTIZER_P_NOTE_G_ 10
+#define KEY_QUANTIZER_P_NOTE_A 11
+#define KEY_QUANTIZER_P_NOTE_A_ 12
+#define KEY_QUANTIZER_P_NOTE_B 13
+#define KEY_QUANTIZER_NIN 3
+#define KEY_QUANTIZER_NOUT 1
+#define KEY_QUANTIZER_NPAR 14
+#define KEY_QUANTIZER_CVBASE 1
+
+/* partial-quantizer: Partial Quantizer */
+#define PARTIAL_QUANTIZER_I_IN 0
+#define PARTIAL_QUANTIZER_I_P1 1
+#define PARTIAL_QUANTIZER_I_P2 2
+#define PARTIAL_QUANTIZER_O_OUT 0
+#define PARTIAL_QUANTIZER_P_RANGE 0
+#define PARTIAL_QUANTIZER_NIN 3
+#define PARTIAL_QUANTIZER_NOUT 1
+#define PARTIAL_QUANTIZER_NPAR 1
+#define PARTIAL_QUANTIZER_CVBASE 1
 
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
@@ -844,10 +881,10 @@ static const uint8_t SAMPLE_HOLD_MORPH[] = {0};
 static const char *const *const SAMPLE_HOLD_CH[] = {SAMPLE_HOLD_CH0};
 static const char *const QUANTIZER_INNAMES[] = {"IN", "P1", "P2"};
 static const int32_t QUANTIZER_MIN[] = {65536};
-static const int32_t QUANTIZER_MAX[] = {1572864};
-static const int32_t QUANTIZER_DEF[] = {786432};
+static const int32_t QUANTIZER_MAX[] = {8323072};
+static const int32_t QUANTIZER_DEF[] = {65536};
 static const int32_t QUANTIZER_INC[] = {65536};
-static const char *const QUANTIZER_PN[] = {"STEPS"};
+static const char *const QUANTIZER_PN[] = {"NOTES"};
 static const uint8_t QUANTIZER_LOG[] = {0};
 static const char *const QUANTIZER_UNIT[] = {""};
 static const uint8_t QUANTIZER_MORPH[] = {0};
@@ -862,6 +899,28 @@ static const uint8_t GLIDE_LOG[] = {0};
 static const char *const GLIDE_UNIT[] = {"S"};
 static const uint8_t GLIDE_MORPH[] = {0};
 static const char *const *const GLIDE_CH[] = {0};
+static const char *const KEY_QUANTIZER_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t KEY_QUANTIZER_MIN[] = {65536, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const int32_t KEY_QUANTIZER_MAX[] = {4194304, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536};
+static const int32_t KEY_QUANTIZER_DEF[] = {4194304, 0, 65536, 0, 65536, 0, 65536, 65536, 0, 65536, 0, 65536, 0, 0};
+static const int32_t KEY_QUANTIZER_INC[] = {65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536};
+static const char *const KEY_QUANTIZER_PN[] = {"RANGE", "CAPTURE", "NOTE C", "NOTE C#", "NOTE D", "NOTE D#", "NOTE E", "NOTE F", "NOTE F#", "NOTE G", "NOTE G#", "NOTE A", "NOTE A#", "NOTE B"};
+static const uint8_t KEY_QUANTIZER_LOG[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const char *const KEY_QUANTIZER_UNIT[] = {"", "", "", "", "", "", "", "", "", "", "", "", "", ""};
+static const char *const KEY_QUANTIZER_CH1[] = {"CLOSEST", "EVENLY", 0};
+static const char *const KEY_QUANTIZER_CH2[] = {"OFF", "ON", 0};
+static const char *const *const KEY_QUANTIZER_CH[] = {0, KEY_QUANTIZER_CH1, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2, KEY_QUANTIZER_CH2};
+static const uint8_t KEY_QUANTIZER_MORPH[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const char *const PARTIAL_QUANTIZER_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t PARTIAL_QUANTIZER_MIN[] = {65536};
+static const int32_t PARTIAL_QUANTIZER_MAX[] = {2097152};
+static const int32_t PARTIAL_QUANTIZER_DEF[] = {1048576};
+static const int32_t PARTIAL_QUANTIZER_INC[] = {65536};
+static const char *const PARTIAL_QUANTIZER_PN[] = {"RANGE"};
+static const uint8_t PARTIAL_QUANTIZER_LOG[] = {0};
+static const char *const PARTIAL_QUANTIZER_UNIT[] = {""};
+static const uint8_t PARTIAL_QUANTIZER_MORPH[] = {0};
+static const char *const *const PARTIAL_QUANTIZER_CH[] = {0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -1043,4 +1102,6 @@ static const def_t DEFS[N_TYPES] = {
     {SAMPLE_HOLD_NIN, SAMPLE_HOLD_NOUT, SAMPLE_HOLD_NPAR, SAMPLE_HOLD_CVBASE, SAMPLE_HOLD_MIN, SAMPLE_HOLD_MAX, SAMPLE_HOLD_DEF, SAMPLE_HOLD_INC, "SAMPLE/TRACK HOLD", SAMPLE_HOLD_PN, SAMPLE_HOLD_INNAMES, SAMPLE_HOLD_LOG, SAMPLE_HOLD_UNIT, SAMPLE_HOLD_CH, SAMPLE_HOLD_MORPH},   /* sample-hold */
     {QUANTIZER_NIN, QUANTIZER_NOUT, QUANTIZER_NPAR, QUANTIZER_CVBASE, QUANTIZER_MIN, QUANTIZER_MAX, QUANTIZER_DEF, QUANTIZER_INC, "QUANTIZER", QUANTIZER_PN, QUANTIZER_INNAMES, QUANTIZER_LOG, QUANTIZER_UNIT, QUANTIZER_CH, QUANTIZER_MORPH},   /* quantizer */
     {GLIDE_NIN, GLIDE_NOUT, GLIDE_NPAR, GLIDE_CVBASE, GLIDE_MIN, GLIDE_MAX, GLIDE_DEF, GLIDE_INC, "GLIDE", GLIDE_PN, GLIDE_INNAMES, GLIDE_LOG, GLIDE_UNIT, GLIDE_CH, GLIDE_MORPH},   /* glide */
+    {KEY_QUANTIZER_NIN, KEY_QUANTIZER_NOUT, KEY_QUANTIZER_NPAR, KEY_QUANTIZER_CVBASE, KEY_QUANTIZER_MIN, KEY_QUANTIZER_MAX, KEY_QUANTIZER_DEF, KEY_QUANTIZER_INC, "KEY QUANTIZER", KEY_QUANTIZER_PN, KEY_QUANTIZER_INNAMES, KEY_QUANTIZER_LOG, KEY_QUANTIZER_UNIT, KEY_QUANTIZER_CH, KEY_QUANTIZER_MORPH},   /* key-quantizer */
+    {PARTIAL_QUANTIZER_NIN, PARTIAL_QUANTIZER_NOUT, PARTIAL_QUANTIZER_NPAR, PARTIAL_QUANTIZER_CVBASE, PARTIAL_QUANTIZER_MIN, PARTIAL_QUANTIZER_MAX, PARTIAL_QUANTIZER_DEF, PARTIAL_QUANTIZER_INC, "PARTIAL QUANTIZER", PARTIAL_QUANTIZER_PN, PARTIAL_QUANTIZER_INNAMES, PARTIAL_QUANTIZER_LOG, PARTIAL_QUANTIZER_UNIT, PARTIAL_QUANTIZER_CH, PARTIAL_QUANTIZER_MORPH},   /* partial-quantizer */
 };
