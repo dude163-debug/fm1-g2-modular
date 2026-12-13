@@ -750,6 +750,30 @@ const sampleHold: ModuleImpl<HoldState> = {
   },
 };
 
+const quantizer: ModuleImpl<null> = {
+  def: { type: 'quantizer', label: 'Quantizer', inputs: [control('in')], outputs: [control('out')], params: [param('steps', 1, 24, 12, { step: 1 })] },
+  init: () => null,
+  process(c) {
+    const steps = Math.max(1, Math.round(c.p.steps ?? 12));
+    for (let i = 0; i < c.n; i++) c.out.out[i] = Math.round(c.inp.in[i] * steps) / steps;
+  },
+};
+
+type GlideState = { value: number };
+const glide: ModuleImpl<GlideState> = {
+  def: { type: 'glide', label: 'Glide', inputs: [control('in')], outputs: [control('out')], params: [param('time', 0, 2, 0.05, { unit: 's', step: 0.01 })] },
+  init: () => ({ value: 0 }),
+  process(c, s) {
+    const time = Math.max(0, c.p.time ?? 0.05);
+    const step = time > 0 ? 1 / (time * c.sr) : Infinity;
+    for (let i = 0; i < c.n; i++) {
+      const target = c.inp.in[i], delta = target - s.value;
+      s.value += Math.abs(delta) <= step ? delta : Math.sign(delta) * step;
+      c.out.out[i] = s.value;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1244,7 +1268,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 39
+#define N_TYPES 41
 enum {
     T_FM1,
     T_OSC,
@@ -44,6 +44,8 @@ enum {
     T_CLOCK_DIVIDER,
     T_SWITCH,
     T_SAMPLE_HOLD,
+    T_QUANTIZER,
+    T_GLIDE,
 };
 
 /* fm1: Main */
@@ -449,6 +451,28 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define SAMPLE_HOLD_NPAR 1
 #define SAMPLE_HOLD_CVBASE 2
 
+/* quantizer: Quantizer */
+#define QUANTIZER_I_IN 0
+#define QUANTIZER_I_P1 1
+#define QUANTIZER_I_P2 2
+#define QUANTIZER_O_OUT 0
+#define QUANTIZER_P_STEPS 0
+#define QUANTIZER_NIN 3
+#define QUANTIZER_NOUT 1
+#define QUANTIZER_NPAR 1
+#define QUANTIZER_CVBASE 1
+
+/* glide: Glide */
+#define GLIDE_I_IN 0
+#define GLIDE_I_P1 1
+#define GLIDE_I_P2 2
+#define GLIDE_O_OUT 0
+#define GLIDE_P_TIME 0
+#define GLIDE_NIN 3
+#define GLIDE_NOUT 1
+#define GLIDE_NPAR 1
+#define GLIDE_CVBASE 1
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -818,6 +842,26 @@ static const char *const SAMPLE_HOLD_UNIT[] = {""};
 static const char *const SAMPLE_HOLD_CH0[] = {"SAMPLE", "TRACK", 0};
 static const uint8_t SAMPLE_HOLD_MORPH[] = {0};
 static const char *const *const SAMPLE_HOLD_CH[] = {SAMPLE_HOLD_CH0};
+static const char *const QUANTIZER_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t QUANTIZER_MIN[] = {65536};
+static const int32_t QUANTIZER_MAX[] = {1572864};
+static const int32_t QUANTIZER_DEF[] = {786432};
+static const int32_t QUANTIZER_INC[] = {65536};
+static const char *const QUANTIZER_PN[] = {"STEPS"};
+static const uint8_t QUANTIZER_LOG[] = {0};
+static const char *const QUANTIZER_UNIT[] = {""};
+static const uint8_t QUANTIZER_MORPH[] = {0};
+static const char *const *const QUANTIZER_CH[] = {0};
+static const char *const GLIDE_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t GLIDE_MIN[] = {0};
+static const int32_t GLIDE_MAX[] = {131072};
+static const int32_t GLIDE_DEF[] = {3277};
+static const int32_t GLIDE_INC[] = {655};
+static const char *const GLIDE_PN[] = {"TIME"};
+static const uint8_t GLIDE_LOG[] = {0};
+static const char *const GLIDE_UNIT[] = {"S"};
+static const uint8_t GLIDE_MORPH[] = {0};
+static const char *const *const GLIDE_CH[] = {0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -997,4 +1041,6 @@ static const def_t DEFS[N_TYPES] = {
     {CLOCK_DIVIDER_NIN, CLOCK_DIVIDER_NOUT, CLOCK_DIVIDER_NPAR, CLOCK_DIVIDER_CVBASE, CLOCK_DIVIDER_MIN, CLOCK_DIVIDER_MAX, CLOCK_DIVIDER_DEF, CLOCK_DIVIDER_INC, "CLOCK DIVIDER", CLOCK_DIVIDER_PN, CLOCK_DIVIDER_INNAMES, CLOCK_DIVIDER_LOG, CLOCK_DIVIDER_UNIT, CLOCK_DIVIDER_CH, CLOCK_DIVIDER_MORPH},   /* clock-divider */
     {SWITCH_NIN, SWITCH_NOUT, SWITCH_NPAR, SWITCH_CVBASE, 0, 0, 0, 0, "SWITCH", 0, SWITCH_INNAMES, 0, 0, 0, 0},   /* switch */
     {SAMPLE_HOLD_NIN, SAMPLE_HOLD_NOUT, SAMPLE_HOLD_NPAR, SAMPLE_HOLD_CVBASE, SAMPLE_HOLD_MIN, SAMPLE_HOLD_MAX, SAMPLE_HOLD_DEF, SAMPLE_HOLD_INC, "SAMPLE/TRACK HOLD", SAMPLE_HOLD_PN, SAMPLE_HOLD_INNAMES, SAMPLE_HOLD_LOG, SAMPLE_HOLD_UNIT, SAMPLE_HOLD_CH, SAMPLE_HOLD_MORPH},   /* sample-hold */
+    {QUANTIZER_NIN, QUANTIZER_NOUT, QUANTIZER_NPAR, QUANTIZER_CVBASE, QUANTIZER_MIN, QUANTIZER_MAX, QUANTIZER_DEF, QUANTIZER_INC, "QUANTIZER", QUANTIZER_PN, QUANTIZER_INNAMES, QUANTIZER_LOG, QUANTIZER_UNIT, QUANTIZER_CH, QUANTIZER_MORPH},   /* quantizer */
+    {GLIDE_NIN, GLIDE_NOUT, GLIDE_NPAR, GLIDE_CVBASE, GLIDE_MIN, GLIDE_MAX, GLIDE_DEF, GLIDE_INC, "GLIDE", GLIDE_PN, GLIDE_INNAMES, GLIDE_LOG, GLIDE_UNIT, GLIDE_CH, GLIDE_MORPH},   /* glide */
 };

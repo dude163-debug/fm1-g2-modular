@@ -203,6 +203,7 @@ typedef struct {
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
         struct { uint8_t prev; uint16_t count; uint32_t remain; } logic;
         struct { int32_t held; uint8_t prev; } hold;
+        struct { int32_t value; } glide;
         struct { int16_t *buf; uint32_t w, t, seen, beat; uint32_t ring[DELAY_CLK_PPQN]; uint8_t prev; } dly;
         struct { int16_t *buf; uint16_t ci[4], ai[2]; int32_t lp[4]; } rev;
     } s;
@@ -1280,6 +1281,34 @@ static void m_sample_hold(node_t *nd, uint32_t n)
     nd->s.hold.held = held; nd->s.hold.prev = prev;
 }
 
+static void m_quantizer(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[QUANTIZER_I_IN]; sig_t *out = nd->out[QUANTIZER_O_OUT];
+    int32_t steps = (EF(nd, QUANTIZER_P_STEPS) + ENG_ONE / 2) >> 16; uint32_t i;
+    if (steps < 1) steps = 1;
+    for (i = 0; i < n; i++) {
+        int64_t scaled = (int64_t)in[i] * steps;
+        int32_t q = scaled >= 0 ? (int32_t)((scaled + ENG_ONE / 2) / ENG_ONE) : -(int32_t)((-scaled + ENG_ONE / 2) / ENG_ONE);
+        out[i] = q * ENG_ONE / steps;
+    }
+}
+
+static void m_glide(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[GLIDE_I_IN]; sig_t *out = nd->out[GLIDE_O_OUT];
+    int32_t time = EF(nd, GLIDE_P_TIME), value = nd->s.glide.value; uint32_t i;
+    int32_t step = time > 0 ? (int32_t)(((int64_t)ENG_ONE * ENG_ONE) / ((int64_t)time * ENG_SR)) : INT32_MAX;
+    if (step < 1) step = 1;
+    for (i = 0; i < n; i++) {
+        int32_t delta = in[i] - value;
+        if (delta > step) value += step;
+        else if (delta < -step) value -= step;
+        else value = in[i];
+        out[i] = value;
+    }
+    nd->s.glide.value = value;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1536,6 +1565,8 @@ static void process(node_t *nd, uint32_t n)
     case T_CLOCK_DIVIDER: m_clock_divider(nd, n); break;
     case T_SWITCH: m_switch(nd, n); break;
     case T_SAMPLE_HOLD: m_sample_hold(nd, n); break;
+    case T_QUANTIZER: m_quantizer(nd, n); break;
+    case T_GLIDE: m_glide(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

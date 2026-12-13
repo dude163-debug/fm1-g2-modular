@@ -37,6 +37,8 @@ claim of binary G2 compatibility.
 | Clock Divider | Clock Divider | Counts rising clock edges and emits a pulse at the selected division. |
 | Switch (`Sw2-1`) | Switch | Two-input signal switch selected by a control input. |
 | Sample/Track Hold (`S&H`, `T&H`) | Sample/Track Hold | One-sample state utility with bounded hold state. |
+| Quantizer | Quantizer | Snaps a control signal to configurable divisions per octave. |
+| Glide | Glide | Bounded one-pole slew for pitch and control signals. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future
