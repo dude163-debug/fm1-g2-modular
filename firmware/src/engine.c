@@ -1325,7 +1325,7 @@ static void m_key_quantizer(node_t *nd, uint32_t n)
         if (evenly) best = notes[(frac * count + 6) / 12 >= count ? count - 1 : (frac * count + 6) / 12];
         else {
             int dist = 100;
-            for (k = 0; k < count; k++) { int d = notes[k] - frac; if (d < 0) d = -d; if (d < dist) { best = notes[k]; dist = d; } }
+            for (k = 0; k < count; k++) { int candidate = notes[k], d = candidate - frac; if (d < 0) d = -d; if (d < dist) { best = candidate; dist = d; } candidate = notes[k] + 12; d = candidate - frac; if (d < 0) d = -d; if (d < dist) { best = candidate; dist = d; } }
             if (frac > 6 && best == notes[0]) best += 12;
         }
         out[i] = (int32_t)(((int64_t)(octave * 12 + best) * ENG_ONE) / 12);

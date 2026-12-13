@@ -793,8 +793,10 @@ const keyQuantizer: ModuleImpl<null> = {
       if (capture) {
         best = notes[Math.max(0, Math.min(notes.length - 1, Math.round(frac / 12 * notes.length)))];
       } else {
-        for (const note of notes) { const d = Math.abs(note - frac); if (d < bestDist) { best = note; bestDist = d; } }
-        if (frac > 6 && best === notes[0]) best = notes[0] + 12;
+        for (const note of notes) for (const candidate of [note, note + 12]) {
+          const d = Math.abs(candidate - frac);
+          if (d < bestDist) { best = candidate; bestDist = d; }
+        }
       }
       c.out.out[i] = (octave * 12 + best) / 12;
     }
