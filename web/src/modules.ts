@@ -941,6 +941,48 @@ const seqEvent: ModuleImpl<SeqEventState> = {
   },
 };
 
+type ZeroCrossState = { prev: number };
+const zeroCrossing: ModuleImpl<ZeroCrossState> = {
+  def: { type: 'zero-crossing', label: 'Zero Crossing', inputs: [audio('in')], outputs: [control('pulse')], params: [param('threshold', 0, 1, 0.02, { step: 0.01 })] },
+  init: () => ({ prev: 0 }),
+  process(c, s) {
+    const threshold = c.p.threshold ?? 0.02;
+    for (let i = 0; i < c.n; i++) {
+      const x = c.inp.in[i], pulse = x >= threshold && s.prev < threshold ? 1 : 0;
+      s.prev = x; c.out.pulse[i] = pulse;
+    }
+  },
+};
+
+type PitchTrackState = { prev: number; samples: number; period: number; pitch: number; age: number };
+const pitchTracker: ModuleImpl<PitchTrackState> = {
+  def: {
+    type: 'pitch-tracker', label: 'Pitch Tracker', inputs: [audio('in')], outputs: [control('pitch'), gate('gate')],
+    params: [param('threshold', 0, 1, 0.02, { step: 0.01 }), param('min-hz', 20, 1000, 50, { unit: 'Hz', step: 1 }), param('max-hz', 100, 4000, 1000, { unit: 'Hz', step: 1 })],
+  },
+  init: (sr) => ({ prev: 0, samples: 0, period: sr / 261.6255653, pitch: 0, age: sr }),
+  process(c, s) {
+    const threshold = c.p.threshold ?? 0.02;
+    const minHz = Math.max(1, c.p['min-hz'] ?? 50), maxHz = Math.max(minHz, c.p['max-hz'] ?? 1000);
+    const lo = c.sr / maxHz, hi = c.sr / minHz;
+    for (let i = 0; i < c.n; i++) {
+      const x = c.inp.in[i], crossing = x >= threshold && s.prev < threshold;
+      s.samples++; s.age++;
+      if (crossing) {
+        if (s.samples >= lo && s.samples <= hi) {
+          s.period += (s.samples - s.period) * 0.25;
+          s.pitch = Math.log2((c.sr / s.period) / 261.6255653);
+          s.age = 0;
+        }
+        s.samples = 0;
+      }
+      s.prev = x;
+      c.out.pitch[i] = s.pitch;
+      c.out.gate[i] = s.age < c.sr * 0.1 ? 1 : 0;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1435,7 +1477,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

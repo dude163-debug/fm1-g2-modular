@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 49
+#define N_TYPES 51
 enum {
     T_FM1,
     T_OSC,
@@ -54,6 +54,8 @@ enum {
     T_COUNTER8,
     T_BINARY_COUNTER,
     T_SEQ_EVENT,
+    T_ZERO_CROSSING,
+    T_PITCH_TRACKER,
 };
 
 /* fm1: Main */
@@ -600,6 +602,31 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define SEQ_EVENT_NPAR 18
 #define SEQ_EVENT_CVBASE 2
 
+/* zero-crossing: Zero Crossing */
+#define ZERO_CROSSING_I_IN 0
+#define ZERO_CROSSING_I_P1 1
+#define ZERO_CROSSING_I_P2 2
+#define ZERO_CROSSING_O_PULSE 0
+#define ZERO_CROSSING_P_THRESHOLD 0
+#define ZERO_CROSSING_NIN 3
+#define ZERO_CROSSING_NOUT 1
+#define ZERO_CROSSING_NPAR 1
+#define ZERO_CROSSING_CVBASE 1
+
+/* pitch-tracker: Pitch Tracker */
+#define PITCH_TRACKER_I_IN 0
+#define PITCH_TRACKER_I_P1 1
+#define PITCH_TRACKER_I_P2 2
+#define PITCH_TRACKER_O_PITCH 0
+#define PITCH_TRACKER_O_GATE 1
+#define PITCH_TRACKER_P_THRESHOLD 0
+#define PITCH_TRACKER_P_MIN_HZ 1
+#define PITCH_TRACKER_P_MAX_HZ 2
+#define PITCH_TRACKER_NIN 3
+#define PITCH_TRACKER_NOUT 2
+#define PITCH_TRACKER_NPAR 3
+#define PITCH_TRACKER_CVBASE 1
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -1057,6 +1084,26 @@ static const char *const SEQ_EVENT_UNIT[] = {"", "", "", "", "", "", "", "", "",
 static const char *const SEQ_EVENT_CH1[] = {"ONE-SHOT", "LOOP", 0};
 static const char *const *const SEQ_EVENT_CH[] = {0, SEQ_EVENT_CH1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 static const uint8_t SEQ_EVENT_MORPH[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static const char *const ZERO_CROSSING_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t ZERO_CROSSING_MIN[] = {0};
+static const int32_t ZERO_CROSSING_MAX[] = {65536};
+static const int32_t ZERO_CROSSING_DEF[] = {1311};
+static const int32_t ZERO_CROSSING_INC[] = {655};
+static const char *const ZERO_CROSSING_PN[] = {"THRESHOLD"};
+static const uint8_t ZERO_CROSSING_LOG[] = {0};
+static const char *const ZERO_CROSSING_UNIT[] = {""};
+static const uint8_t ZERO_CROSSING_MORPH[] = {0};
+static const char *const *const ZERO_CROSSING_CH[] = {0};
+static const char *const PITCH_TRACKER_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t PITCH_TRACKER_MIN[] = {0, 1310720, 6553600};
+static const int32_t PITCH_TRACKER_MAX[] = {65536, 65536000, 262144000};
+static const int32_t PITCH_TRACKER_DEF[] = {1311, 3276800, 65536000};
+static const int32_t PITCH_TRACKER_INC[] = {655, 65536, 65536};
+static const char *const PITCH_TRACKER_PN[] = {"THRESHOLD", "MIN HZ", "MAX HZ"};
+static const uint8_t PITCH_TRACKER_LOG[] = {0, 0, 0};
+static const char *const PITCH_TRACKER_UNIT[] = {"", "HZ", "HZ"};
+static const uint8_t PITCH_TRACKER_MORPH[] = {0, 0, 0};
+static const char *const *const PITCH_TRACKER_CH[] = {0, 0, 0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -1246,4 +1293,6 @@ static const def_t DEFS[N_TYPES] = {
     {COUNTER8_NIN, COUNTER8_NOUT, COUNTER8_NPAR, COUNTER8_CVBASE, 0, 0, 0, 0, "8 COUNTER", 0, COUNTER8_INNAMES, 0, 0, COUNTER8_CH, 0},   /* counter8 */
     {BINARY_COUNTER_NIN, BINARY_COUNTER_NOUT, BINARY_COUNTER_NPAR, BINARY_COUNTER_CVBASE, 0, 0, 0, 0, "BINARY COUNTER", 0, BINARY_COUNTER_INNAMES, 0, 0, BINARY_COUNTER_CH, 0},   /* binary-counter */
     {SEQ_EVENT_NIN, SEQ_EVENT_NOUT, SEQ_EVENT_NPAR, SEQ_EVENT_CVBASE, SEQ_EVENT_MIN, SEQ_EVENT_MAX, SEQ_EVENT_DEF, SEQ_EVENT_INC, "SEQ EVENT", SEQ_EVENT_PN, SEQ_EVENT_INNAMES, SEQ_EVENT_LOG, SEQ_EVENT_UNIT, SEQ_EVENT_CH, SEQ_EVENT_MORPH},   /* seq-event */
+    {ZERO_CROSSING_NIN, ZERO_CROSSING_NOUT, ZERO_CROSSING_NPAR, ZERO_CROSSING_CVBASE, ZERO_CROSSING_MIN, ZERO_CROSSING_MAX, ZERO_CROSSING_DEF, ZERO_CROSSING_INC, "ZERO CROSSING", ZERO_CROSSING_PN, ZERO_CROSSING_INNAMES, ZERO_CROSSING_LOG, ZERO_CROSSING_UNIT, ZERO_CROSSING_CH, ZERO_CROSSING_MORPH},   /* zero-crossing */
+    {PITCH_TRACKER_NIN, PITCH_TRACKER_NOUT, PITCH_TRACKER_NPAR, PITCH_TRACKER_CVBASE, PITCH_TRACKER_MIN, PITCH_TRACKER_MAX, PITCH_TRACKER_DEF, PITCH_TRACKER_INC, "PITCH TRACKER", PITCH_TRACKER_PN, PITCH_TRACKER_INNAMES, PITCH_TRACKER_LOG, PITCH_TRACKER_UNIT, PITCH_TRACKER_CH, PITCH_TRACKER_MORPH},   /* pitch-tracker */
 };

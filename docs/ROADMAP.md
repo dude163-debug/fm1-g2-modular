@@ -128,7 +128,7 @@ FM-1 DSP independently from documented behavior and test patches.
 - [ ] Level multiplier, modulator, and envelope follower.
 - [x] Switch and sample/track-and-hold utilities with bounded state.
 - [x] Quantizer, glide, key quantizer, and partial quantizer utilities with bounded control-rate state.
-- [ ] Pitch tracker and zero-crossing utilities.
+- [x] Pitch tracker and zero-crossing utilities.
 - [x] Random generators and clocked random modules.
 
 ### Logic and clock utilities

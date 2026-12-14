@@ -201,6 +201,8 @@ typedef struct {
         struct { uint8_t prev; uint32_t remain; int32_t out, pending; } logic_delay;
         struct { uint8_t prev; uint16_t count; } counter;
         struct { uint8_t prev; uint8_t index; int32_t value; } seq_event;
+        struct { int32_t prev; } zero_crossing;
+        struct { int32_t prev, pitch; uint32_t samples, period, age; } pitch_tracker;
         struct { int32_t v; uint8_t stage, prev; } adsr;
         struct { int32_t v; uint8_t stage, prev; } env_multi;
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
@@ -301,6 +303,13 @@ static void init_state(node_t *nd)
         break;
     case T_SEQ_EVENT:
         nd->s.seq_event.index = 0;
+        break;
+    case T_ZERO_CROSSING:
+        nd->s.zero_crossing.prev = 0;
+        break;
+    case T_PITCH_TRACKER:
+        nd->s.pitch_tracker.period = ENG_SR;
+        nd->s.pitch_tracker.age = ENG_SR;
         break;
     case T_CHIP:
         nd->s.chip.lfsr = 0x7fff;
@@ -1484,6 +1493,47 @@ static void m_seq_event(node_t *nd, uint32_t n)
     nd->s.seq_event.prev = prev; nd->s.seq_event.index = index; nd->s.seq_event.value = value;
 }
 
+static void m_zero_crossing(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[ZERO_CROSSING_I_IN]; sig_t *out = nd->out[ZERO_CROSSING_O_PULSE];
+    int32_t threshold = EF(nd, ZERO_CROSSING_P_THRESHOLD), prev = nd->s.zero_crossing.prev;
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        int crossing = in[i] >= threshold && prev < threshold;
+        out[i] = crossing ? ENG_ONE : 0;
+        prev = in[i];
+    }
+    nd->s.zero_crossing.prev = prev;
+}
+
+static void m_pitch_tracker(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[PITCH_TRACKER_I_IN]; sig_t *pitch = nd->out[PITCH_TRACKER_O_PITCH], *gate = nd->out[PITCH_TRACKER_O_GATE];
+    int32_t threshold = EF(nd, PITCH_TRACKER_P_THRESHOLD), prev = nd->s.pitch_tracker.prev, value = nd->s.pitch_tracker.pitch;
+    uint32_t min_hz = (uint32_t)clampi(EF(nd, PITCH_TRACKER_P_MIN_HZ) >> 16, 1, 1000);
+    uint32_t max_hz = (uint32_t)clampi(EF(nd, PITCH_TRACKER_P_MAX_HZ) >> 16, (int32_t)min_hz, 4000);
+    uint32_t lo = ENG_SR / max_hz, hi = ENG_SR / min_hz, samples = nd->s.pitch_tracker.samples;
+    uint32_t period = nd->s.pitch_tracker.period, age = nd->s.pitch_tracker.age, i;
+    if (lo < 1) lo = 1;
+    for (i = 0; i < n; i++) {
+        int crossing = in[i] >= threshold && prev < threshold;
+        samples++; age++;
+        if (crossing) {
+            if (samples >= lo && samples <= hi) {
+                period = samples > period ? period + (samples - period) / 4 : period - (period - samples) / 4;
+                if (period < 1) period = 1;
+                value = log2_q16((uint32_t)(((uint64_t)ENG_SR * ENG_ONE) / period)) - log2_q16(17146000u);
+                age = 0;
+            }
+            samples = 0;
+        }
+        prev = in[i];
+        pitch[i] = value;
+        gate[i] = age < ENG_SR / 10u ? ENG_ONE : 0;
+    }
+    nd->s.pitch_tracker.prev = prev; nd->s.pitch_tracker.samples = samples; nd->s.pitch_tracker.period = period; nd->s.pitch_tracker.age = age; nd->s.pitch_tracker.pitch = value;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1750,6 +1800,8 @@ static void process(node_t *nd, uint32_t n)
     case T_COUNTER8: m_counter(nd, n); break;
     case T_BINARY_COUNTER: m_counter(nd, n); break;
     case T_SEQ_EVENT: m_seq_event(nd, n); break;
+    case T_ZERO_CROSSING: m_zero_crossing(nd, n); break;
+    case T_PITCH_TRACKER: m_pitch_tracker(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

@@ -47,6 +47,8 @@ claim of binary G2 compatibility.
 | Seq Event (`SeqEvent`) | Seq Event | Compact 16-step clocked event sequencer with value, gate, and end-of-cycle outputs. |
 | 8 Counter / Binary Counter | 8 Counter / Binary Counter | Eight bounded binary clock divisions for timing and sequencer support. |
 | Logic Delay (`Delay`) | Logic Delay | Bounded positive-edge, negative-edge, or cycle delay for logic signals. |
+| Zero Crossing | Zero Crossing | Positive threshold crossing converted to a one-sample control pulse. |
+| Pitch Tracker | Pitch Tracker | Bounded zero-crossing period estimate converted to pitch CV relative to C4. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future
