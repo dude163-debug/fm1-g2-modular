@@ -863,6 +863,84 @@ const randomClocked: ModuleImpl<RandomClockedState> = {
   },
 };
 
+type LogicDelayState = { prev: boolean; out: number; remain: number; pending: number };
+const logicDelay: ModuleImpl<LogicDelayState> = {
+  def: {
+    type: 'logic-delay', label: 'Logic Delay', inputs: [control('in')], outputs: [control('out')],
+    params: [param('mode', 0, 2, 0, { step: 1, choices: ['positive', 'negative', 'cycle'] }), param('time', 0.0001, 1, 0.1, { unit: 's', step: 0.001 })],
+  },
+  init: () => ({ prev: false, out: 0, remain: 0, pending: 0 }),
+  process(c, s) {
+    const mode = Math.round(c.p.mode ?? 0), delay = Math.max(1, Math.round((c.p.time ?? 0.1) * c.sr));
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.in[i] > 0.5;
+      const rising = hi && !s.prev, falling = !hi && s.prev;
+      const schedule = mode === 2 ? rising || falling : mode === 0 ? rising : falling;
+      if (schedule && s.remain <= 0) { s.remain = delay; s.pending = hi ? 1 : 0; }
+      if (s.remain > 0 && --s.remain === 0) s.out = s.pending;
+      if (mode === 0 && falling && s.remain <= 0) s.out = 0;
+      if (mode === 1 && rising && s.remain <= 0) s.out = 1;
+      s.prev = hi;
+      c.out.out[i] = s.out;
+    }
+  },
+};
+
+type CounterState = { prev: boolean; reset: boolean; count: number };
+const counterOutputs = Array.from({ length: 8 }, (_, i) => control(`q${i + 1}`));
+const counter8: ModuleImpl<CounterState> = {
+  def: { type: 'counter8', label: '8 Counter', inputs: [control('clk'), control('rst')], outputs: counterOutputs, params: [] },
+  init: () => ({ prev: false, reset: false, count: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.clk[i] > 0.5, rst = c.inp.rst[i] > 0.5;
+      if (rst) s.count = 0;
+      else if (hi && !s.prev) s.count = (s.count + 1) & 255;
+      s.prev = hi; s.reset = rst;
+      for (let b = 0; b < 8; b++) c.out[`q${b + 1}`][i] = (s.count >> b) & 1;
+    }
+  },
+};
+
+const binaryCounter: ModuleImpl<CounterState> = {
+  def: { type: 'binary-counter', label: 'Binary Counter', inputs: [control('clk'), control('rst')], outputs: counterOutputs, params: [] },
+  init: () => ({ prev: false, reset: false, count: 0 }),
+  process(c, s) {
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.clk[i] > 0.5, rst = c.inp.rst[i] > 0.5;
+      if (rst) s.count = 0;
+      else if (hi && !s.prev) s.count = (s.count + 1) & 255;
+      s.prev = hi; s.reset = rst;
+      for (let b = 0; b < 8; b++) c.out[`q${b + 1}`][i] = (s.count >> b) & 1;
+    }
+  },
+};
+
+type SeqEventState = { prev: boolean; index: number; value: number };
+const seqEvent: ModuleImpl<SeqEventState> = {
+  def: {
+    type: 'seq-event', label: 'Seq Event', inputs: [control('clk'), control('reset')], outputs: [control('value'), control('gate'), control('eoc')],
+    params: [param('length', 1, 16, 16, { step: 1 }), param('loop', 0, 1, 1, { step: 1, choices: ['one-shot', 'loop'], toggle: true }),
+      ...Array.from({ length: 16 }, (_, i) => param(`step-${i + 1}`, 0, 1, 0, { step: 1 }))],
+  },
+  init: () => ({ prev: false, index: 0, value: 0 }),
+  process(c, s) {
+    const length = Math.max(1, Math.min(16, Math.round(c.p.length ?? 16))), looping = (c.p.loop ?? 1) >= 0.5;
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.clk[i] > 0.5, reset = c.inp.reset[i] > 0.5;
+      let gate = 0, eoc = 0;
+      if (reset) { s.index = 0; s.value = c.p[`step-1`] ?? 0; }
+      else if (hi && !s.prev) {
+        s.value = c.p[`step-${s.index + 1}`] ?? 0; gate = 1;
+        if (s.index + 1 >= length) { eoc = 1; s.index = looping ? 0 : length - 1; }
+        else s.index++;
+      }
+      s.prev = hi;
+      c.out.value[i] = s.value; c.out.gate[i] = gate; c.out.eoc[i] = eoc;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1357,7 +1435,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

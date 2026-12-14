@@ -44,6 +44,9 @@ claim of binary G2 compatibility.
 | Partial Quantizer (`PartQuant`) | Partial Quantizer | Harmonic/undertone quantizer with a bounded partial range. |
 | Random generator | Random | Smooth bipolar random control with rate and depth limits. |
 | Clocked random generator | Clocked Random | Rising-edge sampled bipolar random control with depth and offset. |
+| Seq Event (`SeqEvent`) | Seq Event | Compact 16-step clocked event sequencer with value, gate, and end-of-cycle outputs. |
+| 8 Counter / Binary Counter | 8 Counter / Binary Counter | Eight bounded binary clock divisions for timing and sequencer support. |
+| Logic Delay (`Delay`) | Logic Delay | Bounded positive-edge, negative-edge, or cycle delay for logic signals. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future

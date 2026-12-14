@@ -198,6 +198,9 @@ typedef struct {
         struct { uint32_t phase, seed; int32_t held; uint32_t since; int32_t interval; uint16_t ticks; uint8_t clk_hi, rst_hi; } lfo;   /* interval: clock edge distance in samples, Q8 */
         struct { uint32_t seed; } noise;
         struct { uint32_t phase, noise_clock, arp; uint16_t lfsr; uint8_t step; } chip;
+        struct { uint8_t prev; uint32_t remain; int32_t out, pending; } logic_delay;
+        struct { uint8_t prev; uint16_t count; } counter;
+        struct { uint8_t prev; uint8_t index; int32_t value; } seq_event;
         struct { int32_t v; uint8_t stage, prev; } adsr;
         struct { int32_t v; uint8_t stage, prev; } env_multi;
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
@@ -288,6 +291,16 @@ static void init_state(node_t *nd)
         break;
     case T_RANDOM_CLOCKED:
         nd->s.random_clocked.seed = 0x9e3779b9u;
+        break;
+    case T_LOGIC_DELAY:
+        nd->s.logic_delay.pending = 0;
+        break;
+    case T_COUNTER8:
+    case T_BINARY_COUNTER:
+        nd->s.counter.count = 0;
+        break;
+    case T_SEQ_EVENT:
+        nd->s.seq_event.index = 0;
         break;
     case T_CHIP:
         nd->s.chip.lfsr = 0x7fff;
@@ -1402,6 +1415,75 @@ static void m_random_clocked(node_t *nd, uint32_t n)
     nd->s.random_clocked.held = held;
 }
 
+static void m_logic_delay(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LOGIC_DELAY_I_IN]; sig_t *out = nd->out[LOGIC_DELAY_O_OUT];
+    int32_t mode = round_q16(EF(nd, LOGIC_DELAY_P_MODE));
+    uint32_t delay = (uint32_t)(((int64_t)EF(nd, LOGIC_DELAY_P_TIME) * ENG_SR) / ENG_ONE);
+    uint32_t i; uint8_t prev = nd->s.logic_delay.prev;
+    if (delay < 1) delay = 1;
+    for (i = 0; i < n; i++) {
+        int hi = in[i] > ENG_ONE / 2, rising = hi && !prev, falling = !hi && prev;
+        int schedule = mode == 2 ? (rising || falling) : mode == 0 ? rising : falling;
+        if (schedule && nd->s.logic_delay.remain == 0) {
+            nd->s.logic_delay.remain = delay;
+            nd->s.logic_delay.pending = hi ? ENG_ONE : 0;
+        }
+        if (nd->s.logic_delay.remain && --nd->s.logic_delay.remain == 0)
+            nd->s.logic_delay.out = nd->s.logic_delay.pending;
+        if (mode == 0 && falling && nd->s.logic_delay.remain == 0)
+            nd->s.logic_delay.out = 0;
+        if (mode == 1 && rising && nd->s.logic_delay.remain == 0)
+            nd->s.logic_delay.out = ENG_ONE;
+        prev = (uint8_t)hi;
+        out[i] = nd->s.logic_delay.out;
+    }
+    nd->s.logic_delay.prev = prev;
+}
+
+static void m_counter(node_t *nd, uint32_t n)
+{
+    const sig_t *clk = nd->in[COUNTER8_I_CLK], *rst = nd->in[COUNTER8_I_RST];
+    uint32_t i; uint8_t prev = nd->s.counter.prev; uint16_t count = nd->s.counter.count;
+    for (i = 0; i < n; i++) {
+        int hi = clk[i] > ENG_ONE / 2;
+        if (rst[i] > ENG_ONE / 2) count = 0;
+        else if (hi && !prev) count = (uint16_t)((count + 1) & 255u);
+        prev = (uint8_t)hi;
+        nd->out[0][i] = count & 1u ? ENG_ONE : 0;
+        nd->out[1][i] = count & 2u ? ENG_ONE : 0;
+        nd->out[2][i] = count & 4u ? ENG_ONE : 0;
+        nd->out[3][i] = count & 8u ? ENG_ONE : 0;
+        nd->out[4][i] = count & 16u ? ENG_ONE : 0;
+        nd->out[5][i] = count & 32u ? ENG_ONE : 0;
+        nd->out[6][i] = count & 64u ? ENG_ONE : 0;
+        nd->out[7][i] = count & 128u ? ENG_ONE : 0;
+    }
+    nd->s.counter.prev = prev; nd->s.counter.count = count;
+}
+
+static void m_seq_event(node_t *nd, uint32_t n)
+{
+    const sig_t *clk = nd->in[SEQ_EVENT_I_CLK], *rst = nd->in[SEQ_EVENT_I_RESET];
+    uint32_t i; uint8_t prev = nd->s.seq_event.prev, index = nd->s.seq_event.index;
+    int32_t value = nd->s.seq_event.value, length = clampi(round_q16(EF(nd, SEQ_EVENT_P_LENGTH)), 1, 16);
+    int loop = EF(nd, SEQ_EVENT_P_LOOP) >= ENG_ONE / 2;
+    for (i = 0; i < n; i++) {
+        int hi = clk[i] > ENG_ONE / 2, reset = rst[i] > ENG_ONE / 2, gate = 0, eoc = 0;
+        if (reset) { index = 0; value = EF(nd, SEQ_EVENT_P_STEP_1); }
+        else if (hi && !prev) {
+            value = EF(nd, SEQ_EVENT_P_STEP_1 + index); gate = 1;
+            if (index + 1 >= length) { eoc = 1; index = loop ? 0 : (uint8_t)(length - 1); }
+            else index++;
+        }
+        prev = (uint8_t)hi;
+        nd->out[SEQ_EVENT_O_VALUE][i] = value;
+        nd->out[SEQ_EVENT_O_GATE][i] = gate ? ENG_ONE : 0;
+        nd->out[SEQ_EVENT_O_EOC][i] = eoc ? ENG_ONE : 0;
+    }
+    nd->s.seq_event.prev = prev; nd->s.seq_event.index = index; nd->s.seq_event.value = value;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1664,6 +1746,10 @@ static void process(node_t *nd, uint32_t n)
     case T_PARTIAL_QUANTIZER: m_partial_quantizer(nd, n); break;
     case T_RANDOM: m_random(nd, n); break;
     case T_RANDOM_CLOCKED: m_random_clocked(nd, n); break;
+    case T_LOGIC_DELAY: m_logic_delay(nd, n); break;
+    case T_COUNTER8: m_counter(nd, n); break;
+    case T_BINARY_COUNTER: m_counter(nd, n); break;
+    case T_SEQ_EVENT: m_seq_event(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

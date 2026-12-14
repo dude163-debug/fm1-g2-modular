@@ -137,8 +137,8 @@ FM-1 DSP independently from documented behavior and test patches.
 - [x] Logic Inverter: strict gate inversion, separate from analog `Lev Conv`.
 - [x] Pulse: edge-triggered pulse generator with a bounded pulse time.
 - [x] Clock Divider: divide incoming clock edges by selectable ratios.
-- [ ] Logic Delay: clock/gate delay with a small FM-1-safe timing range.
-- [ ] Basic counters: 8 Counter and Binary Counter if the memory budget allows.
+- [x] Logic Delay: clock/gate delay with a small FM-1-safe timing range.
+- [x] Basic counters: 8 Counter and Binary Counter with bounded state.
 
 These modules must use explicit thresholded gate semantics so noisy analog
 signals cannot be mistaken for clocks. They are planned as compact control-rate
@@ -152,8 +152,8 @@ DSP and should not allocate audio-rate delay buffers.
 
 ## Phase 4 - Sequencing and MIDI
 
-- [ ] Practical G2 sequencer modules that fit the FM-1 memory budget.
-- [ ] Note and control sequencers.
+- [x] Practical G2 sequencer modules that fit the FM-1 memory budget.
+- [x] Compact 16-step Event sequencer; note/control variants remain future work.
 - [ ] MIDI receive/send modules where the FM-1 transport supports them.
 
 ## Phase 5 - Performance workflow
