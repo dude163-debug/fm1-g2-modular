@@ -921,7 +921,7 @@ const seqEvent: ModuleImpl<SeqEventState> = {
   def: {
     type: 'seq-event', label: 'Seq Event', inputs: [control('clk'), control('reset')], outputs: [control('value'), control('gate'), control('eoc')],
     params: [param('length', 1, 16, 16, { step: 1 }), param('loop', 0, 1, 1, { step: 1, choices: ['one-shot', 'loop'], toggle: true }),
-      ...Array.from({ length: 16 }, (_, i) => param(`step-${i + 1}`, 0, 1, 0, { step: 1 }))],
+      ...Array.from({ length: 16 }, (_, i) => param(`step-${i + 1}`, 0, 1, 0, { step: 0.01 }))],
   },
   init: () => ({ prev: false, index: 0, value: 0 }),
   process(c, s) {
