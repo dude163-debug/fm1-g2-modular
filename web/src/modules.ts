@@ -816,6 +816,53 @@ const partialQuantizer: ModuleImpl<null> = {
   },
 };
 
+type RandomState = { seed: number; value: number; target: number; phase: number };
+const random: ModuleImpl<RandomState> = {
+  def: {
+    type: 'random', label: 'Random', inputs: [], outputs: [control('out')],
+    params: [param('rate', 0.1, 40, 2, { unit: 'Hz', step: 0.1 }), param('depth', 0, 1, 1, { step: 0.01 })],
+  },
+  init: () => ({ seed: 0x3c6ef35f, value: 0, target: 0, phase: 1 }),
+  process(c, s) {
+    const rate = Math.max(0.1, c.p.rate ?? 2), depth = c.p.depth ?? 1;
+    const step = rate / c.sr;
+    const next = (): number => {
+      s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+      return s.seed / 0x80000000 - 1;
+    };
+    for (let i = 0; i < c.n; i++) {
+      if (s.phase >= 1) {
+        s.value = s.target;
+        s.target = next();
+        s.phase -= 1;
+      }
+      c.out.out[i] = (s.value + (s.target - s.value) * s.phase) * depth;
+      s.phase += step;
+    }
+  },
+};
+
+type RandomClockedState = { seed: number; held: number; prev: boolean };
+const randomClocked: ModuleImpl<RandomClockedState> = {
+  def: {
+    type: 'random-clocked', label: 'Clocked Random', inputs: [control('trig')], outputs: [control('out')],
+    params: [param('depth', 0, 1, 1, { step: 0.01 }), param('offset', -1, 1, 0, { step: 0.01 })],
+  },
+  init: () => ({ seed: 0x9e3779b9, held: 0, prev: false }),
+  process(c, s) {
+    const depth = c.p.depth ?? 1, offset = c.p.offset ?? 0;
+    for (let i = 0; i < c.n; i++) {
+      const hi = c.inp.trig[i] > 0.5;
+      if (hi && !s.prev) {
+        s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+        s.held = offset + (s.seed / 0x80000000 - 1) * depth;
+      }
+      s.prev = hi;
+      c.out.out[i] = Math.max(-1, Math.min(1, s.held));
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1310,7 +1357,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that

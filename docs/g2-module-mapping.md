@@ -42,6 +42,8 @@ claim of binary G2 compatibility.
 | Note Quantizer (`NoteQuant`) | Quantizer | Basic semitone quantizer retained for FM-1 compatibility. |
 | Key Quantizer (`KeyQuant`) | Key Quantizer | Scale-aware quantizer with selectable octave note mask. |
 | Partial Quantizer (`PartQuant`) | Partial Quantizer | Harmonic/undertone quantizer with a bounded partial range. |
+| Random generator | Random | Smooth bipolar random control with rate and depth limits. |
+| Clocked random generator | Clocked Random | Rising-edge sampled bipolar random control with depth and offset. |
 | 2 outputs (`2-Out`) | Output | The generated VCA feeds left and right output. |
 
 The G2 module reference in the supplied manual is the source for future

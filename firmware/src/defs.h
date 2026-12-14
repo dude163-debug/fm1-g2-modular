@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 43
+#define N_TYPES 45
 enum {
     T_FM1,
     T_OSC,
@@ -48,6 +48,8 @@ enum {
     T_GLIDE,
     T_KEY_QUANTIZER,
     T_PARTIAL_QUANTIZER,
+    T_RANDOM,
+    T_RANDOM_CLOCKED,
 };
 
 /* fm1: Main */
@@ -511,6 +513,29 @@ static const char *const *const OSC_DUAL_CH[] = {0, 0, 0, 0, 0, 0, 0, OSC_DUAL_C
 #define PARTIAL_QUANTIZER_NPAR 1
 #define PARTIAL_QUANTIZER_CVBASE 1
 
+/* random: Random */
+#define RANDOM_I_P1 0
+#define RANDOM_I_P2 1
+#define RANDOM_O_OUT 0
+#define RANDOM_P_RATE 0
+#define RANDOM_P_DEPTH 1
+#define RANDOM_NIN 2
+#define RANDOM_NOUT 1
+#define RANDOM_NPAR 2
+#define RANDOM_CVBASE 0
+
+/* random-clocked: Clocked Random */
+#define RANDOM_CLOCKED_I_TRIG 0
+#define RANDOM_CLOCKED_I_P1 1
+#define RANDOM_CLOCKED_I_P2 2
+#define RANDOM_CLOCKED_O_OUT 0
+#define RANDOM_CLOCKED_P_DEPTH 0
+#define RANDOM_CLOCKED_P_OFFSET 1
+#define RANDOM_CLOCKED_NIN 3
+#define RANDOM_CLOCKED_NOUT 1
+#define RANDOM_CLOCKED_NPAR 2
+#define RANDOM_CLOCKED_CVBASE 1
+
 /* mixer: Mixer 4 */
 #define MIXER_I_IN1 0
 #define MIXER_I_IN2 1
@@ -922,6 +947,26 @@ static const uint8_t PARTIAL_QUANTIZER_LOG[] = {0};
 static const char *const PARTIAL_QUANTIZER_UNIT[] = {""};
 static const uint8_t PARTIAL_QUANTIZER_MORPH[] = {0};
 static const char *const *const PARTIAL_QUANTIZER_CH[] = {0};
+static const char *const RANDOM_INNAMES[] = {"P1", "P2"};
+static const int32_t RANDOM_MIN[] = {6554, 0};
+static const int32_t RANDOM_MAX[] = {2621440, 65536};
+static const int32_t RANDOM_DEF[] = {131072, 65536};
+static const int32_t RANDOM_INC[] = {6554, 655};
+static const char *const RANDOM_PN[] = {"RATE", "DEPTH"};
+static const uint8_t RANDOM_LOG[] = {0, 0};
+static const char *const RANDOM_UNIT[] = {"HZ", ""};
+static const uint8_t RANDOM_MORPH[] = {0, 0};
+static const char *const *const RANDOM_CH[] = {0, 0};
+static const char *const RANDOM_CLOCKED_INNAMES[] = {"TRIG", "P1", "P2"};
+static const int32_t RANDOM_CLOCKED_MIN[] = {0, -65536};
+static const int32_t RANDOM_CLOCKED_MAX[] = {65536, 65536};
+static const int32_t RANDOM_CLOCKED_DEF[] = {65536, 0};
+static const int32_t RANDOM_CLOCKED_INC[] = {655, 1311};
+static const char *const RANDOM_CLOCKED_PN[] = {"DEPTH", "OFFSET"};
+static const uint8_t RANDOM_CLOCKED_LOG[] = {0, 0};
+static const char *const RANDOM_CLOCKED_UNIT[] = {"", ""};
+static const uint8_t RANDOM_CLOCKED_MORPH[] = {0, 0};
+static const char *const *const RANDOM_CLOCKED_CH[] = {0, 0};
 static const char *const MIXER_INNAMES[] = {"IN1", "IN2", "IN3", "IN4", "P1", "P2"};
 static const int32_t MIXER_MIN[] = {0, 0, 0, 0};
 static const int32_t MIXER_MAX[] = {65536, 65536, 65536, 65536};
@@ -1105,4 +1150,6 @@ static const def_t DEFS[N_TYPES] = {
     {GLIDE_NIN, GLIDE_NOUT, GLIDE_NPAR, GLIDE_CVBASE, GLIDE_MIN, GLIDE_MAX, GLIDE_DEF, GLIDE_INC, "GLIDE", GLIDE_PN, GLIDE_INNAMES, GLIDE_LOG, GLIDE_UNIT, GLIDE_CH, GLIDE_MORPH},   /* glide */
     {KEY_QUANTIZER_NIN, KEY_QUANTIZER_NOUT, KEY_QUANTIZER_NPAR, KEY_QUANTIZER_CVBASE, KEY_QUANTIZER_MIN, KEY_QUANTIZER_MAX, KEY_QUANTIZER_DEF, KEY_QUANTIZER_INC, "KEY QUANTIZER", KEY_QUANTIZER_PN, KEY_QUANTIZER_INNAMES, KEY_QUANTIZER_LOG, KEY_QUANTIZER_UNIT, KEY_QUANTIZER_CH, KEY_QUANTIZER_MORPH},   /* key-quantizer */
     {PARTIAL_QUANTIZER_NIN, PARTIAL_QUANTIZER_NOUT, PARTIAL_QUANTIZER_NPAR, PARTIAL_QUANTIZER_CVBASE, PARTIAL_QUANTIZER_MIN, PARTIAL_QUANTIZER_MAX, PARTIAL_QUANTIZER_DEF, PARTIAL_QUANTIZER_INC, "PARTIAL QUANTIZER", PARTIAL_QUANTIZER_PN, PARTIAL_QUANTIZER_INNAMES, PARTIAL_QUANTIZER_LOG, PARTIAL_QUANTIZER_UNIT, PARTIAL_QUANTIZER_CH, PARTIAL_QUANTIZER_MORPH},   /* partial-quantizer */
+    {RANDOM_NIN, RANDOM_NOUT, RANDOM_NPAR, RANDOM_CVBASE, RANDOM_MIN, RANDOM_MAX, RANDOM_DEF, RANDOM_INC, "RANDOM", RANDOM_PN, RANDOM_INNAMES, RANDOM_LOG, RANDOM_UNIT, RANDOM_CH, RANDOM_MORPH},   /* random */
+    {RANDOM_CLOCKED_NIN, RANDOM_CLOCKED_NOUT, RANDOM_CLOCKED_NPAR, RANDOM_CLOCKED_CVBASE, RANDOM_CLOCKED_MIN, RANDOM_CLOCKED_MAX, RANDOM_CLOCKED_DEF, RANDOM_CLOCKED_INC, "CLOCKED RANDOM", RANDOM_CLOCKED_PN, RANDOM_CLOCKED_INNAMES, RANDOM_CLOCKED_LOG, RANDOM_CLOCKED_UNIT, RANDOM_CLOCKED_CH, RANDOM_CLOCKED_MORPH},   /* random-clocked */
 };

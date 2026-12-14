@@ -203,6 +203,8 @@ typedef struct {
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
         struct { uint8_t prev; uint16_t count; uint32_t remain; } logic;
         struct { int32_t held; uint8_t prev; } hold;
+        struct { uint32_t seed, phase; int32_t value, target; } random;
+        struct { uint32_t seed; int32_t held; uint8_t prev; } random_clocked;
         struct { int32_t value; } glide;
         struct { int16_t *buf; uint32_t w, t, seen, beat; uint32_t ring[DELAY_CLK_PPQN]; uint8_t prev; } dly;
         struct { int16_t *buf; uint16_t ci[4], ai[2]; int32_t lp[4]; } rev;
@@ -279,6 +281,13 @@ static void init_state(node_t *nd)
         break;
     case T_NOISE:
         nd->s.noise.seed = 0x1234567u;
+        break;
+    case T_RANDOM:
+        nd->s.random.seed = 0x3c6ef35fu;
+        nd->s.random.phase = ENG_ONE;
+        break;
+    case T_RANDOM_CLOCKED:
+        nd->s.random_clocked.seed = 0x9e3779b9u;
         break;
     case T_CHIP:
         nd->s.chip.lfsr = 0x7fff;
@@ -1347,6 +1356,52 @@ static void m_partial_quantizer(node_t *nd, uint32_t n)
     }
 }
 
+static void m_random(node_t *nd, uint32_t n)
+{
+    sig_t *out = nd->out[RANDOM_O_OUT];
+    uint32_t seed = nd->s.random.seed, phase = nd->s.random.phase, i;
+    int32_t value = nd->s.random.value, target = nd->s.random.target;
+    int32_t depth = EF(nd, RANDOM_P_DEPTH);
+    uint32_t inc = (uint32_t)(((uint64_t)(uint32_t)EF(nd, RANDOM_P_RATE) * ENG_ONE) / ENG_SR);
+    if (!inc) inc = 1;
+    for (i = 0; i < n; i++) {
+        if (phase >= ENG_ONE) {
+            value = target;
+            seed = seed * 1664525u + 1013904223u;
+            target = (int32_t)(seed >> 15) - ENG_ONE;
+            phase -= ENG_ONE;
+        }
+        out[i] = mul16(value + (int32_t)(((int64_t)(target - value) * phase) >> 16), depth);
+        phase += inc;
+    }
+    nd->s.random.seed = seed;
+    nd->s.random.phase = phase;
+    nd->s.random.value = value;
+    nd->s.random.target = target;
+}
+
+static void m_random_clocked(node_t *nd, uint32_t n)
+{
+    const sig_t *trig = nd->in[RANDOM_CLOCKED_I_TRIG];
+    sig_t *out = nd->out[RANDOM_CLOCKED_O_OUT];
+    uint32_t seed = nd->s.random_clocked.seed, i;
+    uint8_t prev = nd->s.random_clocked.prev;
+    int32_t held = nd->s.random_clocked.held;
+    int32_t depth = EF(nd, RANDOM_CLOCKED_P_DEPTH), offset = EF(nd, RANDOM_CLOCKED_P_OFFSET);
+    for (i = 0; i < n; i++) {
+        int hi = trig[i] > ENG_ONE / 2;
+        if (hi && !prev) {
+            seed = seed * 1664525u + 1013904223u;
+            held = clampi(offset + mul16((int32_t)(seed >> 15) - ENG_ONE, depth), -ENG_ONE, ENG_ONE);
+        }
+        prev = (uint8_t)hi;
+        out[i] = held;
+    }
+    nd->s.random_clocked.seed = seed;
+    nd->s.random_clocked.prev = prev;
+    nd->s.random_clocked.held = held;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1607,6 +1662,8 @@ static void process(node_t *nd, uint32_t n)
     case T_GLIDE: m_glide(nd, n); break;
     case T_KEY_QUANTIZER: m_key_quantizer(nd, n); break;
     case T_PARTIAL_QUANTIZER: m_partial_quantizer(nd, n); break;
+    case T_RANDOM: m_random(nd, n); break;
+    case T_RANDOM_CLOCKED: m_random_clocked(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;
