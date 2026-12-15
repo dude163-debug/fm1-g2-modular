@@ -31,6 +31,9 @@ claim of binary G2 compatibility.
 | Level Amp (`LevAmp`) | Lev Amp | FM-1 stateless gain/attenuation utility, limited to ×0.25..×4. |
 | Level Add (`LevAdd`) | Lev Add | Adds a modulated offset with a bounded amount control. |
 | Level Converter (`LevConv`) | Lev Conv | Converts bipolar/positive/negative signal polarity, including inverted forms. |
+| Level Multiplier | Level Multiplier | Multiplies an audio signal by a bounded control level and gain. |
+| Modulator | Modulator | Four-quadrant carrier/modulator multiplication with depth and offset. |
+| Envelope Follower | Envelope Follower | Rectified audio amplitude follower with attack/release smoothing. |
 | Gate | Gate | Strict thresholded control-rate gate output. |
 | Logic Inverter | Logic Inverter | Strict digital inversion, separate from analog polarity conversion. |
 | Pulse | Pulse | Rising-edge triggered pulse with bounded millisecond duration. |

@@ -125,7 +125,7 @@ FM-1 DSP independently from documented behavior and test patches.
 
 ## Phase 2 - Utilities and modulation
 
-- [ ] Level multiplier, modulator, and envelope follower.
+- [x] Level multiplier, modulator, and envelope follower.
 - [x] Switch and sample/track-and-hold utilities with bounded state.
 - [x] Quantizer, glide, key quantizer, and partial quantizer utilities with bounded control-rate state.
 - [x] Pitch tracker and zero-crossing utilities.
