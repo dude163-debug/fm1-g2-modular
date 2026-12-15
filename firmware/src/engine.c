@@ -203,6 +203,7 @@ typedef struct {
         struct { uint8_t prev; uint8_t index; int32_t value; } seq_event;
         struct { int32_t prev; } zero_crossing;
         struct { int32_t prev, pitch; uint32_t samples, period, age; } pitch_tracker;
+        struct { int32_t value; } envelope_follower;
         struct { int32_t v; uint8_t stage, prev; } adsr;
         struct { int32_t v; uint8_t stage, prev; } env_multi;
         struct { int32_t ic1, ic2, jc1, jc2; } flt;   /* stage 1 and stage 2 integrators */
@@ -310,6 +311,9 @@ static void init_state(node_t *nd)
     case T_PITCH_TRACKER:
         nd->s.pitch_tracker.period = ENG_SR;
         nd->s.pitch_tracker.age = ENG_SR;
+        break;
+    case T_ENVELOPE_FOLLOWER:
+        nd->s.envelope_follower.value = 0;
         break;
     case T_CHIP:
         nd->s.chip.lfsr = 0x7fff;
@@ -1534,6 +1538,35 @@ static void m_pitch_tracker(node_t *nd, uint32_t n)
     nd->s.pitch_tracker.prev = prev; nd->s.pitch_tracker.samples = samples; nd->s.pitch_tracker.period = period; nd->s.pitch_tracker.age = age; nd->s.pitch_tracker.pitch = value;
 }
 
+static void m_level_multiplier(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[LEVEL_MULTIPLIER_I_IN], *amount = nd->in[LEVEL_MULTIPLIER_I_AMOUNT]; sig_t *out = nd->out[LEVEL_MULTIPLIER_O_OUT];
+    int32_t gain = EF(nd, LEVEL_MULTIPLIER_P_GAIN); uint32_t i;
+    for (i = 0; i < n; i++) out[i] = mul16(mul16(in[i], amount[i]), gain);
+}
+
+static void m_modulator(node_t *nd, uint32_t n)
+{
+    const sig_t *carrier = nd->in[MODULATOR_I_CARRIER], *mod = nd->in[MODULATOR_I_MOD]; sig_t *out = nd->out[MODULATOR_O_OUT];
+    int32_t depth = EF(nd, MODULATOR_P_DEPTH), offset = EF(nd, MODULATOR_P_OFFSET); uint32_t i;
+    for (i = 0; i < n; i++) out[i] = mul16(carrier[i], offset + mul16(mod[i], depth));
+}
+
+static void m_envelope_follower(node_t *nd, uint32_t n)
+{
+    const sig_t *in = nd->in[ENVELOPE_FOLLOWER_I_IN]; sig_t *out = nd->out[ENVELOPE_FOLLOWER_O_ENV];
+    int32_t value = nd->s.envelope_follower.value, gain = EF(nd, ENVELOPE_FOLLOWER_P_GAIN);
+    uint32_t at = (uint32_t)(((int64_t)EF(nd, ENVELOPE_FOLLOWER_P_ATTACK) * ENG_SR) >> 16), rt = (uint32_t)(((int64_t)EF(nd, ENVELOPE_FOLLOWER_P_RELEASE) * ENG_SR) >> 16), i;
+    int32_t ai = at ? (int32_t)(ENG_ONE / at) : ENG_ONE, ri = rt ? (int32_t)(ENG_ONE / rt) : ENG_ONE;
+    if (ai < 1) ai = 1; if (ri < 1) ri = 1;
+    for (i = 0; i < n; i++) {
+        int32_t x = mul16(in[i] < 0 ? -in[i] : in[i], gain); x = clampi(x, 0, ENG_ONE);
+        value += mul16(x - value, x > value ? ai : ri);
+        out[i] = value;
+    }
+    nd->s.envelope_follower.value = value;
+}
+
 static void m_mixer(node_t *nd, uint32_t n)
 {
     const sig_t *a = nd->in[MIXER_I_IN1], *b = nd->in[MIXER_I_IN2], *c = nd->in[MIXER_I_IN3], *d = nd->in[MIXER_I_IN4];
@@ -1802,6 +1835,9 @@ static void process(node_t *nd, uint32_t n)
     case T_SEQ_EVENT: m_seq_event(nd, n); break;
     case T_ZERO_CROSSING: m_zero_crossing(nd, n); break;
     case T_PITCH_TRACKER: m_pitch_tracker(nd, n); break;
+    case T_LEVEL_MULTIPLIER: m_level_multiplier(nd, n); break;
+    case T_MODULATOR: m_modulator(nd, n); break;
+    case T_ENVELOPE_FOLLOWER: m_envelope_follower(nd, n); break;
     case T_MIXER: m_mixer(nd, n); break;
     case T_DELAY: m_delay(nd, n); break;
     case T_G2_CMB: m_g2_cmb(nd, n); break;

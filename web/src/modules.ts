@@ -983,6 +983,43 @@ const pitchTracker: ModuleImpl<PitchTrackState> = {
   },
 };
 
+const levelMultiplier: ModuleImpl<null> = {
+  def: { type: 'level-multiplier', label: 'Level Multiplier', inputs: [audio('in'), control('amount')], outputs: [audio('out')], params: [param('gain', 0, 2, 1, { step: 0.01 })] },
+  init: () => null,
+  process(c) {
+    const gain = c.p.gain ?? 1;
+    for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.in[i] * c.inp.amount[i] * gain;
+  },
+};
+
+const modulator: ModuleImpl<null> = {
+  def: { type: 'modulator', label: 'Modulator', inputs: [audio('carrier'), audio('mod')], outputs: [audio('out')], params: [param('depth', 0, 1, 1, { step: 0.01 }), param('offset', -1, 1, 0, { step: 0.01 })] },
+  init: () => null,
+  process(c) {
+    const depth = c.p.depth ?? 1, offset = c.p.offset ?? 0;
+    for (let i = 0; i < c.n; i++) c.out.out[i] = c.inp.carrier[i] * (offset + c.inp.mod[i] * depth);
+  },
+};
+
+type EnvelopeFollowerState = { value: number };
+const envelopeFollower: ModuleImpl<EnvelopeFollowerState> = {
+  def: {
+    type: 'envelope-follower', label: 'Envelope Follower', inputs: [audio('in')], outputs: [control('env')],
+    params: [param('attack', 0.001, 1, 0.01, { unit: 's', step: 0.001 }), param('release', 0.001, 2, 0.2, { unit: 's', step: 0.001 }), param('gain', 0, 4, 1, { step: 0.01 })],
+  },
+  init: () => ({ value: 0 }),
+  process(c, s) {
+    const attack = 1 - Math.exp(-4.6 / Math.max(1, (c.p.attack ?? 0.01) * c.sr));
+    const release = 1 - Math.exp(-4.6 / Math.max(1, (c.p.release ?? 0.2) * c.sr));
+    const gain = c.p.gain ?? 1;
+    for (let i = 0; i < c.n; i++) {
+      const target = Math.min(1, Math.abs(c.inp.in[i]) * gain);
+      s.value += (target - s.value) * (target > s.value ? attack : release);
+      c.out.env[i] = s.value;
+    }
+  },
+};
+
 interface AdsrState {
   stage: 0 | 1 | 2 | 3 | 4; // idle, attack, decay, sustain, release
   v: number;
@@ -1477,7 +1514,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker, levelMultiplier, modulator, envelopeFollower];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that
