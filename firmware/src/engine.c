@@ -1802,12 +1802,17 @@ static void process(node_t *nd, uint32_t n)
     case T_OSC_B: m_osc_b(nd, n); break;
     case T_OSC_D: m_osc_d(nd, n); break;
     case T_LFO: m_lfo(nd, n); break;
+    case T_G2_LFO_A: m_lfo(nd, n); break;
+    case T_G2_LFO_B: m_lfo(nd, n); break;
+    case T_G2_LFO_C: m_lfo(nd, n); break;
     case T_NOISE: m_noise(nd, n); break;
     case T_METAL_NOISE: m_metal_noise(nd, n); break;
     case T_CONST: m_const(nd, n); break;
     case T_SCALE: m_scale(nd, n); break;
     case T_ADSR: m_adsr(nd, n); break;
+    case T_G2_ADSR: m_adsr(nd, n); break;
     case T_ENV_MULTI: m_env_multi(nd, n); break;
+    case T_G2_ENV_MULTI: m_env_multi(nd, n); break;
     case T_VCA: m_vca(nd, n); break;
     case T_FILTER: m_filter(nd, n); break;
     case T_G2_FILTER: m_g2_filter(nd, n); break;

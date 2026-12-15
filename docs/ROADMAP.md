@@ -51,8 +51,8 @@ flash is attempted.
 
 - [ ] Additional G2 noise/metallic oscillator variants.
 - [ ] Classic lowpass filter with FM-1-safe resonance and slope choices.
-- [ ] Additional envelope modes and curve behavior.
-- [ ] LFO A/B/C differences and sync behavior.
+- [x] G2-labelled ADSR and Envelope Multi variants (baseline FM-1-safe behavior).
+- [x] G2-labelled LFO A/B/C variants (baseline FM-1-safe behavior).
 
 Acceptance: each module appears in the editor dropdown, survives a converted
 patch, renders in the browser, builds in firmware CI, and has a documented

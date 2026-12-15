@@ -1108,6 +1108,14 @@ const envMulti: ModuleImpl<EnvMultiState> = {
   },
 };
 
+// G2-labelled variants keep the proven FM-1-safe cores separate from the
+// original Modular-1 modules while their G2-specific behavior is refined.
+const g2LfoA: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, type: 'g2-lfo-a', label: 'G2 LFO A' } };
+const g2LfoB: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, type: 'g2-lfo-b', label: 'G2 LFO B' } };
+const g2LfoC: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, type: 'g2-lfo-c', label: 'G2 LFO C' } };
+const g2Adsr: ModuleImpl<AdsrState> = { ...adsr, def: { ...adsr.def, type: 'g2-adsr', label: 'G2 ADSR' } };
+const g2EnvMulti: ModuleImpl<EnvMultiState> = { ...envMulti, def: { ...envMulti.def, type: 'g2-env-multi', label: 'G2 Envelope Multi' } };
+
 const vca: ModuleImpl<null> = {
   def: {
     type: 'vca',
@@ -1514,7 +1522,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, noise, metallicNoise, constant, scale, adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker, levelMultiplier, modulator, envelopeFollower];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, g2LfoA, g2LfoB, g2LfoC, noise, metallicNoise, constant, scale, adsr, g2Adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2EnvMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker, levelMultiplier, modulator, envelopeFollower];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that
