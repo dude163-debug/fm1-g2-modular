@@ -1127,7 +1127,7 @@ const g2LfoB: ModuleImpl<LfoState> = {
     ...lfo.def,
     inputs: lfo.def.inputs.map((i) => ({ ...i })),
     params: lfo.def.params.map((p, i) => i === 0 ? { ...p, choices: ['sine', 'triangle', 'sawtooth', 'square'] } : { ...p }),
-    type: 'g2-lfo-b', label: 'G2 LFO B',
+    type: 'g2-lfo-b', label: 'G2 LFO B', preview: 'wave',
   },
 };
 const g2LfoC: ModuleImpl<LfoState> = {

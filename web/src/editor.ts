@@ -186,6 +186,35 @@ export class Editor {
       params.append(row);
     }
     body.append(io);
+    if (def.preview === 'wave') {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'wave-preview';
+      canvas.width = 220;
+      canvas.height = 56;
+      const draw = (): void => {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#d04a12';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const kind = Math.round(m.params.wave ?? 0);
+        for (let x = 0; x < canvas.width; x++) {
+          const phase = x / canvas.width;
+          let y: number;
+          if (kind === 0) y = Math.sin(phase * Math.PI * 2);
+          else if (kind === 1) y = 1 - 4 * Math.abs(phase - Math.floor(phase + 0.5));
+          else if (kind === 2) y = 2 * phase - 1;
+          else y = phase < 0.5 ? 1 : -1;
+          const py = canvas.height / 2 - y * (canvas.height * 0.38);
+          if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+        }
+        ctx.stroke();
+      };
+      draw();
+      refresh.push(draw);
+      body.append(canvas);
+    }
     if (def.paramInputs) body.append(this.pins(m, def), this.matrix(m, def));
     body.append(params);
     el.append(head, body);
