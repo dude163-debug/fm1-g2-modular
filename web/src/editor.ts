@@ -85,9 +85,8 @@ export class Editor {
 
   private titleFor(m: ModuleInst, def: ModuleDef): string {
     if (m.name?.trim()) return m.name.trim();
-    if (m.type !== 'g2-lfo-a') return def.label;
-    const number = this.patch.modules.filter((x) => x.type === m.type).findIndex((x) => x.id === m.id) + 1;
-    return `${def.label} ${number}`;
+    if (m.type === 'fm1' || m.type === 'output') return def.label;
+    return `${def.label} ${m.instance ?? 1}`;
   }
 
   private card(m: ModuleInst, def: ModuleDef): HTMLElement {
@@ -101,18 +100,18 @@ export class Editor {
     head.className = 'mhead';
     const title = document.createElement('span');
     title.textContent = this.titleFor(m, def);
-    if (m.type === 'g2-lfo-a') {
-      title.title = 'Double-click to rename this G2 LFO A';
-      head.addEventListener('dblclick', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const next = window.prompt('Module name', this.titleFor(m, def));
-        if (next === null) return;
-        m.name = next.trim() || undefined;
-        this.rebuild();
-        this.ev.onStructure(this.patch);
-      });
-    }
+    title.title = 'Double-click to rename this module';
+    head.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = window.prompt('Module name', this.titleFor(m, def));
+      if (next === null) return;
+      const name = next.trim();
+      if (name) m.name = name;
+      else delete m.name;
+      this.rebuild();
+      this.ev.onStructure(this.patch);
+    });
     const del = document.createElement('button');
     del.className = 'x';
     del.textContent = '×';
