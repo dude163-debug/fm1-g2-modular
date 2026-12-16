@@ -411,7 +411,7 @@ describe('engine', () => {
     expect(toUnit(cutoff, 20)).toBeCloseTo(0, 6);
     expect(toUnit(cutoff, 16000)).toBeCloseTo(1, 6);
     expect(cutoff.bend).toBe(true); // inverse logarithmic: the position is the square root of the octave fraction
-    expect(fromUnit(cutoff, 0.5)).toBeCloseTo(20 * Math.pow(200, 0.25), 3);
+    expect(fromUnit(cutoff, 0.5)).toBeCloseTo(20 * Math.pow(800, 0.25), 3);
     expect(toUnit(cutoff, fromUnit(cutoff, 0.3))).toBeCloseTo(0.3, 9);
     expect(modulate(cutoff, 200, 5)).toBeCloseTo(16000, 6);
     const level = DEFS.osc.params.find((q) => q.name === 'level')!;
@@ -459,8 +459,8 @@ describe('engine', () => {
     const panel = p.modules.find((m) => m.type === 'fm1')!;
     const cutoff = DEFS.filter.params.find((q) => q.name === 'cutoff')!;
     const moved = modulate(cutoff, filt.params.cutoff, panel.params.k1 * filt.att![0]);
-    expect(moved).toBeGreaterThan(299);
-    expect(moved).toBeLessThan(301);
+    expect(moved).toBeGreaterThan(609);
+    expect(moved).toBeLessThan(610);
   });
 });
 
