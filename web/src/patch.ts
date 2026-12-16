@@ -77,6 +77,8 @@ export interface ModuleDef {
   params: ParamDef[];
   /** optional compact visualizer shown inside the module card */
   preview?: 'wave';
+  /** short implementation note shown below the module controls */
+  hint?: string;
   /** the module has the two parameter inputs p1, p2 (attenuverters) and the source matrix: every module but the FM-1 panel (the input) and the output */
   paramInputs?: boolean;
 }

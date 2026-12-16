@@ -191,6 +191,7 @@ export class Editor {
       canvas.className = 'wave-preview';
       canvas.width = 220;
       canvas.height = 56;
+      let phaseOffset = 0;
       const draw = (): void => {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
@@ -200,7 +201,7 @@ export class Editor {
         ctx.beginPath();
         const kind = Math.round(m.params.wave ?? 0);
         for (let x = 0; x < canvas.width; x++) {
-          const phase = x / canvas.width;
+          const phase = (x / canvas.width + phaseOffset) % 1;
           let y: number;
           if (kind === 0) y = Math.sin(phase * Math.PI * 2);
           else if (kind === 1) y = 1 - 4 * Math.abs(phase - Math.floor(phase + 0.5));
@@ -213,10 +214,22 @@ export class Editor {
       };
       draw();
       refresh.push(draw);
+      const animate = (): void => {
+        phaseOffset = (phaseOffset + 0.006) % 1;
+        draw();
+        requestAnimationFrame(animate);
+      };
+      requestAnimationFrame(animate);
       body.append(canvas);
     }
     if (def.paramInputs) body.append(this.pins(m, def), this.matrix(m, def));
     body.append(params);
+    if (def.hint) {
+      const hint = document.createElement('small');
+      hint.className = 'module-hint';
+      hint.textContent = def.hint;
+      body.append(hint);
+    }
     el.append(head, body);
     return el;
   }

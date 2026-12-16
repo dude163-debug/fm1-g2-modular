@@ -1136,7 +1136,7 @@ const g2LfoC: ModuleImpl<LfoState> = {
     ...lfo.def,
     inputs: lfo.def.inputs.map((i) => ({ ...i })),
     params: lfo.def.params.map((p, i) => i === 0 ? { ...p, max: 5, choices: ['sine', 'triangle', 'sawtooth', 'square', 'random steps', 'random'] } : { ...p }),
-    type: 'g2-lfo-c', label: 'G2 LFO C',
+    type: 'g2-lfo-c', label: 'G2 LFO C', hint: 'Rate modulation: connect a source to p1 or assign p1/p2 to rate in the matrix.',
   },
 };
 const g2Adsr: ModuleImpl<AdsrState> = { ...adsr, def: { ...adsr.def, inputs: adsr.def.inputs.map((i) => ({ ...i })), type: 'g2-adsr', label: 'G2 ADSR' } };
