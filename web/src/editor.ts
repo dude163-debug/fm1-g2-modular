@@ -215,7 +215,8 @@ export class Editor {
       draw();
       refresh.push(draw);
       const animate = (): void => {
-        phaseOffset = (phaseOffset + 0.006) % 1;
+        const rate = Math.max(0.02, Math.min(40, m.params.rate ?? 4));
+        phaseOffset = (phaseOffset + rate / 60) % 1;
         draw();
         requestAnimationFrame(animate);
       };
