@@ -1161,7 +1161,7 @@ const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }>
     inputs: [audio('in'), control('cv'), control('morph')],
     outputs: [audio('lp24'), audio('lp12'), audio('bp'), audio('hp'), audio('mix')],
     params: [
-      param('cutoff', 20, 4000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
+      param('cutoff', 20, 16000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
       param('res', 0, 1, 0.2, { step: 0.01 }),
       param('cvamt', 0, 4, 1, { unit: 'oct', step: 0.01 }),
       param('track', 0, 1, 0, { step: 1, choices: ['off', 'on'], toggle: true }),
@@ -1174,7 +1174,7 @@ const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }>
     const k2 = Math.SQRT2; // stage 2 is damped (Q 0.7): the resonance peak comes from stage 1 alone
     const tr = (c.p.track ?? 0) >= 0.5 ? c.voice.pitch : 0; // keyboard tracking: the cutoff follows the played pitch 1 octave per octave (C4 = the cutoff as set)
     for (let i = 0; i < c.n; i++) {
-      const fc = Math.min((c.p.cutoff ?? 1000) * Math.pow(2, c.inp.cv[i] * (c.p.cvamt ?? 1) + tr), c.sr * 0.45);
+    const fc = Math.min((c.p.cutoff ?? 1000) * Math.pow(2, c.inp.cv[i] * (c.p.cvamt ?? 1) + tr), c.sr * 0.45);
       const g = Math.tan((Math.PI * fc) / c.sr);
       const a1 = 1 / (1 + g * (g + k));
       const a2 = g * a1;
@@ -1206,7 +1206,7 @@ const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }>
 
 type G2FilterState = { lp1: number; lp2: number; bp: number };
 const g2FilterParams = [
-  param('cutoff', 20, 4000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
+  param('cutoff', 20, 16000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
   param('res', 0, 1, 0.2, { step: 0.01 }),
   param('slope', 0, 5, 3, { step: 1, choices: ['6', '12', '18', '24', '30', '36'] }),
   param('track', 0, 1, 0, { step: 1, choices: ['off', 'on'], toggle: true }),
@@ -1272,7 +1272,7 @@ const g2Mmf: ModuleImpl<G2FilterState> = {
 // one final pole for 18/24 dB without allocating extra per-voice state.
 const g2Classic: ModuleImpl<G2FilterState> = {
   def: { type: 'g2-classic', label: 'G2 Classic', inputs: [audio('in'), control('cv')], outputs: [audio('out')], params: [
-    param('cutoff', 20, 4000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
+  param('cutoff', 20, 16000, 1200, { unit: 'Hz', step: 1, log: true, bend: true }),
     param('res', 0, 1, 0.2, { step: 0.01 }),
     param('slope', 0, 2, 2, { step: 1, choices: ['12', '18', '24'] }),
     param('track', 0, 1, 0, { step: 1, choices: ['off', 'on'], toggle: true }),
@@ -1320,7 +1320,7 @@ const g2Cmb: ModuleImpl<{ buf: Float32Array; w: number }> = {
 
 const g2CmbFilter: ModuleImpl<{ buf: Float32Array; w: number }> = {
   def: { type: 'g2-cmb-filter', label: 'G2 CMB', inputs: [audio('in'), control('pitch'), control('fb')], outputs: [audio('out')], params: [
-    param('freq', 20, 4000, 330, { unit: 'Hz', step: 1, log: true }),
+    param('freq', 20, 16000, 330, { unit: 'Hz', step: 1, log: true }),
     param('freqM', 0, 1, 0, { step: 0.01 }),
     param('kbt', 0, 4, 0, { step: 1, choices: ['off', '25%', '50%', '75%', '100%'] }),
     param('fb', -1, 1, 0, { step: 0.01 }),
@@ -1332,7 +1332,7 @@ const g2CmbFilter: ModuleImpl<{ buf: Float32Array; w: number }> = {
   process(c, s) {
     for (let i = 0; i < c.n; i++) {
       const tracking = (c.p.kbt ?? 0) * 0.25 * c.voice.pitch;
-      const hz = Math.min(4000, Math.max(20, (c.p.freq ?? 330) * Math.pow(2, tracking + (c.inp.pitch[i] ?? 0) * (c.p.freqM ?? 0))));
+      const hz = Math.min(16000, Math.max(20, (c.p.freq ?? 330) * Math.pow(2, tracking + (c.inp.pitch[i] ?? 0) * (c.p.freqM ?? 0))));
       const d = Math.max(1, Math.min(s.buf.length - 1, Math.round(c.sr / hz)));
       const r = (s.w - d + s.buf.length) % s.buf.length;
       const delayed = s.buf[r];

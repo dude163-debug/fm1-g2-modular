@@ -1147,7 +1147,7 @@ static inline int32_t g2_filter_g(node_t *nd, uint32_t i, const sig_t *cv)
 {
     int32_t hz = EF(nd, 0);
     if (nd->conn & (1u << 1)) hz = (int32_t)(((int64_t)hz * (65536 + cv[i])) >> 16);
-    hz = clampi(hz, 1310720, 262144000);
+    hz = clampi(hz, 1310720, 1048576000);
     return clampi((int32_t)(((int64_t)hz * 4) / ENG_SR), 1, 65536);
 }
 
@@ -1687,7 +1687,7 @@ static void m_g2_cmb_filter(node_t *nd, uint32_t n)
         int32_t shift = mul16(pitch[i], EF(nd, G2_CMB_FILTER_P_FREQM));
         if (EF(nd, G2_CMB_FILTER_P_KBT) >= 32768)
             shift += mul16(E.voice.pitch, EF(nd, G2_CMB_FILTER_P_KBT) >> 2);
-        freq = clampi(freq + mul16(freq, shift), 1310720, 262144000);
+        freq = clampi(freq + mul16(freq, shift), 1310720, 1048576000);
         uint32_t d = (uint32_t)(((int64_t)ENG_SR * ENG_ONE) / freq);
         d = d < 1 ? 1 : d >= DELAY_LEN ? DELAY_LEN - 1 : d;
         uint32_t r = w >= d ? w - d : w + DELAY_LEN - d;

@@ -409,16 +409,16 @@ describe('engine', () => {
     const cutoff = DEFS.filter.params.find((q) => q.name === 'cutoff')!;
     expect(cutoff.log).toBe(true);
     expect(toUnit(cutoff, 20)).toBeCloseTo(0, 6);
-    expect(toUnit(cutoff, 4000)).toBeCloseTo(1, 6);
+    expect(toUnit(cutoff, 16000)).toBeCloseTo(1, 6);
     expect(cutoff.bend).toBe(true); // inverse logarithmic: the position is the square root of the octave fraction
     expect(fromUnit(cutoff, 0.5)).toBeCloseTo(20 * Math.pow(200, 0.25), 3);
     expect(toUnit(cutoff, fromUnit(cutoff, 0.3))).toBeCloseTo(0.3, 9);
-    expect(modulate(cutoff, 200, 5)).toBeCloseTo(4000, 6);
+    expect(modulate(cutoff, 200, 5)).toBeCloseTo(16000, 6);
     const level = DEFS.osc.params.find((q) => q.name === 'level')!;
     expect(modulate(level, 0.5, 0.25)).toBeCloseTo(0.75, 9); // the others stay linear
   });
 
-  it('K1 moves the filter cutoff the same way in every factory preset: 20..4000 Hz over the whole knob', () => {
+  it('K1 moves the filter cutoff the same way in every factory preset: 20..16000 Hz over the whole knob', () => {
     const cutoff = DEFS.filter.params.find((q) => q.name === 'cutoff')!;
     for (const [name, make] of Object.entries(PRESETS)) {
       const p = make();
