@@ -94,6 +94,8 @@ export interface ModuleInst {
   type: string;
   /** optional editor-only instance name; firmware still uses the module type */
   name?: string;
+  /** stable per-type creation number used by the editor's default title */
+  instance?: number;
   x: number;
   y: number;
   params: Record<string, number>;
@@ -119,6 +121,18 @@ export function emptyPatch(name = 'init'): Patch {
 
 export function nextId(p: Patch): number {
   return p.modules.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+}
+
+/** Pick the next stable number for a module type without renumbering existing instances. */
+export function nextInstanceNumber(p: Patch, type: string): number {
+  let max = 0;
+  let missing = 0;
+  for (const m of p.modules) {
+    if (m.type !== type) continue;
+    if (Number.isInteger(m.instance) && (m.instance as number) > 0) max = Math.max(max, m.instance as number);
+    else missing++;
+  }
+  return Math.max(max, missing) + 1;
 }
 
 export function defaultParams(def: ModuleDef): Record<string, number> {
@@ -151,7 +165,7 @@ export function fixMatrix(m: ModuleInst, def: ModuleDef): void {
 
 export function addModule(p: Patch, def: ModuleDef, x: number, y: number): ModuleInst {
   if (p.modules.length >= MAX_MODULES) throw new Error(`a patch holds at most ${MAX_MODULES} modules`);
-  const m: ModuleInst = { id: nextId(p), type: def.type, x, y, params: defaultParams(def) };
+  const m: ModuleInst = { id: nextId(p), type: def.type, instance: nextInstanceNumber(p, def.type), x, y, params: defaultParams(def) };
   fixMatrix(m, def);
   p.modules.push(m);
   return m;
@@ -249,6 +263,24 @@ export function validatePatch(raw: unknown, defs: Record<string, ModuleDef>): Pa
     }
   }
   (p as { version: number }).version = 2;
+  // Older patches did not store instance numbers. Assign them once in file order;
+  // subsequent edits preserve those numbers even when modules are renamed/deleted.
+  const used = new Map<string, Set<number>>();
+  for (const m of p.modules) {
+    if (!Number.isInteger(m.instance) || (m.instance as number) < 1) continue;
+    const set = used.get(m.type) ?? new Set<number>();
+    set.add(m.instance as number);
+    used.set(m.type, set);
+  }
+  for (const m of p.modules) {
+    if (Number.isInteger(m.instance) && (m.instance as number) >= 1) continue;
+    const set = used.get(m.type) ?? new Set<number>();
+    let n = 1;
+    while (set.has(n)) n++;
+    m.instance = n;
+    set.add(n);
+    used.set(m.type, set);
+  }
   for (const c of p.cables) {
     const mf = p.modules.find((m) => m.id === c.from?.module);
     if (mf?.type === 'filter' && c.from?.port === 'lp') c.from.port = 'lp12'; // the filter's 12 dB output used to be called lp
