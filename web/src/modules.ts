@@ -1108,11 +1108,37 @@ const envMulti: ModuleImpl<EnvMultiState> = {
   },
 };
 
-// G2-labelled variants keep the proven FM-1-safe cores separate from the
-// original Modular-1 modules while their G2-specific behavior is refined.
-const g2LfoA: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, inputs: lfo.def.inputs.map((i) => ({ ...i })), type: 'g2-lfo-a', label: 'G2 LFO A' } };
-const g2LfoB: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, inputs: lfo.def.inputs.map((i) => ({ ...i })), type: 'g2-lfo-b', label: 'G2 LFO B' } };
-const g2LfoC: ModuleImpl<LfoState> = { ...lfo, def: { ...lfo.def, inputs: lfo.def.inputs.map((i) => ({ ...i })), type: 'g2-lfo-c', label: 'G2 LFO C' } };
+// G2-labelled variants keep the proven FM-1-safe core and protocol while
+// exposing the waveform sets used by the three G2 front-panel variants. The
+// DSP remains deliberately conservative until the extra phase/sync outputs
+// can be added without changing the FM-1 patch wire format.
+const g2LfoA: ModuleImpl<LfoState> = {
+  ...lfo,
+  def: {
+    ...lfo.def,
+    inputs: lfo.def.inputs.map((i) => ({ ...i })),
+    params: lfo.def.params.map((p, i) => i === 0 ? { ...p, max: 5, choices: ['sine', 'triangle', 'sawtooth', 'square', 'random steps', 'random'] } : { ...p }),
+    type: 'g2-lfo-a', label: 'G2 LFO A',
+  },
+};
+const g2LfoB: ModuleImpl<LfoState> = {
+  ...lfo,
+  def: {
+    ...lfo.def,
+    inputs: lfo.def.inputs.map((i) => ({ ...i })),
+    params: lfo.def.params.map((p, i) => i === 0 ? { ...p, choices: ['sine', 'triangle', 'sawtooth', 'square'] } : { ...p }),
+    type: 'g2-lfo-b', label: 'G2 LFO B',
+  },
+};
+const g2LfoC: ModuleImpl<LfoState> = {
+  ...lfo,
+  def: {
+    ...lfo.def,
+    inputs: lfo.def.inputs.map((i) => ({ ...i })),
+    params: lfo.def.params.map((p, i) => i === 0 ? { ...p, max: 5, choices: ['sine', 'triangle', 'sawtooth', 'square', 'random steps', 'random'] } : { ...p }),
+    type: 'g2-lfo-c', label: 'G2 LFO C',
+  },
+};
 const g2Adsr: ModuleImpl<AdsrState> = { ...adsr, def: { ...adsr.def, inputs: adsr.def.inputs.map((i) => ({ ...i })), type: 'g2-adsr', label: 'G2 ADSR' } };
 const g2EnvMulti: ModuleImpl<EnvMultiState> = { ...envMulti, def: { ...envMulti.def, inputs: envMulti.def.inputs.map((i) => ({ ...i })), type: 'g2-env-multi', label: 'G2 Envelope Multi' } };
 

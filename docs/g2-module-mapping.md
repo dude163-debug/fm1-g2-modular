@@ -23,7 +23,7 @@ claim of binary G2 compatibility.
 | Osc D (`OscD`) | Osc D | Compact fixed-wave oscillator: sine, triangle, saw, square, 25% pulse, and 10% pulse. Waveforms are discrete rather than morphing. |
 | Noise (`Noise`) | Noise | The noise source and level are mapped. G2 colour shaping is currently approximated as white noise. |
 | Envelope Multi (`EnvMulti`) | Envelope Multi | Four level/time stages are mapped to a gate-driven multi-stage envelope. G2 input, AM, sustain-mode, and curve variants remain approximations. |
-| G2 LFO A/B/C | G2 LFO A/B/C | Separate G2-labelled FM-1-safe variants; current firmware uses the proven LFO core while variant-specific ranges and sync behavior are refined. |
+| G2 LFO A/B/C | G2 LFO A/B/C | Separate G2-labelled FM-1-safe variants. A and C expose the six-wave selector (including random steps/random), B exposes the four periodic waves; all currently share the proven six-parameter LFO core while phase/sync outputs are refined. |
 | LFO C (`LfoC`) | LFO | Rate and depth are retained. The current Modular-1 LFO uses its own waveform/range model. |
 | Envelope ADSR (`EnvADSR`) | ADSR | Attack, decay, sustain, release, and gate are retained. G2 shape/output-mode variants are approximated. |
 | G2 ADSR (`EnvADSR`) | G2 ADSR | Separate G2-labelled ADSR variant using the bounded FM-1 envelope core. |
