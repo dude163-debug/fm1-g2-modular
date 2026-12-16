@@ -92,6 +92,8 @@ export interface Cable {
 export interface ModuleInst {
   id: number;
   type: string;
+  /** optional editor-only instance name; firmware still uses the module type */
+  name?: string;
   x: number;
   y: number;
   params: Record<string, number>;

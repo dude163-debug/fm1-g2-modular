@@ -83,6 +83,13 @@ export class Editor {
     this.canvas.style.minHeight = `${h}px`;
   }
 
+  private titleFor(m: ModuleInst, def: ModuleDef): string {
+    if (m.name?.trim()) return m.name.trim();
+    if (m.type !== 'g2-lfo-a') return def.label;
+    const number = this.patch.modules.filter((x) => x.type === m.type).findIndex((x) => x.id === m.id) + 1;
+    return `${def.label} ${number}`;
+  }
+
   private card(m: ModuleInst, def: ModuleDef): HTMLElement {
     const el = document.createElement('div');
     el.className = 'module';
@@ -93,7 +100,19 @@ export class Editor {
     const head = document.createElement('div');
     head.className = 'mhead';
     const title = document.createElement('span');
-    title.textContent = def.label;
+    title.textContent = this.titleFor(m, def);
+    if (m.type === 'g2-lfo-a') {
+      title.title = 'Double-click to rename this G2 LFO A';
+      head.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const next = window.prompt('Module name', this.titleFor(m, def));
+        if (next === null) return;
+        m.name = next.trim() || undefined;
+        this.rebuild();
+        this.ev.onStructure(this.patch);
+      });
+    }
     const del = document.createElement('button');
     del.className = 'x';
     del.textContent = '×';
