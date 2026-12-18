@@ -3,6 +3,51 @@ import type { Editor } from './editor';
 import { DEFS } from './modules';
 import { validatePatch, type Patch } from './patch';
 
+type Pyodide = {
+  FS: { mkdirTree(path: string): void; writeFile(path: string, data: string | Uint8Array): void };
+  runPythonAsync(code: string): Promise<unknown>;
+};
+
+let pyodidePromise: Promise<Pyodide> | null = null;
+
+async function loadPch2Parser(): Promise<Pyodide> {
+  if (!pyodidePromise) {
+    pyodidePromise = new Promise<Pyodide>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js';
+      script.onload = async () => {
+        try {
+          const load = (window as unknown as { loadPyodide: (o: { indexURL: string }) => Promise<Pyodide> }).loadPyodide;
+          const py = await load({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/' });
+          py.FS.mkdirTree('/g2ools');
+          const files = await (await fetch('./g2ools/files.json')).json() as string[];
+          for (const name of files) {
+            const response = await fetch(`./g2ools/${name}`);
+            py.FS.mkdirTree(`/g2ools/${name.split('/').slice(0, -1).join('/')}`);
+            py.FS.writeFile(`/g2ools/${name}`, new Uint8Array(await response.arrayBuffer()));
+          }
+          for (const name of ['pch2_to_modular1.py', 'bridge.py']) {
+            const response = await fetch(`./g2ools/${name}`);
+            py.FS.writeFile(`/g2ools/${name}`, new Uint8Array(await response.arrayBuffer()));
+          }
+          await py.runPythonAsync("import sys; sys.path.insert(0, '/g2ools'); import bridge");
+          resolve(py);
+        } catch (error) { reject(error); }
+      };
+      script.onerror = () => reject(new Error('Pyodide could not be loaded; check the network connection.'));
+      document.head.append(script);
+    });
+  }
+  return pyodidePromise;
+}
+
+async function convertPch2(file: File): Promise<Patch> {
+  const py = await loadPch2Parser();
+  py.FS.writeFile('/tmp/input.pch2', new Uint8Array(await file.arrayBuffer()));
+  const result = await py.runPythonAsync("bridge.convert_file('/tmp/input.pch2', '" + file.name.replace(/'/g, "\\'") + "')");
+  return validatePatch(JSON.parse(String(result)), DEFS);
+}
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   if (text) node.textContent = text;
@@ -24,7 +69,7 @@ export function buildConverterTab(root: HTMLElement, editor: Editor): void {
     <div class="card">
       <h2>Patch converter</h2>
       <p>Select multiple Modular-1 JSON patches to validate and prepare them for testing. Converted patches can be opened directly in the editor or downloaded individually.</p>
-      <p class="muted">PCH2 support will use the same mapping as <code>tools/g2/pch2_to_modular1.py</code>; the browser adapter is being added separately.</p>
+      <p class="muted">PCH2 conversion runs in-browser using the same mapping as <code>tools/g2/pch2_to_modular1.py</code>. The first load downloads the parser runtime.</p>
       <label class="btn">Select .pch2 or .json files<input id="converter-files" type="file" accept=".pch2,.json,application/json" multiple hidden /></label>
       <button id="converter-clear">Clear results</button>
       <div id="converter-results" class="converter-results" aria-live="polite"></div>
@@ -43,13 +88,10 @@ export function buildConverterTab(root: HTMLElement, editor: Editor): void {
       const message = el('span', ' reading…');
       row.append(title, message);
       results.append(row);
-      if (file.name.toLowerCase().endsWith('.pch2')) {
-        message.textContent = ' PCH2 browser parser not bundled yet; use the Python converter for this file.';
-        row.classList.add('warn');
-        continue;
-      }
       try {
-        const patch = validatePatch(JSON.parse(await file.text()), DEFS);
+        const patch = file.name.toLowerCase().endsWith('.pch2')
+          ? await convertPch2(file)
+          : validatePatch(JSON.parse(await file.text()), DEFS);
         message.textContent = ` ${patch.modules.length} modules, ${patch.cables.length} cables`;
         const open = el('button', 'Open in editor');
         const save = el('button', 'Download JSON');

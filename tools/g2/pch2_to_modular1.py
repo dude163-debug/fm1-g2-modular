@@ -31,17 +31,17 @@ def _position(module, column, row):
 
 def convert(path: Path) -> dict:
     patch = Pch2File(str(path)).patch
-    if patch.fx.modules:
-        raise ValueError("FX-area modules are not supported yet")
+    fx_warning = bool(patch.fx.modules)
     source = {m.index: m for m in patch.voice.modules}
     unknown = {m.type.shortnm for m in source.values()} - SUPPORTED
-    if unknown:
-        raise ValueError("unsupported G2 modules: " + ", ".join(sorted(unknown)))
-
-    active = dict(source)
+    active = {i: m for i, m in source.items() if m.type.shortnm in SUPPORTED}
     remap = {old: n + 2 for n, old in enumerate(sorted(active))}
     graph = {"version": 2, "name": path.stem, "modules": [], "cables": []}
     warnings = []
+    if fx_warning:
+        warnings.append("FX-area modules ignored: only the G2 voice area is converted")
+    if unknown:
+        warnings.append("unsupported G2 modules omitted: " + ", ".join(sorted(unknown)))
 
     def wire(src, out, dst, port):
         if src in remap and dst in remap:
