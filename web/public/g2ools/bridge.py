@@ -9,4 +9,9 @@ def convert_bytes(data, name):
     return json.dumps(convert(path))
 
 def convert_file(path, name):
-    return json.dumps(convert(Path(path)))
+    result = convert(Path(path))
+    # The parser reads from /tmp/input.pch2 in the browser. Restore the
+    # original upload name so downloaded JSON keeps the source patch name.
+    if name:
+        result['name'] = Path(name).stem
+    return json.dumps(result)

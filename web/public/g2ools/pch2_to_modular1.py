@@ -184,6 +184,8 @@ def convert(path: Path) -> dict:
                 target_port = in_map.get(dst_port)
                 if dst_port == "PitchVar":
                     target_port = "cv" if source[dst].type.shortnm == "FltNord" else "p1"
+                if source[dst].type.shortnm == "ModAmt":
+                    target_port = {"In": "carrier", "Mod": "mod"}.get(dst_port)
                 # InL/InR (and the abbreviated L/R names used by some G2
                 # modules) are modulation inputs, not stereo ports, except
                 # on the 2-Out module. Map them to the FM-1 parameter pins.
@@ -217,9 +219,9 @@ def convert(path: Path) -> dict:
         output_id = max((m["id"] for m in graph["modules"]), default=1) + 1
         graph["modules"].append({"id": output_id, "type": "output", "x": 1100, "y": 0, "params": {"level": .65}})
         output_ids = [output_id]
-    out_id = output_ids[0] if output_ids[0] > 1 else remap.get(output_ids[0], output_ids[0])
-    connected_out = any(c["to"]["module"] == out_id and c["to"]["port"] in ("l", "r") for c in graph["cables"])
-    if not connected_out:
+    out_id = remap.get(output_ids[0], output_ids[0])
+    connected_ports = {c["to"]["port"] for c in graph["cables"] if c["to"]["module"] == out_id}
+    if not {"l", "r"}.issubset(connected_ports):
         priority = ("vca", "overdrive", "g2-filter", "filter", "g2-hpf", "g2-mmf", "mixer", "osc-b", "osc-d", "osc", "noise")
         candidate = next((m for typ in priority for m in reversed(graph["modules"]) if m["type"] == typ), None)
         if candidate:
@@ -229,8 +231,9 @@ def convert(path: Path) -> dict:
                 src_port = "lp24"
             else:
                 src_port = "out"
-            graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "l"}})
-            graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "r"}})
+            for port in ("l", "r"):
+                if port not in connected_ports:
+                    graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": port}})
             warnings.append(f"output fallback connected from {candidate['type']}")
         else:
             warnings.append("no supported audio source could be connected to the output")
