@@ -175,7 +175,7 @@ def convert(path: Path) -> dict:
         for dest in net.inputs:
             dst = dest.module.index
             dst_port = dest.type.name
-            if source[dst].type.shortnm == "EnvADSR" and dst_port == "In":
+            if source[dst].type.shortnm in ("EnvADSR", "EnvADR") and dst_port == "In":
                 # The G2 ADSR audio input is part of its envelope follower
                 # behaviour. Modular-1 ADSR is gate-driven, so omit it.
                 continue
@@ -184,6 +184,13 @@ def convert(path: Path) -> dict:
                 target_port = in_map.get(dst_port)
                 if dst_port == "PitchVar":
                     target_port = "cv" if source[dst].type.shortnm == "FltNord" else "p1"
+                # InL/InR (and the abbreviated L/R names used by some G2
+                # modules) are modulation inputs, not stereo ports, except
+                # on the 2-Out module. Map them to the FM-1 parameter pins.
+                if source[dst].type.shortnm != "2-Out" and dst_port in ("InL", "L"):
+                    target_port = "p1"
+                elif source[dst].type.shortnm != "2-Out" and dst_port in ("InR", "R"):
+                    target_port = "p2"
                 if target_port is not None:
                     # The G2 patch's envelope-to-output net is represented by
                     # the synthetic VCA below, rather than a direct output.
@@ -216,7 +223,12 @@ def convert(path: Path) -> dict:
         priority = ("vca", "overdrive", "g2-filter", "filter", "g2-hpf", "g2-mmf", "mixer", "osc-b", "osc-d", "osc", "noise")
         candidate = next((m for typ in priority for m in reversed(graph["modules"]) if m["type"] == typ), None)
         if candidate:
-            src_port = "lp24" if candidate["type"] in ("filter", "g2-filter", "g2-hpf", "g2-mmf") else "out"
+            if candidate["type"] == "g2-mmf":
+                src_port = "lp"
+            elif candidate["type"] == "filter":
+                src_port = "lp24"
+            else:
+                src_port = "out"
             graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "l"}})
             graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "r"}})
             warnings.append(f"output fallback connected from {candidate['type']}")
