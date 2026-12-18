@@ -14,6 +14,7 @@ MODULE_MAP = {"EnvADSR": "adsr", "LfoC": "lfo", "OscC": "osc",
               "Overdrive": "overdrive", "OscB": "osc-b", "OscD": "osc-d",
               "Noise": "noise", "EnvMulti": "env-multi"}
 MODULE_MAP.update({"MetallicNoise": "metal-noise", "FilterLowpass": "g2-filter", "FilterHighpass": "g2-hpf", "FilterMulti": "g2-mmf", "FilterClassic": "g2-classic", "FilterComb": "g2-cmb-filter", "LevAmp": "lev-amp", "LevAdd": "lev-add", "LevConv": "lev-conv", "Gate": "gate", "LogicInv": "logic-inv", "Pulse": "pulse", "ClockDiv": "clock-divider", "Sw2-1": "switch", "S&H": "sample-hold", "T&H": "sample-hold", "Quantizer": "quantizer", "Glide": "glide", "NoteQuant": "quantizer", "KeyQuant": "key-quantizer", "PartQuant": "partial-quantizer", "SeqEvent": "seq-event"})
+MODULE_MAP.update({"LfoA": "lfo", "EnvADR": "adsr", "Mix2-1A": "mixer", "X-Fade": "mixer", "ModAmt": "modulator", "Constant": "const", "SwOnOffT": "switch", "LevMult": "level-multiplier", "FltMulti": "g2-mmf", "Delay": "delay"})
 SUPPORTED = set(MODULE_MAP)
 
 
@@ -100,7 +101,7 @@ def convert(path: Path) -> dict:
                    "pm": _clamp(p.get("PhaseMod", p.get("PM", 0)) / 16, 0, 8) if kind == "osc-phase" else 0,
                    "level": _clamp(p.get("Level", 108) / 127, 0, 1)}
         elif kind == "lfo":
-            g2_wave = getattr(module.modes[0], "value", 0)
+            g2_wave = p.get("Waveform", getattr(module.modes[0], "value", 0) if getattr(module, "modes", None) else 0)
             lfo_wave = min(g2_wave, 3)
             if g2_wave > 3:
                 warnings.append(f"module {old_id}: random LFO waveform approximated")
@@ -133,6 +134,12 @@ def convert(path: Path) -> dict:
                 warnings.append(f"module {old_id}: G2 noise color approximated as white noise")
         elif kind == "mixer":
             add = {"l1": .25, "l2": .25, "l3": .25, "l4": .25}
+        elif kind == "modulator":
+            add = {"depth": 1, "offset": 0}
+        elif kind == "const":
+            add = {"value": 0}
+        elif kind == "delay":
+            add = {"time": 0.1, "feedback": 0, "mix": 1}
         else:
             add = {"level": .65}
         graph["modules"].append({"id": remap[old_id], "type": kind, "x": x, "y": y, "params": add})
@@ -195,6 +202,26 @@ def convert(path: Path) -> dict:
         for port in ("l", "r"):
             graph["cables"].append({"from": {"module": vca_id, "port": "out"},
                                     "to": {"module": remap[output_ids[0]], "port": port}})
+
+    # Some G2 voice patches have no 2-Out module, or route the final signal
+    # through an unsupported FX module. Always provide a usable output stage
+    # for the converted voice area and connect the last supported audio block.
+    if not output_ids:
+        output_id = max((m["id"] for m in graph["modules"]), default=1) + 1
+        graph["modules"].append({"id": output_id, "type": "output", "x": 1100, "y": 0, "params": {"level": .65}})
+        output_ids = [output_id]
+    out_id = output_ids[0] if output_ids[0] > 1 else remap.get(output_ids[0], output_ids[0])
+    connected_out = any(c["to"]["module"] == out_id and c["to"]["port"] in ("l", "r") for c in graph["cables"])
+    if not connected_out:
+        priority = ("vca", "overdrive", "g2-filter", "filter", "g2-hpf", "g2-mmf", "mixer", "osc-b", "osc-d", "osc", "noise")
+        candidate = next((m for typ in priority for m in reversed(graph["modules"]) if m["type"] == typ), None)
+        if candidate:
+            src_port = "lp24" if candidate["type"] in ("filter", "g2-filter", "g2-hpf", "g2-mmf") else "out"
+            graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "l"}})
+            graph["cables"].append({"from": {"module": candidate["id"], "port": src_port}, "to": {"module": out_id, "port": "r"}})
+            warnings.append(f"output fallback connected from {candidate['type']}")
+        else:
+            warnings.append("no supported audio source could be connected to the output")
 
     if warnings:
         graph["warnings"] = sorted(set(warnings))
