@@ -50,11 +50,12 @@ function validateWithSalvage(raw: unknown): LoadedPatch {
     try {
       return { patch: validatePatch(candidate, DEFS), removedCables };
     } catch (error) {
-      if (!Array.isArray(candidate.cables)) throw error;
+      const cables = candidate.cables;
+      if (!Array.isArray(cables)) throw error;
       let repaired = false;
-      for (let i = 0; i < candidate.cables.length; i++) {
-        const test = structuredClone(candidate);
-        test.cables!.splice(i, 1);
+      for (let i = 0; i < cables.length; i++) {
+        const test = structuredClone(candidate) as { cables: unknown[] };
+        test.cables.splice(i, 1);
         try {
           validatePatch(test, DEFS);
           removedCables.push(String((error as Error).message));
