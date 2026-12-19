@@ -41,11 +41,38 @@ async function loadPch2Parser(): Promise<Pyodide> {
   return pyodidePromise;
 }
 
-async function convertPch2(file: File): Promise<Patch> {
+type LoadedPatch = { patch: Patch; removedCables: string[] };
+
+function validateWithSalvage(raw: unknown): LoadedPatch {
+  let candidate = structuredClone(raw) as { cables?: unknown[] };
+  const removedCables: string[] = [];
+  while (true) {
+    try {
+      return { patch: validatePatch(candidate, DEFS), removedCables };
+    } catch (error) {
+      if (!Array.isArray(candidate.cables)) throw error;
+      let repaired = false;
+      for (let i = 0; i < candidate.cables.length; i++) {
+        const test = structuredClone(candidate);
+        test.cables!.splice(i, 1);
+        try {
+          validatePatch(test, DEFS);
+          removedCables.push(String((error as Error).message));
+          candidate = test;
+          repaired = true;
+          break;
+        } catch { /* try removing the next cable */ }
+      }
+      if (!repaired) throw error;
+    }
+  }
+}
+
+async function convertPch2(file: File): Promise<LoadedPatch> {
   const py = await loadPch2Parser();
   py.FS.writeFile('/tmp/input.pch2', new Uint8Array(await file.arrayBuffer()));
   const result = await py.runPythonAsync("bridge.convert_file('/tmp/input.pch2', '" + file.name.replace(/'/g, "\\'") + "')");
-  return validatePatch(JSON.parse(String(result)), DEFS);
+  return validateWithSalvage(JSON.parse(String(result)));
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] => {
@@ -89,10 +116,15 @@ export function buildConverterTab(root: HTMLElement, editor: Editor): void {
       row.append(title, message);
       results.append(row);
       try {
-        const patch = file.name.toLowerCase().endsWith('.pch2')
+        const loaded = file.name.toLowerCase().endsWith('.pch2')
           ? await convertPch2(file)
-          : validatePatch(JSON.parse(await file.text()), DEFS);
+          : validateWithSalvage(JSON.parse(await file.text()));
+        const patch = loaded.patch;
         message.textContent = ` ${patch.modules.length} modules, ${patch.cables.length} cables`;
+        if (loaded.removedCables.length) {
+          message.textContent += ` (${loaded.removedCables.length} invalid cable${loaded.removedCables.length === 1 ? '' : 's'} removed; repair in editor)`;
+          row.classList.add('warning');
+        }
         const open = el('button', 'Open in editor');
         const save = el('button', 'Download JSON');
         open.onclick = () => editor.setPatch(patch);
