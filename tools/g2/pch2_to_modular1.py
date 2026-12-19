@@ -158,8 +158,10 @@ def convert(path: Path) -> dict:
                                   "params": {"gain": 1}})
 
     # G2 Keyboard is implicit in PCH2. The FM-1 panel provides pitch and gate.
+    oscillator_types = {"OscC", "OscB", "OscD", "OscPM", "OscPhaseMod", "OscShapeA", "OscShpA",
+                       "OscShapeB", "OscShpB", "OscDual", "Dual"}
     for old_id, module in source.items():
-        if module.type.shortnm == "OscC":
+        if module.type.shortnm in oscillator_types:
             panel_wire("pitch", old_id, "pitch")
         elif module.type.shortnm in ("EnvADSR", "EnvMulti"):
             panel_wire("gate", old_id, "gate")
@@ -188,6 +190,8 @@ def convert(path: Path) -> dict:
                     target_port = "cv" if source[dst].type.shortnm == "FltNord" else "p1"
                 if source[dst].type.shortnm == "ModAmt":
                     target_port = {"In": "carrier", "Mod": "mod"}.get(dst_port)
+                if source[dst].type.shortnm in ("LfoA", "LfoB", "LfoC") and dst_port == "RateVar":
+                    target_port = "p1"
                 # InL/InR (and the abbreviated L/R names used by some G2
                 # modules) are modulation inputs, not stereo ports, except
                 # on the 2-Out module. Map them to the FM-1 parameter pins.

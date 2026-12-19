@@ -101,11 +101,14 @@ export class Editor {
       columns.set(depth.get(m.id) ?? 0, list);
     }
     const rowLimit = 3;
+    const rowGap = 760;
     for (const [column, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
       list.sort((a, b) => a.y - b.y || a.id - b.id);
       list.forEach((m, row) => {
-        m.x = 20 + column * 290;
-        m.y = 20 + (row % rowLimit) * 580;
+        // Do not wrap a fourth module back onto row zero. Add a sub-column
+        // beside the audio-flow column so cards never share coordinates.
+        m.x = 20 + (column + Math.floor(row / rowLimit)) * 290;
+        m.y = 20 + (row % rowLimit) * rowGap;
       });
     }
     this.rebuild();
