@@ -64,6 +64,54 @@ export class Editor {
     this.ev.onStructure(this.patch);
   }
 
+  /** Arrange the audio graph left-to-right in a few readable rows. */
+  autoLayout(): void {
+    const ids = this.patch.modules.map((m) => m.id);
+    const depth = new Map<number, number>(ids.map((id) => [id, 0]));
+    const edges: Array<[number, number]> = [];
+    for (const cable of this.patch.cables) {
+      const from = this.patch.modules.find((m) => m.id === cable.from.module);
+      const to = this.patch.modules.find((m) => m.id === cable.to.module);
+      if (!from || !to) continue;
+      const out = DEFS[from.type]?.outputs.find((p) => p.name === cable.from.port);
+      const input = DEFS[to.type]?.inputs.find((p) => p.name === cable.to.port);
+      if (out?.kind === 'audio' && input?.kind === 'audio') edges.push([from.id, to.id]);
+    }
+    // Longest-path levels give the useful audio flow without being disturbed
+    // by control-only cables or feedback loops. Cycles are left at their
+    // reachable level instead of expanding forever.
+    const indegree = new Map<number, number>(ids.map((id) => [id, 0]));
+    for (const [, to] of edges) indegree.set(to, (indegree.get(to) ?? 0) + 1);
+    const queue = ids.filter((id) => (indegree.get(id) ?? 0) === 0);
+    for (let at = 0; at < queue.length; at++) {
+      const from = queue[at];
+      for (const [source, to] of edges) if (source === from) {
+        depth.set(to, Math.max(depth.get(to) ?? 0, (depth.get(from) ?? 0) + 1));
+        const remaining = (indegree.get(to) ?? 0) - 1;
+        indegree.set(to, remaining);
+        if (remaining === 0) queue.push(to);
+      }
+    }
+    const output = this.patch.modules.find((m) => m.type === 'output');
+    if (output) depth.set(output.id, Math.max(...depth.values(), 0) + 1);
+    const columns = new Map<number, ModuleInst[]>();
+    for (const m of this.patch.modules) {
+      const list = columns.get(depth.get(m.id) ?? 0) ?? [];
+      list.push(m);
+      columns.set(depth.get(m.id) ?? 0, list);
+    }
+    const rowLimit = 3;
+    for (const [column, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
+      list.sort((a, b) => a.y - b.y || a.id - b.id);
+      list.forEach((m, row) => {
+        m.x = 20 + column * 290;
+        m.y = 20 + (row % rowLimit) * 580;
+      });
+    }
+    this.rebuild();
+    this.ev.onStructure(this.patch);
+  }
+
   private key(id: number, port: string, dir: 'out' | 'in'): string {
     return `${id}:${dir}:${port}`;
   }

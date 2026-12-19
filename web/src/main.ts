@@ -151,7 +151,17 @@ nameInput.oninput = () => {
 const typeSel = $<HTMLSelectElement>('add-type');
 typeSel.append(...Object.values(DEFS).map((d) => new Option(d.label, d.type)));
 $('add-btn').onclick = () => editor.add(typeSel.value);
+$('layout-btn').onclick = () => editor.autoLayout();
 $('panic-btn').onclick = () => sink.send({ t: 'panic' });
+
+window.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement | null;
+  const typing = target?.tagName === 'INPUT' || target?.tagName === 'SELECT' || target?.isContentEditable;
+  if (e.code === 'Space' && !typing && !e.repeat) {
+    e.preventDefault();
+    editor.autoLayout();
+  }
+});
 
 // FM-1 link
 $('dev-btn').onclick = async () => {
