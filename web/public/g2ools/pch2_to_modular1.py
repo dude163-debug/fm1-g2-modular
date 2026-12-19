@@ -181,6 +181,8 @@ def convert(path: Path) -> dict:
                 continue
             if src in remap and dst in remap and src_port in out_map:
                 source_port = "lp24" if source[src].type.shortnm == "FltNord" else out_map[src_port]
+                if source[src].type.shortnm in ("EnvADSR", "EnvADR") and src_port in ("Env", "Out"):
+                    source_port = "env"
                 target_port = in_map.get(dst_port)
                 if dst_port == "PitchVar":
                     target_port = "cv" if source[dst].type.shortnm == "FltNord" else "p1"
