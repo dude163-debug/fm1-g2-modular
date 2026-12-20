@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "FM-1 32 Module Capacity Test",
+  "modules": [
+    {"id":1,"type":"fm1","x":20,"y":20,"params":{}},
+    {"id":2,"type":"osc-b","x":300,"y":20,"params":{}}, {"id":3,"type":"osc-b","x":300,"y":580,"params":{}},
+    {"id":4,"type":"osc-b","x":300,"y":1140,"params":{}}, {"id":5,"type":"osc-b","x":300,"y":1700,"params":{}},
+    {"id":6,"type":"osc-b","x":590,"y":20,"params":{}}, {"id":7,"type":"osc-b","x":590,"y":580,"params":{}},
+    {"id":8,"type":"osc-b","x":590,"y":1140,"params":{}}, {"id":9,"type":"osc-b","x":590,"y":1700,"params":{}},
+    {"id":10,"type":"lfo","x":880,"y":20,"params":{}}, {"id":11,"type":"lfo","x":880,"y":580,"params":{}},
+    {"id":12,"type":"lfo","x":880,"y":1140,"params":{}}, {"id":13,"type":"lfo","x":880,"y":1700,"params":{}},
+    {"id":14,"type":"adsr","x":1170,"y":20,"params":{}}, {"id":15,"type":"adsr","x":1170,"y":580,"params":{}},
+    {"id":16,"type":"adsr","x":1170,"y":1140,"params":{}}, {"id":17,"type":"adsr","x":1170,"y":1700,"params":{}},
+    {"id":18,"type":"mixer","x":1460,"y":20,"params":{}}, {"id":19,"type":"mixer","x":1460,"y":580,"params":{}},
+    {"id":20,"type":"mixer","x":1460,"y":1140,"params":{}}, {"id":21,"type":"mixer","x":1460,"y":1700,"params":{}},
+    {"id":22,"type":"filter","x":1750,"y":580,"params":{}}, {"id":23,"type":"vca","x":2040,"y":580,"params":{}},
+    {"id":24,"type":"output","x":2330,"y":580,"params":{}},
+    {"id":25,"type":"const","x":880,"y":2260,"params":{}}, {"id":26,"type":"const","x":1170,"y":2260,"params":{}},
+    {"id":27,"type":"const","x":1460,"y":2260,"params":{}}, {"id":28,"type":"const","x":1750,"y":2260,"params":{}},
+    {"id":29,"type":"level-multiplier","x":2040,"y":1140,"params":{}}, {"id":30,"type":"level-multiplier","x":2040,"y":1700,"params":{}},
+    {"id":31,"type":"level-multiplier","x":2330,"y":1140,"params":{}}, {"id":32,"type":"level-multiplier","x":2330,"y":1700,"params":{}}
+  ],
+  "cables": [
+    {"from":{"module":1,"port":"pitch"},"to":{"module":2,"port":"pitch"}}, {"from":{"module":1,"port":"pitch"},"to":{"module":3,"port":"pitch"}},
+    {"from":{"module":1,"port":"pitch"},"to":{"module":4,"port":"pitch"}}, {"from":{"module":1,"port":"pitch"},"to":{"module":5,"port":"pitch"}},
+    {"from":{"module":1,"port":"pitch"},"to":{"module":6,"port":"pitch"}}, {"from":{"module":1,"port":"pitch"},"to":{"module":7,"port":"pitch"}},
+    {"from":{"module":1,"port":"pitch"},"to":{"module":8,"port":"pitch"}}, {"from":{"module":1,"port":"pitch"},"to":{"module":9,"port":"pitch"}},
+    {"from":{"module":1,"port":"gate"},"to":{"module":14,"port":"gate"}}, {"from":{"module":1,"port":"gate"},"to":{"module":15,"port":"gate"}},
+    {"from":{"module":1,"port":"gate"},"to":{"module":16,"port":"gate"}}, {"from":{"module":1,"port":"gate"},"to":{"module":17,"port":"gate"}},
+    {"from":{"module":10,"port":"out"},"to":{"module":2,"port":"p1"}}, {"from":{"module":11,"port":"out"},"to":{"module":4,"port":"p1"}},
+    {"from":{"module":12,"port":"out"},"to":{"module":6,"port":"p1"}}, {"from":{"module":13,"port":"out"},"to":{"module":8,"port":"p1"}},
+    {"from":{"module":2,"port":"out"},"to":{"module":18,"port":"in1"}}, {"from":{"module":3,"port":"out"},"to":{"module":18,"port":"in2"}},
+    {"from":{"module":4,"port":"out"},"to":{"module":19,"port":"in1"}}, {"from":{"module":5,"port":"out"},"to":{"module":19,"port":"in2"}},
+    {"from":{"module":6,"port":"out"},"to":{"module":20,"port":"in1"}}, {"from":{"module":7,"port":"out"},"to":{"module":20,"port":"in2"}},
+    {"from":{"module":8,"port":"out"},"to":{"module":21,"port":"in1"}}, {"from":{"module":9,"port":"out"},"to":{"module":21,"port":"in2"}},
+    {"from":{"module":18,"port":"out"},"to":{"module":22,"port":"in"}}, {"from":{"module":19,"port":"out"},"to":{"module":22,"port":"in"}},
+    {"from":{"module":20,"port":"out"},"to":{"module":22,"port":"in"}}, {"from":{"module":21,"port":"out"},"to":{"module":22,"port":"in"}},
+    {"from":{"module":22,"port":"lp24"},"to":{"module":23,"port":"in"}}, {"from":{"module":14,"port":"env"},"to":{"module":23,"port":"cv"}},
+    {"from":{"module":23,"port":"out"},"to":{"module":24,"port":"l"}}, {"from":{"module":23,"port":"out"},"to":{"module":24,"port":"r"}}
+  ]
+}

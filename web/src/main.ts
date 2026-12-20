@@ -53,7 +53,7 @@ const devStatus = (s: string): void => {
   $('dev-status').textContent = s;
 };
 function updateBudget(p: Patch): void {
-  const moduleLimit = 24, cableLimit = 128, bufferLimit = 2;
+  const moduleLimit = 32, cableLimit = 128, bufferLimit = 2;
   const buffers = p.modules.filter((m) => ['delay', 'g2-cmb', 'g2-cmb-filter'].includes(m.type)).length;
   const reverbs = p.modules.filter((m) => m.type === 'reverb').length;
   const over = p.modules.length > moduleLimit || p.cables.length > cableLimit || buffers > bufferLimit || reverbs > 1;

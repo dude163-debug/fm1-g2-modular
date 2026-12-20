@@ -12,7 +12,7 @@
 #define ENG_POOL
 #endif
 
-#define ENG_MAX_MODULES 24          /* per voice */
+#define ENG_MAX_MODULES 32          /* per voice; experimental 32-module budget */
 #define ENG_MAX_CABLES 128
 #define ENG_NBUF 40u                /* signal buffers of ENG_BLOCK samples per voice (a connected output, a summed input) */
 #define ENG_NDELAY 2                /* shared delay/comb buffers; bounded by FM-1 pool */
