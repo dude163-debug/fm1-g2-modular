@@ -352,6 +352,27 @@ requestAnimationFrame(draw);
 
 // ---------------------------------------------------------------- input to the machine
 const send = (m) => node && node.port.postMessage(m);
+
+// Receive an editor patch as normal FM-1 SysEx frames. Keep the newest request
+// until the emulated firmware has booted, then feed it through the same MIDI
+// path used by a physical FM-1.
+let editorPatch = null;
+let editorPatchName = "";
+function applyEditorPatch() {
+  if (!editorPatch || !node || !running) return;
+  const frames = editorPatch;
+  editorPatch = null;
+  for (const frame of frames) send({ type: "midi", bytes: Array.from(new Uint8Array(frame)) });
+  status.textContent = `${fw.name}: loaded ${editorPatchName || "editor patch"}`;
+  parent.postMessage({ type: "modular1-sim-status", status: "loaded", name: editorPatchName }, location.origin);
+}
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "modular1-patch") return;
+  if (!Array.isArray(e.data.frames)) return;
+  editorPatch = e.data.frames;
+  editorPatchName = typeof e.data.name === "string" ? e.data.name : "";
+  applyEditorPatch();
+});
 function setKey(id, on) {
   if (down[id] === (on ? 1 : 0)) return;
   down[id] = on ? 1 : 0;
@@ -892,6 +913,7 @@ function onWorklet(e) {
       booting = 0;
       setBoard(m.board);
       if (m.board === 1) for (let i = 16; i < 22; i++) send({ type: "analog", idx: i, value: analog[i] });
+      applyEditorPatch();
     }
     return;
   }

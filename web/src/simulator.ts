@@ -4,6 +4,10 @@
 // in WebAssembly, copied to public/sim/ by tools/build_simulator.sh. It runs the real firmware, not a model of it. It is loaded only when
 // the tab is opened, and it starts the machine (and the audio) on its own Start button.
 
+import type { Patch } from './patch';
+import { encodePatch } from './patchbin';
+import { chunkFrames, commitFrame } from './protocol';
+
 const SIM = 'sim/index.html?embed=1&fw=modular-1';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { class?: string } = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -16,8 +20,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 }
 
 /** Builds the tab; the iframe is created by the returned function, which main.ts calls when the tab is first shown. */
-export function buildSimTab(root: HTMLElement): () => void {
+export function buildSimTab(root: HTMLElement, getPatch: () => Patch): () => void {
   let loaded = false;
+  let frame: HTMLIFrameElement | null = null;
+  let pendingPatch: Patch | null = null;
   const frameBox = el('div', { class: 'sim-box' });
   const version = el('span', { class: 'muted', textContent: '' });
   root.append(
@@ -28,7 +34,7 @@ export function buildSimTab(root: HTMLElement): () => void {
       el(
         'p',
         {},
-        'The FM-1 firmware of this app, running on an emulated FM-1: the screen, the 27 keys, the knobs and buttons, the audio. It is the same code that runs on the device, so what you see here is what the device does (the editor link over USB is not part of it). Click ',
+        'The FM-1 firmware of this app, running on an emulated FM-1: the screen, the 27 keys, the knobs and buttons, the audio. It is the same code that runs on the device, and the active editor patch is sent here when this tab opens. Click ',
         el('b', { textContent: 'Start' }),
         ' in the panel to boot it. ',
         version,
@@ -53,13 +59,31 @@ export function buildSimTab(root: HTMLElement): () => void {
     .then((r) => r.json())
     .then((j: { version?: string }) => (version.textContent = j.version ? `Firmware ${j.version}.` : ''))
     .catch(() => undefined);
+  const sendPatch = (patch: Patch): void => {
+    if (!frame?.contentWindow) return;
+    try {
+      const bin = encodePatch(patch);
+      const frames: ArrayBuffer[] = [...chunkFrames(bin), commitFrame(bin)].map((bytes) => Uint8Array.from(bytes).buffer);
+      frame.contentWindow.postMessage({ type: 'modular1-patch', name: patch.name, frames }, location.origin, frames);
+    } catch (e) {
+      console.warn('could not send patch to simulator', e);
+    }
+  };
   return () => {
-    if (loaded) return;
+    pendingPatch = getPatch();
+    if (loaded) {
+      sendPatch(pendingPatch);
+      return;
+    }
     loaded = true;
     fetch('sim/firmwares.json', { method: 'HEAD' })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
-        frameBox.append(el('iframe', { src: SIM, class: 'sim-frame', title: 'FM-1 simulator', allow: 'autoplay; midi' }));
+        frame = el('iframe', { src: SIM, class: 'sim-frame', title: 'FM-1 simulator', allow: 'autoplay; midi' });
+        frame.addEventListener('load', () => {
+          if (pendingPatch) sendPatch(pendingPatch);
+        });
+        frameBox.append(frame);
       })
       .catch(() => {
         frameBox.append(el('p', { class: 'muted', textContent: 'The simulator is not part of this build (public/sim/ is missing): run tools/build_simulator.sh.' }));

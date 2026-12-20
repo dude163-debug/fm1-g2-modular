@@ -261,7 +261,7 @@ buildBankTab($('tab-presets'), device, () => editor.patch, (msg) => {
   devStatus(msg);
   for (const id of ['dev-live', 'dev-send', 'dev-store']) $<HTMLInputElement>(id).disabled = false;
 });
-const showSim = buildSimTab($('tab-sim'));
+const showSim = buildSimTab($('tab-sim'), () => editor.patch);
 buildFlashTab($('tab-flash'));
 buildConverterTab($('tab-converter'), editor);
 $('tab-about').innerHTML = `
