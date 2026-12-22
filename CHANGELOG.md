@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased
+## Unreleased (fork: dude163-debug, on top of upstream 1.1.1)
+
+Fork work toward a G2-style editor. Browser and firmware are both updated per module; see `docs/ROADMAP.md`.
+
+### Added
+- **G2-style modules in the firmware** (fixed point C, `engine.c`, matching the browser `modules.ts`): G2 filters (lowpass, highpass, multimode, classic ladder, frequency comb, with the delay comb kept as CMB2), G2 ADSR, Envelope Multi, G2 LFO A/B/C, Osc B, Osc D, Osc Phase Mod, Osc Shape A and B, Osc Dual, Metallic Noise, Overdrive, Lev Amp, Lev Add, Lev Conv, Level Multiplier, Modulator, Gate, Logic Inverter, Pulse, Clock Divider, Switch, Sample and Hold, Quantizer, Key and Partial Quantizer, Glide, Random, Clocked Random, Logic Delay, 8 and binary counters, Seq Event, Zero Crossing, Pitch Tracker, Envelope Follower.
+- **PCH2 converter in the browser**: the Patch converter tab reads `.pch2` files (Pyodide with the vendored `nord` parser) and converts them to Modular-1 patches. Approximations are listed as warnings.
+- **Auto layout** in the patch editor: arranges the audio graph left to right.
+- **Scope**: a browser analyser on the output (not sent to the FM-1).
+- **FM-1 pre-flash diagnostics** and a resource budget indicator (modules, cables, delay and reverb buffers).
+- **Documentation**: `docs/ROADMAP.md` and `docs/g2-module-mapping.md` (one row per G2 module with its approximation).
+
+### Changed
+- Firmware allows 32 modules per voice (was 24). Memory use at 32 is not measured on hardware.
+- Factory patch bank: the 32 presets are now converted G2 patches (Bwana Bass, Mallet, Bells, Galactic Strings and others). Each one drops one to six G2 modules, so its sound differs from the original. The earlier presets are gone.
+- Preset converter: G2 EnvMulti cables into inputs other than `Gate` are skipped. The Modular-1 env-multi only has a gate input.
+
+### Not verified
+- Host-tested only (web tests and the golden tests). The firmware has not been compiled with the JieLi toolchain or flashed. The G2 modules, the 32-module limit, the converter and the new presets have not been heard on a real FM-1.
+- Six web tests still reference the removed presets `Pluck` and `303 Acid`, and expect knob routing on every preset. They fail until updated.
 
 ## 1.1.1 (firmware `M1-1.1.1`, app 1.1.1)
 

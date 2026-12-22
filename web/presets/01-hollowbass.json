@@ -1,0 +1,353 @@
+{
+ "version": 2,
+ "name": "HollowBass",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "lev-amp",
+   "x": 0,
+   "y": 630,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "output",
+   "x": 110,
+   "y": 1710,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "osc-b",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 2,
+    "pw": 0.05,
+    "coarse": -12,
+    "fine": 0,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0.01,
+    1
+   ],
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "level-multiplier",
+   "x": 0,
+   "y": 450,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 6,
+   "type": "filter",
+   "x": 55,
+   "y": 0,
+   "params": {
+    "cutoff": 116.54094037952248,
+    "res": 0.5354330708661418,
+    "cvamt": 2.8333333333333335,
+    "track": 1,
+    "morph": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "cutoff"
+    ],
+    "p2": [
+     "res"
+    ],
+    "k1": [
+     "cutoff"
+    ],
+    "k2": [
+     "res"
+    ],
+    "k3": [
+     "cvamt"
+    ],
+    "k4": [
+     "track"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 7,
+   "type": "lev-conv",
+   "x": 55,
+   "y": 630,
+   "params": {
+    "mode": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "mode"
+    ],
+    "p2": [],
+    "k1": [
+     "mode"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 8,
+   "type": "mixer",
+   "x": 55,
+   "y": 1710,
+   "params": {
+    "l1": 0.25,
+    "l2": 0.25,
+    "l3": 0.25,
+    "l4": 0.25
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "l1"
+    ],
+    "p2": [
+     "l2"
+    ],
+    "k1": [
+     "l1"
+    ],
+    "k2": [
+     "l2"
+    ],
+    "k3": [
+     "l3"
+    ],
+    "k4": [
+     "l4"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 9,
+   "type": "vca",
+   "x": 880,
+   "y": 0,
+   "params": {
+    "gain": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 4,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 8,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 8,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "out"
+   },
+   "to": {
+    "module": 6,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 7,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 3,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 3,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 9,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 9,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 9,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "r"
+   }
+  }
+ ]
+}

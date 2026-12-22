@@ -177,6 +177,9 @@ def convert(path: Path) -> dict:
         for dest in net.inputs:
             dst = dest.module.index
             dst_port = dest.type.name
+            if source[dst].type.shortnm == "EnvMulti" and dst_port != "Gate":
+                # G2 EnvMulti "In" is a signal input; Modular-1 env-multi only has "gate".
+                continue
             if source[dst].type.shortnm in ("EnvADSR", "EnvADR") and dst_port == "In":
                 # The G2 ADSR audio input is part of its envelope follower
                 # behaviour. Modular-1 ADSR is gate-driven, so omit it.

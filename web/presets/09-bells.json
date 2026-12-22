@@ -1,0 +1,769 @@
+{
+ "version": 2,
+ "name": "Bells",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "output",
+   "x": 55,
+   "y": 2160,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "osc-d",
+   "x": 0,
+   "y": 90,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 0,
+    "fine": 0,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "osc-d",
+   "x": 0,
+   "y": 270,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 18,
+    "fine": -44.800000000000004,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 2
+  },
+  {
+   "id": 5,
+   "type": "osc-d",
+   "x": 0,
+   "y": 450,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 29,
+    "fine": 21.6,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 3
+  },
+  {
+   "id": 6,
+   "type": "osc-d",
+   "x": 0,
+   "y": 630,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 38,
+    "fine": -8.8,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 4
+  },
+  {
+   "id": 7,
+   "type": "osc-d",
+   "x": 0,
+   "y": 810,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 45,
+    "fine": -14.4,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 5
+  },
+  {
+   "id": 8,
+   "type": "osc-d",
+   "x": 0,
+   "y": 990,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 51,
+    "fine": -36.800000000000004,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 6
+  },
+  {
+   "id": 9,
+   "type": "osc-d",
+   "x": 0,
+   "y": 1170,
+   "params": {
+    "wave": 0,
+    "pw": 0.5,
+    "coarse": 56,
+    "fine": -37.6,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 7
+  },
+  {
+   "id": 10,
+   "type": "osc-d",
+   "x": 0,
+   "y": 1350,
+   "params": {
+    "wave": 2,
+    "pw": 0.5,
+    "coarse": 60,
+    "fine": -10.4,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 8
+  },
+  {
+   "id": 11,
+   "type": "filter",
+   "x": 55,
+   "y": 900,
+   "params": {
+    "cutoff": 587.3295358348151,
+    "res": 0,
+    "cvamt": 0.2916666666666667,
+    "track": 0,
+    "morph": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "cutoff"
+    ],
+    "p2": [
+     "res"
+    ],
+    "k1": [
+     "cutoff"
+    ],
+    "k2": [
+     "res"
+    ],
+    "k3": [
+     "cvamt"
+    ],
+    "k4": [
+     "track"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 12,
+   "type": "adsr",
+   "x": 55,
+   "y": 1350,
+   "params": {
+    "a": 0.001,
+    "d": 0.022,
+    "s": 1,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 13,
+   "type": "adsr",
+   "x": 55,
+   "y": 1620,
+   "params": {
+    "a": 0.0022250629521929736,
+    "d": 5,
+    "s": 0,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 2
+  },
+  {
+   "id": 14,
+   "type": "osc-d",
+   "x": 0,
+   "y": 1620,
+   "params": {
+    "wave": 2,
+    "pw": 0.5,
+    "coarse": 39,
+    "fine": -10.4,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 9
+  },
+  {
+   "id": 15,
+   "type": "osc-d",
+   "x": 0,
+   "y": 1800,
+   "params": {
+    "wave": 2,
+    "pw": 0.5,
+    "coarse": 47,
+    "fine": -10.4,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 10
+  },
+  {
+   "id": 16,
+   "type": "osc-d",
+   "x": 0,
+   "y": 1980,
+   "params": {
+    "wave": 2,
+    "pw": 0.5,
+    "coarse": 57,
+    "fine": -10.4,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "shape": null
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "pw"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "pw"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 11
+  },
+  {
+   "id": 17,
+   "type": "vca",
+   "x": 880,
+   "y": 0,
+   "params": {
+    "gain": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 3,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 4,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 5,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 6,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 7,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 8,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 9,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 10,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 13,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 14,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 15,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 16,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 12,
+    "port": "env"
+   },
+   "to": {
+    "module": 11,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 11,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 17,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 17,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 17,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "r"
+   }
+  }
+ ]
+}

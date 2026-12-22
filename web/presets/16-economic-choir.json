@@ -1,0 +1,298 @@
+{
+ "version": 2,
+ "name": "economic choir",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "mixer",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "l1": 0.25,
+    "l2": 0.25,
+    "l3": 0.25,
+    "l4": 0.25
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "l1"
+    ],
+    "p2": [
+     "l2"
+    ],
+    "k1": [
+     "l1"
+    ],
+    "k2": [
+     "l2"
+    ],
+    "k3": [
+     "l3"
+    ],
+    "k4": [
+     "l4"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "const",
+   "x": 0,
+   "y": 180,
+   "params": {
+    "value": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "value"
+    ],
+    "p2": [],
+    "k1": [
+     "value"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "sample-hold",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "mode": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "mode"
+    ],
+    "p2": [],
+    "k1": [
+     "mode"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "const",
+   "x": 0,
+   "y": 720,
+   "params": {
+    "value": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "value"
+    ],
+    "p2": [],
+    "k1": [
+     "value"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 2
+  },
+  {
+   "id": 6,
+   "type": "adsr",
+   "x": 165,
+   "y": 360,
+   "params": {
+    "a": 0.017800503617543796,
+    "d": 0.022,
+    "s": 1,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 7,
+   "type": "level-multiplier",
+   "x": 165,
+   "y": 630,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 8,
+   "type": "output",
+   "x": 165,
+   "y": 810,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 9,
+   "type": "sample-hold",
+   "x": 55,
+   "y": 180,
+   "params": {
+    "mode": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "mode"
+    ],
+    "p2": [],
+    "k1": [
+     "mode"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 2
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 7,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 8,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 8,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "in2"
+   }
+  }
+ ]
+}

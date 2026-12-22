@@ -1,0 +1,679 @@
+{
+ "version": 2,
+ "name": "Metallic Arcs",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "osc-shape-a",
+   "x": 0,
+   "y": 540,
+   "params": {
+    "wave": 0,
+    "shape": 0.05,
+    "coarse": -24,
+    "fine": 0,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "pw": 0.05
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "shape"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "shape"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0.635,
+    1
+   ],
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "lev-amp",
+   "x": 0,
+   "y": 1530,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "key-quantizer",
+   "x": 0,
+   "y": 1350,
+   "params": {
+    "range": 64,
+    "capture": 0,
+    "note-c": 1,
+    "note-c#": 0,
+    "note-d": 1,
+    "note-d#": 0,
+    "note-e": 1,
+    "note-f": 1,
+    "note-f#": 0,
+    "note-g": 1,
+    "note-g#": 0,
+    "note-a": 1,
+    "note-a#": 0,
+    "note-b": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "range"
+    ],
+    "p2": [
+     "capture"
+    ],
+    "k1": [
+     "range"
+    ],
+    "k2": [
+     "capture"
+    ],
+    "k3": [
+     "note-c"
+    ],
+    "k4": [
+     "note-c#"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "glide",
+   "x": 0,
+   "y": 1170,
+   "params": {
+    "time": 0.05,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "time"
+    ],
+    "p2": [],
+    "k1": [
+     "time"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 6,
+   "type": "adsr",
+   "x": 55,
+   "y": 630,
+   "params": {
+    "a": 0.001704360792857149,
+    "d": 2.3102691566823617,
+    "s": 0.49606299212598426,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 7,
+   "type": "output",
+   "x": 110,
+   "y": 630,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 8,
+   "type": "mixer",
+   "x": 55,
+   "y": 1440,
+   "params": {
+    "l1": 0.25,
+    "l2": 0.25,
+    "l3": 0.25,
+    "l4": 0.25
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "l1"
+    ],
+    "p2": [
+     "l2"
+    ],
+    "k1": [
+     "l1"
+    ],
+    "k2": [
+     "l2"
+    ],
+    "k3": [
+     "l3"
+    ],
+    "k4": [
+     "l4"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 9,
+   "type": "adsr",
+   "x": 55,
+   "y": 0,
+   "params": {
+    "a": 0.001,
+    "d": 5,
+    "s": 0.6535433070866141,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 2
+  },
+  {
+   "id": 10,
+   "type": "adsr",
+   "x": 55,
+   "y": 1620,
+   "params": {
+    "a": 0.001,
+    "d": 2.9611611398714563,
+    "s": 0.7716535433070866,
+    "r": 5
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 3
+  },
+  {
+   "id": 11,
+   "type": "noise",
+   "x": 0,
+   "y": 990,
+   "params": {
+    "level": 0.7
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "level"
+    ],
+    "p2": [],
+    "k1": [
+     "level"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 12,
+   "type": "filter",
+   "x": 55,
+   "y": 990,
+   "params": {
+    "cutoff": 3322.437580639561,
+    "res": 0.11811023622047244,
+    "cvamt": 0,
+    "track": 1,
+    "morph": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "cutoff"
+    ],
+    "p2": [
+     "res"
+    ],
+    "k1": [
+     "cutoff"
+    ],
+    "k2": [
+     "res"
+    ],
+    "k3": [
+     "cvamt"
+    ],
+    "k4": [
+     "track"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 13,
+   "type": "lfo",
+   "x": 110,
+   "y": 360,
+   "params": {
+    "wave": 0,
+    "rate": 0.64,
+    "depth": 1,
+    "sync": 0,
+    "div": 6,
+    "bpm": 120
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "wave"
+    ],
+    "p2": [
+     "rate"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "rate"
+    ],
+    "k3": [
+     "depth"
+    ],
+    "k4": [
+     "sync"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 14,
+   "type": "osc-dual",
+   "x": 110,
+   "y": 810,
+   "params": {
+    "coarse": 12,
+    "fine": 0,
+    "sqrLevel": 1,
+    "sawLevel": 0,
+    "subLevel": 0.4881889763779528,
+    "pw": 0.01,
+    "sawPhase": -0.5039370078740157,
+    "soft": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "coarse"
+    ],
+    "p2": [
+     "fine"
+    ],
+    "k1": [
+     "coarse"
+    ],
+    "k2": [
+     "fine"
+    ],
+    "k3": [
+     "sqrLevel"
+    ],
+    "k4": [
+     "sawLevel"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 15,
+   "type": "key-quantizer",
+   "x": 110,
+   "y": 1260,
+   "params": {
+    "range": 64,
+    "capture": 0,
+    "note-c": 1,
+    "note-c#": 0,
+    "note-d": 1,
+    "note-d#": 0,
+    "note-e": 1,
+    "note-f": 1,
+    "note-f#": 0,
+    "note-g": 1,
+    "note-g#": 0,
+    "note-a": 1,
+    "note-a#": 0,
+    "note-b": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "range"
+    ],
+    "p2": [
+     "capture"
+    ],
+    "k1": [
+     "range"
+    ],
+    "k2": [
+     "capture"
+    ],
+    "k3": [
+     "note-c"
+    ],
+    "k4": [
+     "note-c#"
+    ]
+   },
+   "instance": 2
+  },
+  {
+   "id": 16,
+   "type": "vca",
+   "x": 880,
+   "y": 0,
+   "params": {
+    "gain": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 6,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 9,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 10,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 14,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 9,
+    "port": "env"
+   },
+   "to": {
+    "module": 3,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 11,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "p1"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 12,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 10,
+    "port": "env"
+   },
+   "to": {
+    "module": 12,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 12,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 16,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 9,
+    "port": "env"
+   },
+   "to": {
+    "module": 16,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 16,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 16,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "r"
+   }
+  }
+ ]
+}

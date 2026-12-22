@@ -1,0 +1,287 @@
+{
+ "version": 2,
+ "name": "VintageOrgan1",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "lev-add",
+   "x": 0,
+   "y": 990,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "adsr",
+   "x": 110,
+   "y": 1350,
+   "params": {
+    "a": 0.0010547660764816467,
+    "d": 0.18143376038448186,
+    "s": 0.6220472440944882,
+    "r": 0.0048
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "output",
+   "x": 110,
+   "y": 2070,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "lev-add",
+   "x": 0,
+   "y": 1620,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 2
+  },
+  {
+   "id": 6,
+   "type": "lev-add",
+   "x": 55,
+   "y": 360,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 3
+  },
+  {
+   "id": 7,
+   "type": "lev-amp",
+   "x": 110,
+   "y": 1890,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 8,
+   "type": "lev-add",
+   "x": 55,
+   "y": 990,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 4
+  },
+  {
+   "id": 9,
+   "type": "lev-add",
+   "x": 55,
+   "y": 1620,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 5
+  },
+  {
+   "id": 10,
+   "type": "lev-add",
+   "x": 0,
+   "y": 360,
+   "params": {
+    "amount": 0,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "amount"
+    ],
+    "p2": [],
+    "k1": [
+     "amount"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 6
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 3,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "l"
+   }
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "version": 2,
+ "name": "Mellow&Icy",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "osc-shape-a",
+   "x": 55,
+   "y": 270,
+   "params": {
+    "wave": 0,
+    "shape": 0.18110236220472442,
+    "coarse": 0,
+    "fine": 0,
+    "pm": 0,
+    "level": 0.8503937007874016,
+    "pw": 0.18110236220472442
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ],
+    "p2": [
+     "shape"
+    ],
+    "k1": [
+     "wave"
+    ],
+    "k2": [
+     "shape"
+    ],
+    "k3": [
+     "coarse"
+    ],
+    "k4": [
+     "fine"
+    ]
+   },
+   "att": [
+    0,
+    1
+   ],
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "lev-amp",
+   "x": 55,
+   "y": 1260,
+   "params": {
+    "gain": 1,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "adsr",
+   "x": 55,
+   "y": 720,
+   "params": {
+    "a": 0.017800503617543796,
+    "d": 5,
+    "s": 0.5039370078740157,
+    "r": 0.9489268379909961
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "output",
+   "x": 55,
+   "y": 1440,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 4,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "r"
+   }
+  }
+ ]
+}

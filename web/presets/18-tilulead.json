@@ -1,0 +1,287 @@
+{
+ "version": 2,
+ "name": "TiluLead",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "k1": 0.5,
+    "k2": 0.5,
+    "k3": 0.5,
+    "k4": 0.5
+   },
+   "instance": 1
+  },
+  {
+   "id": 2,
+   "type": "osc-dual",
+   "x": 110,
+   "y": 270,
+   "params": {
+    "coarse": 1,
+    "fine": 0,
+    "sqrLevel": 0.9763779527559056,
+    "sawLevel": 0.984251968503937,
+    "subLevel": 1,
+    "pw": 0.7322834645669292,
+    "sawPhase": 0.03937007874015748,
+    "soft": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "coarse"
+    ],
+    "p2": [
+     "fine"
+    ],
+    "k1": [
+     "coarse"
+    ],
+    "k2": [
+     "fine"
+    ],
+    "k3": [
+     "sqrLevel"
+    ],
+    "k4": [
+     "sawLevel"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 3,
+   "type": "adsr",
+   "x": 110,
+   "y": 1350,
+   "params": {
+    "a": 0.001,
+    "d": 0.6276469291120629,
+    "s": 0.7874015748031497,
+    "r": 0.015540377669121584
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "a"
+    ],
+    "p2": [
+     "d"
+    ],
+    "k1": [
+     "a"
+    ],
+    "k2": [
+     "d"
+    ],
+    "k3": [
+     "s"
+    ],
+    "k4": [
+     "r"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 4,
+   "type": "output",
+   "x": 55,
+   "y": 1350,
+   "params": {
+    "level": 0.65
+   },
+   "instance": 1
+  },
+  {
+   "id": 5,
+   "type": "filter",
+   "x": 110,
+   "y": 900,
+   "params": {
+    "cutoff": 293.6647679174076,
+    "res": 0.29133858267716534,
+    "cvamt": 0,
+    "track": 0,
+    "morph": 0
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "cutoff"
+    ],
+    "p2": [
+     "res"
+    ],
+    "k1": [
+     "cutoff"
+    ],
+    "k2": [
+     "res"
+    ],
+    "k3": [
+     "cvamt"
+    ],
+    "k4": [
+     "track"
+    ]
+   },
+   "instance": 1
+  },
+  {
+   "id": 6,
+   "type": "glide",
+   "x": 0,
+   "y": 810,
+   "params": {
+    "time": 0.05,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "time"
+    ],
+    "p2": [],
+    "k1": [
+     "time"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 7,
+   "type": "partial-quantizer",
+   "x": 0,
+   "y": 630,
+   "params": {
+    "range": 16,
+    "level": 0.65
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "range"
+    ],
+    "p2": [],
+    "k1": [
+     "range"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  },
+  {
+   "id": 8,
+   "type": "vca",
+   "x": 880,
+   "y": 0,
+   "params": {
+    "gain": 1
+   },
+   "att": [
+    1,
+    1
+   ],
+   "map": {
+    "p1": [
+     "gain"
+    ],
+    "p2": [],
+    "k1": [
+     "gain"
+    ],
+    "k2": [],
+    "k3": [],
+    "k4": []
+   },
+   "instance": 1
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 3,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 6,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 8,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 8,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 8,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "r"
+   }
+  }
+ ]
+}
