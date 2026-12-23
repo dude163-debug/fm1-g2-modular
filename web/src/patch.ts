@@ -123,6 +123,12 @@ export function emptyPatch(name = 'init'): Patch {
   return { version: 2, name, modules: [], cables: [] };
 }
 
+
+/** The INIT patch: one oscillator, a filter and a VCA, each with its own ADSR. */
+export function initPatch(raw: unknown, defs: Record<string, ModuleDef>): Patch {
+  return validatePatch(JSON.parse(JSON.stringify(raw)), defs);
+}
+
 export function nextId(p: Patch): number {
   return p.modules.reduce((m, x) => Math.max(m, x.id), 0) + 1;
 }

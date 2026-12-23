@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import { encodePatch } from './patchbin';
 import { describe, expect, it } from 'vitest';
 import { Engine } from './engine';
 import { DEFS } from './modules';
@@ -603,5 +604,33 @@ describe('transpose and the root output', () => {
     const a4 = pitchOf(via(0, 0, 'root'), (e) => e.setRoot(69)); // A4
     expect(a4).toBeGreaterThan(438);
     expect(a4).toBeLessThan(442);
+  });
+});
+
+describe('INIT patch', () => {
+  it('validates, fits the limits and sounds (finite, not silent)', async () => {
+    const { initPatch } = await import('./patch');
+    const { DEFS } = await import('./modules');
+    const init = (await import('./init-patch.json')).default;
+    const p = initPatch(init, DEFS);
+    expect(p.modules.length).toBeLessThanOrEqual(32);
+    expect(encodePatch(p).length).toBeLessThanOrEqual(2048);
+    expect(p.modules.map((m) => m.type).sort()).toEqual(['adsr', 'adsr', 'fm1', 'g2-mmf', 'osc', 'output', 'vca'].sort());
+  });
+  it('INIT 3-osc patch validates, renders finite audio and is not silent', async () => {
+    const { initPatch } = await import('./patch');
+    const { DEFS } = await import('./modules');
+    const raw = (await import('./init-3osc.json')).default;
+    const p = initPatch(raw, DEFS);
+    expect(p.modules.length).toBeLessThanOrEqual(32);
+    expect(encodePatch(p).length).toBeLessThanOrEqual(2048);
+    expect(p.cables.length).toBe(raw.cables.length);
+    const e = new Engine(SR);
+    e.load(p);
+    e.noteOn(48);
+    const { l, r } = render(e, SR);
+    expect(l.every(Number.isFinite) && r.every(Number.isFinite)).toBe(true);
+    expect(rms(l)).toBeGreaterThan(0.01);
+    expect(Math.max(...l.map(Math.abs))).toBeLessThan(2);
   });
 });

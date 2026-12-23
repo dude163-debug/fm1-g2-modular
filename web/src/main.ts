@@ -9,8 +9,10 @@ import { buildConverterTab } from './converter';
 import { buildSimTab } from './simulator';
 import { attachKeyboard, attachMidi } from './input';
 import { DEFS } from './modules';
-import { emptyPatch, validatePatch, type Patch } from './patch';
+import { emptyPatch, initPatch, validatePatch, type Patch } from './patch';
 import { PRESETS } from './presets';
+import initJson from './init-patch.json';
+import init3Json from './init-3osc.json';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const STORE = 'modular-1.patch';
@@ -135,10 +137,10 @@ updateBudget(editor.patch);
 
 // toolbar
 const presetSel = $<HTMLSelectElement>('preset');
-presetSel.append(new Option('Load patch…', ''), ...Object.keys(PRESETS).map((n) => new Option(n, n)), new Option('Empty patch', '__empty'));
+presetSel.append(new Option('Load patch…', ''), ...Object.keys(PRESETS).map((n) => new Option(n, n)), new Option('INIT patch', '__init'), new Option('INIT 3-osc', '__init3'), new Option('Empty patch', '__empty'));
 presetSel.onchange = () => {
   const v = presetSel.value;
-  if (v) editor.setPatch(v === '__empty' ? emptyPatch() : PRESETS[v]());
+  if (v) editor.setPatch(v === '__empty' ? emptyPatch() : v === '__init' ? initPatch(initJson, DEFS) : v === '__init3' ? initPatch(init3Json, DEFS) : PRESETS[v]());
   presetSel.value = '';
   $<HTMLInputElement>('patch-name').value = editor.patch.name;
 };

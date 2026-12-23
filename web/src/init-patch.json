@@ -1,0 +1,329 @@
+{
+  "version": 2,
+  "name": "init",
+  "modules": [
+    {
+      "id": 1,
+      "type": "fm1",
+      "x": 81.66665649414062,
+      "y": 1.888885498046875,
+      "params": {
+        "k1": 0.6904,
+        "k2": 0.8,
+        "k3": 0.0438,
+        "k4": 0.2
+      },
+      "instance": 1
+    },
+    {
+      "id": 2,
+      "type": "osc",
+      "x": 415.22222900390625,
+      "y": 0,
+      "params": {
+        "wave": 1.3,
+        "pw": 0.8,
+        "coarse": 0,
+        "fine": 0,
+        "pm": 0,
+        "level": 0.8
+      },
+      "att": [
+        1,
+        1
+      ],
+      "map": {
+        "p1": [
+          "wave"
+        ],
+        "p2": [
+          "pw"
+        ],
+        "k1": [
+          "wave"
+        ],
+        "k2": [
+          "pw"
+        ],
+        "k3": [
+          "coarse"
+        ],
+        "k4": [
+          "fine"
+        ]
+      },
+      "instance": 1
+    },
+    {
+      "id": 4,
+      "type": "adsr",
+      "x": 666.8888549804688,
+      "y": 457.77789306640625,
+      "params": {
+        "a": 0.001,
+        "d": 0.476,
+        "s": 0.16,
+        "r": 0.937
+      },
+      "att": [
+        1,
+        1
+      ],
+      "map": {
+        "p1": [
+          "d"
+        ],
+        "p2": [
+          "d"
+        ],
+        "k1": [
+          "a"
+        ],
+        "k2": [
+          "d"
+        ],
+        "k3": [
+          "s"
+        ],
+        "k4": [
+          "r"
+        ]
+      },
+      "instance": 1,
+      "name": "ADSR VCF"
+    },
+    {
+      "id": 5,
+      "type": "adsr",
+      "x": 976.0000610351562,
+      "y": 269.66680908203125,
+      "params": {
+        "a": 0.001,
+        "d": 0.443,
+        "s": 0.12,
+        "r": 1.589
+      },
+      "att": [
+        1,
+        1
+      ],
+      "map": {
+        "p1": [
+          "a"
+        ],
+        "p2": [
+          "d"
+        ],
+        "k1": [
+          "a"
+        ],
+        "k2": [
+          "d"
+        ],
+        "k3": [
+          "s"
+        ],
+        "k4": [
+          "r"
+        ]
+      },
+      "instance": 2,
+      "name": "ADSR VCA"
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "x": 978.2222290039062,
+      "y": 13.666656494140625,
+      "params": {
+        "gain": 2
+      },
+      "att": [
+        1,
+        1
+      ],
+      "map": {
+        "p1": [
+          "gain"
+        ],
+        "p2": [],
+        "k1": [
+          "gain"
+        ],
+        "k2": [],
+        "k3": [],
+        "k4": []
+      },
+      "instance": 1
+    },
+    {
+      "id": 8,
+      "type": "output",
+      "x": 1375.333251953125,
+      "y": 26.33332061767578,
+      "params": {
+        "level": 1
+      },
+      "instance": 1
+    },
+    {
+      "id": 9,
+      "type": "g2-mmf",
+      "instance": 1,
+      "x": 666.6666870117188,
+      "y": 5.5555267333984375,
+      "params": {
+        "cutoff": 16000,
+        "res": 0,
+        "slope": 3,
+        "track": 0
+      },
+      "att": [
+        1,
+        1
+      ],
+      "map": {
+        "p1": [
+          "cutoff"
+        ],
+        "p2": [
+          "res"
+        ],
+        "k1": [
+          "cutoff"
+        ],
+        "k2": [
+          "res"
+        ],
+        "k3": [
+          "slope"
+        ],
+        "k4": [
+          "track"
+        ]
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "port": "pitch"
+      },
+      "to": {
+        "module": 2,
+        "port": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 4,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 5,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "port": "env"
+      },
+      "to": {
+        "module": 6,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k3"
+      },
+      "to": {
+        "module": 4,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "port": "out"
+      },
+      "to": {
+        "module": 8,
+        "port": "l"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k4"
+      },
+      "to": {
+        "module": 5,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "port": "env"
+      },
+      "to": {
+        "module": 9,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "port": "out"
+      },
+      "to": {
+        "module": 9,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 9,
+        "port": "lp"
+      },
+      "to": {
+        "module": 6,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k1"
+      },
+      "to": {
+        "module": 9,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k2"
+      },
+      "to": {
+        "module": 9,
+        "port": "p2"
+      }
+    }
+  ]
+}
