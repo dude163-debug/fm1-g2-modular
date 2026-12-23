@@ -7,6 +7,8 @@ Fork work toward a G2-style editor. Browser and firmware are both updated per mo
 ### Added
 - **G2-style modules in the firmware** (fixed point C, `engine.c`, matching the browser `modules.ts`): G2 filters (lowpass, highpass, multimode, classic ladder, frequency comb, with the delay comb kept as CMB2), G2 ADSR, Envelope Multi, G2 LFO A/B/C, Osc B, Osc D, Osc Phase Mod, Osc Shape A and B, Osc Dual, Metallic Noise, Overdrive, Lev Amp, Lev Add, Lev Conv, Level Multiplier, Modulator, Gate, Logic Inverter, Pulse, Clock Divider, Switch, Sample and Hold, Quantizer, Key and Partial Quantizer, Glide, Random, Clocked Random, Logic Delay, 8 and binary counters, Seq Event, Zero Crossing, Pitch Tracker, Envelope Follower.
 - **PCH2 converter in the browser**: the Patch converter tab reads `.pch2` files (Pyodide with the vendored `nord` parser) and converts them to Modular-1 patches. Approximations are listed as warnings.
+- **INIT patch** (Load menu: "INIT patch"): one oscillator, a filter and a VCA, each with its own ADSR.
+- **INIT 3-osc** (Load menu: "INIT 3-osc"): three oscillators (`osc`, `osc-b`, `osc-dual`), noise into a 4-input mixer, an LFO on the pulse width, and a filter and VCA with ADSRs. Validates and renders in tests; not yet heard on hardware.
 - **Auto layout** in the patch editor: arranges the audio graph left to right.
 - **Scope**: a browser analyser on the output (not sent to the FM-1).
 - **FM-1 pre-flash diagnostics** and a resource budget indicator (modules, cables, delay and reverb buffers).
