@@ -1,6 +1,6 @@
 # Licensing
 
-Modular-1 is GPL-3.0-only (`LICENSE`).
+FM1-Gee2 (a fork of Modular-1, by morgulbrut) is GPL-3.0-only (`LICENSE`).
 
 ## Copied from Felucca
 

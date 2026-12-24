@@ -1,4 +1,4 @@
-# Modular-1
+# FM1-Gee2
 I always liked the concept of the Nord Modular (never used one though) so i decided to give it a try. Here we are
 
 ## Webapp

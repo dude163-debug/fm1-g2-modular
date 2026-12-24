@@ -346,7 +346,7 @@ static void splash_draw(void)
 {
     lcd_fill(0, 0, 240, 240, C_BG);
     lcd_fill(12, 60, 216, 3, C_ACC);
-    text5x7(12, 72, "MODULAR-1", 4, C_FG, C_BG);
+    text5x7(12, 72, "FM1-GEE2", 4, C_FG, C_BG);
     lcd_fill(12, 108, 216, 3, C_ACC);
     text5x7(12, 122, "PATCHABLE SYNTH FOR FM-1", 1, C_DIM, C_BG);
     text5x7(12, 136, FELUCCA_VERSION, 1, C_ACC, C_BG);
