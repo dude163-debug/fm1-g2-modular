@@ -633,4 +633,19 @@ describe('INIT patch', () => {
     expect(rms(l)).toBeGreaterThan(0.01);
     expect(Math.max(...l.map(Math.abs))).toBeLessThan(2);
   });
+  it('Stutter keys draft validates and renders finite, audible audio', async () => {
+    const { initPatch } = await import('./patch');
+    const { DEFS } = await import('./modules');
+    const raw = (await import('./stutter-keys.json')).default;
+    const p = initPatch(raw, DEFS);
+    expect(p.cables.length).toBe(raw.cables.length);
+    expect(encodePatch(p).length).toBeLessThanOrEqual(2048);
+    const e = new Engine(SR);
+    e.load(p);
+    e.noteOn(48);
+    const { l, r } = render(e, SR);
+    expect(l.every(Number.isFinite) && r.every(Number.isFinite)).toBe(true);
+    expect(rms(l)).toBeGreaterThan(0.01);
+    expect(Math.max(...l.map(Math.abs))).toBeLessThan(2);
+  });
 });

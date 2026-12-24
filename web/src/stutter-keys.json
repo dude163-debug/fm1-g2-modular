@@ -1,0 +1,282 @@
+{
+  "version": 2,
+  "name": "Stutter keys (draft)",
+  "modules": [
+    {
+      "id": 1,
+      "type": "fm1",
+      "x": 80,
+      "y": 0,
+      "params": {
+        "k1": 0.5,
+        "k2": 0.3,
+        "k3": 0.4,
+        "k4": 0.6
+      },
+      "instance": 1
+    },
+    {
+      "id": 2,
+      "type": "osc-b",
+      "x": 380,
+      "y": 0,
+      "params": {
+        "wave": 2,
+        "pw": 0.5,
+        "coarse": 0,
+        "fine": 0,
+        "pm": 0,
+        "level": 0.6
+      },
+      "instance": 1
+    },
+    {
+      "id": 3,
+      "type": "g2-mmf",
+      "x": 640,
+      "y": 0,
+      "params": {
+        "cutoff": 900,
+        "res": 0.4,
+        "slope": 3,
+        "track": 0.5
+      },
+      "instance": 1
+    },
+    {
+      "id": 4,
+      "type": "adsr",
+      "x": 380,
+      "y": 260,
+      "params": {
+        "a": 0.001,
+        "d": 0.25,
+        "s": 0.2,
+        "r": 0.3
+      },
+      "instance": 1,
+      "name": "ADSR VCF"
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "x": 900,
+      "y": 0,
+      "params": {
+        "gain": 1.5
+      },
+      "instance": 1
+    },
+    {
+      "id": 6,
+      "type": "adsr",
+      "x": 640,
+      "y": 260,
+      "params": {
+        "a": 0.001,
+        "d": 0.2,
+        "s": 0.8,
+        "r": 0.15
+      },
+      "instance": 2,
+      "name": "ADSR VCA"
+    },
+    {
+      "id": 7,
+      "type": "vca",
+      "x": 1140,
+      "y": 0,
+      "params": {
+        "gain": 1.5
+      },
+      "instance": 1
+    },
+    {
+      "id": 8,
+      "type": "lfo",
+      "x": 900,
+      "y": 260,
+      "params": {
+        "wave": 3,
+        "rate": 4,
+        "depth": 1,
+        "sync": 1,
+        "div": 1,
+        "bpm": 120
+      },
+      "instance": 1
+    },
+    {
+      "id": 9,
+      "type": "output",
+      "x": 1400,
+      "y": 0,
+      "params": {
+        "level": 1
+      },
+      "instance": 1
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "port": "pitch"
+      },
+      "to": {
+        "module": 2,
+        "port": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 4,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "gate"
+      },
+      "to": {
+        "module": 6,
+        "port": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "port": "out"
+      },
+      "to": {
+        "module": 3,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "port": "env"
+      },
+      "to": {
+        "module": 3,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "port": "lp"
+      },
+      "to": {
+        "module": 5,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "port": "env"
+      },
+      "to": {
+        "module": 5,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "port": "out"
+      },
+      "to": {
+        "module": 7,
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 8,
+        "port": "out"
+      },
+      "to": {
+        "module": 7,
+        "port": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "clock"
+      },
+      "to": {
+        "module": 8,
+        "port": "clk"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "port": "out"
+      },
+      "to": {
+        "module": 9,
+        "port": "l"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "port": "out"
+      },
+      "to": {
+        "module": 9,
+        "port": "r"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k1"
+      },
+      "to": {
+        "module": 3,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k2"
+      },
+      "to": {
+        "module": 3,
+        "port": "p2"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k3"
+      },
+      "to": {
+        "module": 6,
+        "port": "p1"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "port": "k4"
+      },
+      "to": {
+        "module": 8,
+        "port": "p1"
+      }
+    }
+  ]
+}
