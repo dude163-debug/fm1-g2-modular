@@ -394,14 +394,11 @@ describe('engine', () => {
     expect(l.every(Number.isFinite)).toBe(true);
   });
 
-  // Converted presets that are silent on a plain note (C3) at the time of writing. They must still render finite
+  // Converted presets that are still silent on a plain note (C3): their sound source is in the FX area or a module not converted yet. They must still render finite
   // output; they are listed here until the converter or the presets are fixed, so the gap stays visible.
   const SILENT_TODO = new Set([
-    'HollowBass', 'fat bass1', 'DaniBassG2', 'DistBass', 'Mallet', 'DreamPluck DLX', 'Bells', 'VintageOrgan1',
-    'Galactic Strings', 'DreamPad DLX', 'economic choir', 'GlassFright', 'TiluLead', 'Express Synth', 'LeadVariations',
-    'Hot Lead', 'Mellow&Icy', 'CryMe',
+    'Hot Lead', 'VintageOrgan1', 'fat bass1', 'economic choir',
   ]);
-
   it('renders every preset without NaN or clipping runaway', () => {
     for (const [name, make] of Object.entries(PRESETS)) {
       const e = new Engine(SR);
