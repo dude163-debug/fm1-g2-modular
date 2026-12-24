@@ -648,3 +648,48 @@ describe('INIT patch', () => {
     expect(Math.max(...l.map(Math.abs))).toBeLessThan(2);
   });
 });
+
+describe('waveshaper and chorus', () => {
+  /** constant -> module -> output left; returns the left channel */
+  function through(type: 'shaper' | 'chorus', params: Record<string, number>, level: number): Float32Array {
+    const p = emptyPatch();
+    const c = addModule(p, DEFS.const, 0, 0);
+    c.params.value = level;
+    const m = addModule(p, DEFS[type], 0, 0);
+    Object.assign(m.params, params);
+    const out = addModule(p, DEFS.output, 0, 0);
+    out.params.level = 1;
+    connect(p, DEFS, { module: c.id, port: 'out' }, { module: m.id, port: 'in' });
+    connect(p, DEFS, { module: m.id, port: 'out' }, { module: out.id, port: 'l' });
+    const e = new Engine(SR);
+    e.load(p);
+    return render(e, 4800).l;
+  }
+
+  it('the waveshaper at amount 0 passes the signal unchanged', () => {
+    const l = through('shaper', { amount: 0, mode: 0 }, 0.3);
+    expect(Math.max(...l.slice(100).map((v) => Math.abs(v - 0.3)))).toBeLessThan(1e-4);
+  });
+
+  it('the hard clip at full drive stays within -1..1', () => {
+    const l = through('shaper', { amount: 1, mode: 1 }, 0.9);
+    expect(Math.max(...l.map(Math.abs))).toBeLessThanOrEqual(1.0001);
+    expect(l.every(Number.isFinite)).toBe(true);
+  });
+
+  it('the wavefolder keeps the output within -1..1', () => {
+    const l = through('shaper', { amount: 1, mode: 2 }, 0.7);
+    expect(Math.max(...l.map(Math.abs))).toBeLessThanOrEqual(1.0001);
+  });
+
+  it('the chorus at mix 0 passes the signal unchanged', () => {
+    const l = through('chorus', { mix: 0 }, 0.3);
+    expect(Math.max(...l.map((v) => Math.abs(v - 0.3)))).toBeLessThan(1e-6);
+  });
+
+  it('the chorus keeps a constant level at mix 1 once its delay line has filled', () => {
+    const l = through('chorus', { mix: 1, depth: 1, rate: 2 }, 0.3);
+    const tail = l.slice(SR / 5);
+    expect(Math.max(...tail.map((v) => Math.abs(v - 0.3)))).toBeLessThan(1e-3);
+  });
+});

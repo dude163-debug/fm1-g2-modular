@@ -1179,6 +1179,81 @@ const overdrive: ModuleImpl<null> = {
   },
 };
 
+/** waveshaper: drive into a soft clip (tanh), a hard clip or a wavefolder; amount 0 = dry */
+const shaper: ModuleImpl<null> = {
+  def: {
+    type: 'shaper',
+    label: 'Waveshaper',
+    inputs: [audio('in')],
+    outputs: [audio('out')],
+    params: [
+      param('amount', 0, 1, 0, { step: 0.01 }),
+      param('mode', 0, 2, 0, { step: 1, choices: ['soft', 'hard', 'fold'] }),
+    ],
+  },
+  init: () => null,
+  process(c) {
+    const amount = Math.min(1, Math.max(0, c.p.amount ?? 0));
+    const mode = Math.round(Math.min(2, Math.max(0, c.p.mode ?? 0)));
+    const drive = 1 + amount * 15;
+    const norm = mode === 0 ? Math.tanh(drive) : 1;
+    for (let i = 0; i < c.n; i++) {
+      const dry = c.inp.in[i];
+      const x = dry * drive;
+      let wet: number;
+      if (mode === 0) wet = Math.tanh(x) / norm;
+      else if (mode === 1) wet = Math.max(-1, Math.min(1, x)) / norm;
+      else {
+        // triangle fold: the signal folds back into -1..1 each time it passes the edges
+        let y = ((x + 1) % 4 + 4) % 4;
+        wet = (y <= 2 ? y : 4 - y) - 1;
+      }
+      c.out.out[i] = dry * (1 - amount) + wet * amount;
+    }
+  },
+};
+
+/** chorus: a short modulated delay (sine LFO) mixed with the dry signal */
+interface ChorusState { buf: Float32Array; w: number; ph: number }
+const chorus: ModuleImpl<ChorusState> = {
+  def: {
+    type: 'chorus',
+    label: 'Chorus',
+    inputs: [audio('in')],
+    outputs: [audio('out')],
+    params: [
+      param('rate', 0.05, 5, 0.8, { unit: 'Hz', step: 0.01 }),
+      param('depth', 0, 1, 0.5, { step: 0.01 }),
+      param('mix', 0, 1, 0.5, { step: 0.01 }),
+    ],
+  },
+  init: (sr) => ({ buf: new Float32Array(Math.round(sr * 0.05)), w: 0, ph: 0 }),
+  process(c, s) {
+    const len = s.buf.length;
+    const rate = Math.min(5, Math.max(0.05, c.p.rate ?? 0.8));
+    const depth = Math.min(1, Math.max(0, c.p.depth ?? 0.5));
+    const mix = Math.min(1, Math.max(0, c.p.mix ?? 0.5));
+    const base = c.sr * 0.015; // 15 ms centre delay
+    const swing = c.sr * 0.007 * depth; // up to 7 ms either side
+    const step = (2 * Math.PI * rate) / c.sr;
+    for (let i = 0; i < c.n; i++) {
+      s.buf[s.w] = c.inp.in[i];
+      const d = base + swing * Math.sin(s.ph);
+      let r = s.w - d;
+      while (r < 0) r += len;
+      const i0 = Math.floor(r);
+      const frac = r - i0;
+      const a = s.buf[i0 % len];
+      const b = s.buf[(i0 + 1) % len];
+      const wet = a + (b - a) * frac;
+      c.out.out[i] = c.inp.in[i] * (1 - mix) + wet * mix;
+      s.w = (s.w + 1) % len;
+      s.ph += step;
+      if (s.ph > 2 * Math.PI) s.ph -= 2 * Math.PI;
+    }
+  },
+};
+
 /** state variable filter, two stages: stage 1 (12 dB) gives lp12 / bp / hp, stage 2 takes lp12 and adds the other 12 dB (lp24) */
 const filter: ModuleImpl<{ ic1: number; ic2: number; jc1: number; jc2: number }> = {
   def: {
@@ -1548,7 +1623,7 @@ const output: ModuleImpl<null> = {
   },
 };
 
-const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, g2LfoA, g2LfoB, g2LfoC, noise, metallicNoise, constant, scale, adsr, g2Adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2EnvMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker, levelMultiplier, modulator, envelopeFollower];
+const ALL = [fm1, osc, oscPhase, oscShapeA, oscShapeB, oscDual, lfo, g2LfoA, g2LfoB, g2LfoC, noise, metallicNoise, constant, scale, adsr, g2Adsr, vca, filter, g2Filter, g2Hpf, g2Mmf, mixer, delay, reverb, output, chip, transpose, overdrive, oscB, oscD, envMulti, g2EnvMulti, g2Cmb, g2CmbFilter, g2Classic, levAmp, levAdd, levConv, gateModule, logicInv, pulse, clockDivider, switchModule, sampleHold, quantizer, glide, keyQuantizer, partialQuantizer, random, randomClocked, logicDelay, counter8, binaryCounter, seqEvent, zeroCrossing, pitchTracker, levelMultiplier, modulator, envelopeFollower, shaper, chorus];
 
 /**
  * Parameterized modules have two parameter inputs, p1 and p2, each with an attenuverter (-1..1), and a matrix that
