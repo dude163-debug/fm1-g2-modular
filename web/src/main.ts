@@ -5,7 +5,6 @@ import { DeviceLink } from './device';
 import { Editor } from './editor';
 import { buildBankTab } from './bank';
 import { buildFlashTab } from './flasher';
-import { buildConverterTab } from './converter';
 import { buildSimTab } from './simulator';
 import { attachKeyboard, attachMidi } from './input';
 import { DEFS } from './modules';
@@ -266,7 +265,6 @@ buildBankTab($('tab-presets'), device, () => editor.patch, (msg) => {
 });
 const showSim = buildSimTab($('tab-sim'), () => editor.patch);
 buildFlashTab($('tab-flash'));
-buildConverterTab($('tab-converter'), editor);
 $('tab-about').innerHTML = `
   <div class="card"><h2>Modular-1</h2>
   <p>A patchable modular synth for the M-VAVE FM-1, with a browser editor. The module engine runs in your browser here and on the FM-1 itself.</p>
