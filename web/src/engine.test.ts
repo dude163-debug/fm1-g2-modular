@@ -138,7 +138,7 @@ describe('engine', () => {
 
   it('Bwana Bass preset is finite, audible and not clipping', () => {
     const e = new Engine(SR);
-    e.load(PRESETS['Bwana Bass']());
+    e.load(PRESETS['303 Acid']());
     e.noteOn(36);
     const { l } = render(e, SR);
     expect(l.every(Number.isFinite)).toBe(true);
@@ -506,7 +506,7 @@ describe('filter', () => {
   });
 
   it('loads old patches whose cables leave the filter at "lp"', () => {
-    const p = PRESETS['Bwana Bass']();
+    const p = PRESETS['303 Acid']();
     const q = JSON.parse(JSON.stringify(p));
     const flt = q.modules.find((m: { type: string }) => m.type === 'filter').id;
     const cable = q.cables.find((c: { from: { module: number } }) => c.from.module === flt);
