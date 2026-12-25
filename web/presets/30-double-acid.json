@@ -1,0 +1,175 @@
+{
+ "version": 2,
+ "name": "Double Acid",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 2,
+   "type": "osc",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 2
+   }
+  },
+  {
+   "id": 3,
+   "type": "filter",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "cutoff": 600,
+    "res": 0.7,
+    "cvamt": 0.6
+   }
+  },
+  {
+   "id": 4,
+   "type": "lfo",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 0,
+    "rate": 0.5
+   }
+  },
+  {
+   "id": 5,
+   "type": "filter",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "cutoff": 2200,
+    "res": 0.4
+   }
+  },
+  {
+   "id": 6,
+   "type": "adsr",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "a": 0.002,
+    "d": 0.25,
+    "s": 0.3,
+    "r": 0.15
+   }
+  },
+  {
+   "id": 7,
+   "type": "vca",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "gain": 1
+   }
+  },
+  {
+   "id": 8,
+   "type": "output",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "level": 0.6
+   }
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 2,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 5,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "lp12"
+   },
+   "to": {
+    "module": 7,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 6,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 7,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 8,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 8,
+    "port": "r"
+   }
+  }
+ ]
+}

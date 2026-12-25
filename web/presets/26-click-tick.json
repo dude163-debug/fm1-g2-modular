@@ -1,0 +1,132 @@
+{
+ "version": 2,
+ "name": "Click Tick",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 2,
+   "type": "noise",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 3,
+   "type": "filter",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "cutoff": 3000,
+    "res": 0.9
+   }
+  },
+  {
+   "id": 4,
+   "type": "lfo",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 3,
+    "rate": 6
+   }
+  },
+  {
+   "id": 5,
+   "type": "adsr",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "a": 0.001,
+    "d": 0.01,
+    "s": 0,
+    "r": 0.01
+   }
+  },
+  {
+   "id": 6,
+   "type": "vca",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "gain": 1
+   }
+  },
+  {
+   "id": 7,
+   "type": "output",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "level": 0.6
+   }
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 2,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "bp"
+   },
+   "to": {
+    "module": 6,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "env"
+   },
+   "to": {
+    "module": 6,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "r"
+   }
+  }
+ ]
+}
