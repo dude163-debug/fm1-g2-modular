@@ -137,7 +137,7 @@ updateBudget(editor.patch);
 
 // toolbar
 const presetSel = $<HTMLSelectElement>('preset');
-presetSel.append(new Option('Load patch…', ''), ...Object.keys(PRESETS).map((n) => new Option(n, n)), new Option('INIT patch', '__init'), new Option('INIT 3-osc', '__init3'), new Option('Stutter keys (draft)', '__stutter'), new Option('Empty patch', '__empty'));
+presetSel.append(new Option('Load patch…', ''), ...Object.keys(PRESETS).map((n) => new Option(n, n)), new Option('Stutter keys (draft)', '__stutter'), new Option('Empty patch', '__empty'));
 presetSel.onchange = () => {
   const v = presetSel.value;
   if (v) editor.setPatch(v === '__empty' ? emptyPatch() : v === '__init' ? initPatch(initJson, DEFS) : v === '__init3' ? initPatch(init3Json, DEFS) : v === '__stutter' ? initPatch(stutterJson, DEFS) : PRESETS[v]());
