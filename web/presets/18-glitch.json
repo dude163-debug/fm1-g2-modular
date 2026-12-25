@@ -1,0 +1,201 @@
+{
+ "version": 2,
+ "name": "Glitch",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 2,
+   "type": "osc",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 2,
+    "pw": 0.5,
+    "coarse": 0,
+    "fine": 0,
+    "pm": 0,
+    "level": 0.7
+   }
+  },
+  {
+   "id": 3,
+   "type": "noise",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "lfo",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "wave": 3,
+    "rate": 5,
+    "depth": 1,
+    "sync": 0,
+    "div": 6,
+    "bpm": 120
+   }
+  },
+  {
+   "id": 5,
+   "type": "sample-hold",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "mode": 0
+   }
+  },
+  {
+   "id": 6,
+   "type": "adsr",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "a": 0.005,
+    "d": 0.2,
+    "s": 0.7,
+    "r": 0.3
+   }
+  },
+  {
+   "id": 7,
+   "type": "vca",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "gain": 1
+   }
+  },
+  {
+   "id": 8,
+   "type": "output",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "level": 0.6
+   }
+  },
+  {
+   "id": 9,
+   "type": "mixer",
+   "x": 0,
+   "y": 0,
+   "params": {
+    "l1": 1,
+    "l2": 1,
+    "l3": 0,
+    "l4": 0
+   }
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 9,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "trig"
+   }
+  },
+  {
+   "from": {
+    "module": 9,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 6,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 2,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 7,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 8,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 8,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "out"
+   },
+   "to": {
+    "module": 9,
+    "port": "in2"
+   }
+  }
+ ]
+}
