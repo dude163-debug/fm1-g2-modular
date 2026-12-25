@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define N_TYPES 59
+#define N_TYPES 61
 enum {
     T_FM1,
     T_OSC,
@@ -64,6 +64,8 @@ enum {
     T_LEVEL_MULTIPLIER,
     T_MODULATOR,
     T_ENVELOPE_FOLLOWER,
+    T_SHAPER,
+    T_CHORUS,
 };
 
 /* fm1: Main */
@@ -923,6 +925,31 @@ enum {
 #define ENVELOPE_FOLLOWER_NPAR 3
 #define ENVELOPE_FOLLOWER_CVBASE 1
 
+/* shaper: Waveshaper */
+#define SHAPER_I_IN 0
+#define SHAPER_I_P1 1
+#define SHAPER_I_P2 2
+#define SHAPER_O_OUT 0
+#define SHAPER_P_AMOUNT 0
+#define SHAPER_P_MODE 1
+#define SHAPER_NIN 3
+#define SHAPER_NOUT 1
+#define SHAPER_NPAR 2
+#define SHAPER_CVBASE 1
+
+/* chorus: Chorus */
+#define CHORUS_I_IN 0
+#define CHORUS_I_P1 1
+#define CHORUS_I_P2 2
+#define CHORUS_O_OUT 0
+#define CHORUS_P_RATE 0
+#define CHORUS_P_DEPTH 1
+#define CHORUS_P_MIX 2
+#define CHORUS_NIN 3
+#define CHORUS_NOUT 1
+#define CHORUS_NPAR 3
+#define CHORUS_CVBASE 1
+
 #define DELAY_NDIV 11
 #define DELAY_CLK_PPQN 24
 static const uint8_t DELAY_DIV_NUM[DELAY_NDIV] = {1, 1, 1, 3, 1, 3, 1, 3, 2, 5, 4};
@@ -1559,6 +1586,27 @@ static const uint8_t ENVELOPE_FOLLOWER_LOG[] = {0, 0, 0};
 static const char *const ENVELOPE_FOLLOWER_UNIT[] = {"S", "S", ""};
 static const uint8_t ENVELOPE_FOLLOWER_MORPH[] = {0, 0, 0};
 static const char *const *const ENVELOPE_FOLLOWER_CH[] = {0, 0, 0};
+static const char *const SHAPER_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t SHAPER_MIN[] = {0, 0};
+static const int32_t SHAPER_MAX[] = {65536, 131072};
+static const int32_t SHAPER_DEF[] = {0, 0};
+static const int32_t SHAPER_INC[] = {655, 65536};
+static const char *const SHAPER_PN[] = {"AMOUNT", "MODE"};
+static const uint8_t SHAPER_LOG[] = {0, 0};
+static const char *const SHAPER_UNIT[] = {"", ""};
+static const char *const SHAPER_CH1[] = {"SOFT", "HARD", "FOLD", 0};
+static const uint8_t SHAPER_MORPH[] = {0, 0};
+static const char *const *const SHAPER_CH[] = {0, SHAPER_CH1};
+static const char *const CHORUS_INNAMES[] = {"IN", "P1", "P2"};
+static const int32_t CHORUS_MIN[] = {3277, 0, 0};
+static const int32_t CHORUS_MAX[] = {327680, 65536, 65536};
+static const int32_t CHORUS_DEF[] = {52429, 32768, 32768};
+static const int32_t CHORUS_INC[] = {3244, 655, 655};
+static const char *const CHORUS_PN[] = {"RATE", "DEPTH", "MIX"};
+static const uint8_t CHORUS_LOG[] = {0, 0, 0};
+static const char *const CHORUS_UNIT[] = {"HZ", "", ""};
+static const uint8_t CHORUS_MORPH[] = {0, 0, 0};
+static const char *const *const CHORUS_CH[] = {0, 0, 0};
 
 static const def_t DEFS[N_TYPES] = {
     {FM1_NIN, FM1_NOUT, FM1_NPAR, FM1_CVBASE, FM1_MIN, FM1_MAX, FM1_DEF, FM1_INC, "MAIN", FM1_PN, FM1_INNAMES, FM1_LOG, FM1_UNIT, FM1_CH, FM1_MORPH},   /* fm1 */
@@ -1620,4 +1668,6 @@ static const def_t DEFS[N_TYPES] = {
     {LEVEL_MULTIPLIER_NIN, LEVEL_MULTIPLIER_NOUT, LEVEL_MULTIPLIER_NPAR, LEVEL_MULTIPLIER_CVBASE, LEVEL_MULTIPLIER_MIN, LEVEL_MULTIPLIER_MAX, LEVEL_MULTIPLIER_DEF, LEVEL_MULTIPLIER_INC, "LEVEL MULTIPLIER", LEVEL_MULTIPLIER_PN, LEVEL_MULTIPLIER_INNAMES, LEVEL_MULTIPLIER_LOG, LEVEL_MULTIPLIER_UNIT, LEVEL_MULTIPLIER_CH, LEVEL_MULTIPLIER_MORPH},   /* level-multiplier */
     {MODULATOR_NIN, MODULATOR_NOUT, MODULATOR_NPAR, MODULATOR_CVBASE, MODULATOR_MIN, MODULATOR_MAX, MODULATOR_DEF, MODULATOR_INC, "MODULATOR", MODULATOR_PN, MODULATOR_INNAMES, MODULATOR_LOG, MODULATOR_UNIT, MODULATOR_CH, MODULATOR_MORPH},   /* modulator */
     {ENVELOPE_FOLLOWER_NIN, ENVELOPE_FOLLOWER_NOUT, ENVELOPE_FOLLOWER_NPAR, ENVELOPE_FOLLOWER_CVBASE, ENVELOPE_FOLLOWER_MIN, ENVELOPE_FOLLOWER_MAX, ENVELOPE_FOLLOWER_DEF, ENVELOPE_FOLLOWER_INC, "ENVELOPE FOLLOWER", ENVELOPE_FOLLOWER_PN, ENVELOPE_FOLLOWER_INNAMES, ENVELOPE_FOLLOWER_LOG, ENVELOPE_FOLLOWER_UNIT, ENVELOPE_FOLLOWER_CH, ENVELOPE_FOLLOWER_MORPH},   /* envelope-follower */
+    {SHAPER_NIN, SHAPER_NOUT, SHAPER_NPAR, SHAPER_CVBASE, SHAPER_MIN, SHAPER_MAX, SHAPER_DEF, SHAPER_INC, "WAVESHAPER", SHAPER_PN, SHAPER_INNAMES, SHAPER_LOG, SHAPER_UNIT, SHAPER_CH, SHAPER_MORPH},   /* shaper */
+    {CHORUS_NIN, CHORUS_NOUT, CHORUS_NPAR, CHORUS_CVBASE, CHORUS_MIN, CHORUS_MAX, CHORUS_DEF, CHORUS_INC, "CHORUS", CHORUS_PN, CHORUS_INNAMES, CHORUS_LOG, CHORUS_UNIT, CHORUS_CH, CHORUS_MORPH},   /* chorus */
 };

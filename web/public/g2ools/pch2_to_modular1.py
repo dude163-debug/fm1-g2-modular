@@ -39,6 +39,7 @@ VALID_IN = {
     "key-quantizer": {"in", "p1", "p2"}, "partial-quantizer": {"in", "p1", "p2"}, "logic-inv": {"in"},
     "level-multiplier": {"in", "amount", "p1", "p2"}, "pulse": {"trig", "p1", "p2"},
 }
+MIXER_TYPES = ("Mix1-1A", "Mix1-1S", "Mix2-1B", "Mix4-1B", "Mix4-1C", "Mix4-1S", "Mix8-1A", "MixFader")
 oscillator_types = {"OscC", "OscB", "OscD", "OscPM", "OscPhaseMod", "OscShapeA", "OscShpA",
                     "OscShapeB", "OscShpB", "OscDual", "Dual", "OscA", "OscString"}
 
@@ -202,6 +203,22 @@ def convert(path: Path) -> dict:
     out_map = {"Out": "out", "Env": "env"}
     in_map = {"In": "in", "In1": "in1", "In2": "in2", "In3": "in3", "In4": "in4",
               "InL": "l", "InR": "r", "PitchVar": "p1", "FreqVar": "cv"}
+    # A mixer's "Chain" input takes the first of its four inputs that no explicit In uses.
+    MIXER_IN = {"In": 1, "In1": 1, "In2": 2, "In3": 3, "In4": 4}
+    mixer_used = {}
+    for net in patch.voice.netlist.nets:
+        for d in net.inputs:
+            if source[d.module.index].type.shortnm in MIXER_TYPES and d.type.name in MIXER_IN:
+                mixer_used.setdefault(d.module.index, set()).add(MIXER_IN[d.type.name])
+
+    def mixer_free_port(dst):
+        used = mixer_used.setdefault(dst, set())
+        for k in range(1, 5):
+            if k not in used:
+                used.add(k)
+                return f"in{k}"
+        return None
+
     for net in patch.voice.netlist.nets:
         if net.output is None:
             continue
@@ -235,11 +252,18 @@ def convert(path: Path) -> dict:
                     if src_port not in KEYBOARD_PORTS:
                         warnings.append(f"module {src}: G2 Keyboard output {src_port} approximated as pitch")
                 continue
-            if src in remap and dst in remap and src_port in out_map:
-                source_port = "lp24" if source[src].type.shortnm in ("FltNord", "FltLP") else out_map[src_port]
+            mmf_out = {"LP": "lp", "BP": "bp", "HP": "hp"}
+            is_mmf = source[src].type.shortnm == "FltMulti" and src_port in mmf_out if src in source else False
+            if src in remap and dst in remap and (src_port in out_map or is_mmf):
+                if is_mmf:
+                    source_port = mmf_out[src_port]
+                else:
+                    source_port = "lp24" if source[src].type.shortnm in ("FltNord", "FltLP") else out_map[src_port]
                 if source[src].type.shortnm in ("EnvADSR", "EnvADR", "ModADSR", "EnvD", "EnvADDSR") and src_port in ("Env", "Out"):
                     source_port = "env"
                 target_port = in_map.get(dst_port)
+                if source[dst].type.shortnm in MIXER_TYPES and dst_port == "Chain":
+                    target_port = mixer_free_port(dst)
                 if source[dst].type.shortnm in oscillator_types and dst_port in ("In", "PitchMod", "PM"):
                     target_port = "pm"
                 if kind_of(dst) == "noise" and dst_port in ("Pitch", "PitchVar", "Lin", "Exp"):

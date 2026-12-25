@@ -1,0 +1,277 @@
+{
+ "version": 2,
+ "name": "PongIX11",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 2,
+   "type": "output",
+   "x": 55,
+   "y": 2520,
+   "params": {
+    "level": 0.65
+   }
+  },
+  {
+   "id": 3,
+   "type": "osc-b",
+   "x": 0,
+   "y": 1170,
+   "params": {
+    "wave": 4,
+    "coarse": -12,
+    "fine": 0.0,
+    "pw": 0.5039370078740157,
+    "shape": null,
+    "pm": 0,
+    "level": 0.8503937007874016
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ]
+   },
+   "att": [
+    0.0,
+    1
+   ]
+  },
+  {
+   "id": 5,
+   "type": "adsr",
+   "x": 0,
+   "y": 1620,
+   "params": {
+    "a": 0.001,
+    "d": 0.6678289993231658,
+    "s": 0.48031496062992124,
+    "r": 0.04253958823853212
+   }
+  },
+  {
+   "id": 6,
+   "type": "adsr",
+   "x": 55,
+   "y": 810,
+   "params": {
+    "a": 0.001,
+    "d": 0.13303587647408593,
+    "s": 0.12598425196850394,
+    "r": 0.025711500678017835
+   }
+  },
+  {
+   "id": 7,
+   "type": "mixer",
+   "x": 0,
+   "y": 1980,
+   "params": {
+    "l1": 1,
+    "l2": 1,
+    "l3": 1,
+    "l4": 0
+   }
+  },
+  {
+   "id": 10,
+   "type": "output",
+   "x": 0,
+   "y": 2160,
+   "params": {
+    "level": 0.65
+   }
+  },
+  {
+   "id": 15,
+   "type": "mixer",
+   "x": 0,
+   "y": 990,
+   "params": {
+    "l1": 0.5039370078740157,
+    "l2": 0.5039370078740157,
+    "l3": 0.25,
+    "l4": 0.25
+   }
+  },
+  {
+   "id": 17,
+   "type": "mixer",
+   "x": 55,
+   "y": 1170,
+   "params": {
+    "l1": 0.5039370078740157,
+    "l2": 0.5039370078740157,
+    "l3": 0.25,
+    "l4": 0.25
+   }
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 3,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 5,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 6,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 10,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 10,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 15,
+    "port": "in3"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 15,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 15,
+    "port": "in2"
+   }
+  },
+  {
+   "from": {
+    "module": 6,
+    "port": "env"
+   },
+   "to": {
+    "module": 7,
+    "port": "in2"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 17,
+    "port": "in3"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 17,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 3,
+    "port": "out"
+   },
+   "to": {
+    "module": 17,
+    "port": "in2"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "env"
+   },
+   "to": {
+    "module": 7,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 15,
+    "port": "out"
+   },
+   "to": {
+    "module": 3,
+    "port": "pm"
+   }
+  },
+  {
+   "from": {
+    "module": 17,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 17,
+    "port": "out"
+   },
+   "to": {
+    "module": 2,
+    "port": "r"
+   }
+  }
+ ]
+}

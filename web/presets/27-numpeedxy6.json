@@ -1,0 +1,287 @@
+{
+ "version": 2,
+ "name": "NumpeedXY6",
+ "modules": [
+  {
+   "id": 1,
+   "type": "fm1",
+   "x": 0,
+   "y": 0,
+   "params": {}
+  },
+  {
+   "id": 4,
+   "type": "osc",
+   "x": 0,
+   "y": 2160,
+   "params": {
+    "wave": 0,
+    "coarse": 48,
+    "fine": -14.4,
+    "pw": 0.5039370078740157,
+    "shape": null,
+    "pm": 0,
+    "level": 0.8503937007874016
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ]
+   },
+   "att": [
+    0.0,
+    1
+   ]
+  },
+  {
+   "id": 5,
+   "type": "filter",
+   "x": 55,
+   "y": 2160,
+   "params": {
+    "cutoff": 146.8323839587038,
+    "res": 0.5905511811023622,
+    "track": 1,
+    "cvamt": 4
+   }
+  },
+  {
+   "id": 7,
+   "type": "osc",
+   "x": 0,
+   "y": 1080,
+   "params": {
+    "wave": 2,
+    "coarse": 63,
+    "fine": 0.0,
+    "pw": 0.5039370078740157,
+    "shape": null,
+    "pm": 0,
+    "level": 0.8503937007874016
+   },
+   "map": {
+    "p1": [
+     "fine"
+    ]
+   },
+   "att": [
+    0.0,
+    1
+   ]
+  },
+  {
+   "id": 18,
+   "type": "adsr",
+   "x": 55,
+   "y": 2610,
+   "params": {
+    "a": 0.001,
+    "d": 0.022,
+    "s": 1,
+    "r": 0.29309769166081295
+   }
+  },
+  {
+   "id": 22,
+   "type": "output",
+   "x": 55,
+   "y": 3060,
+   "params": {
+    "level": 0.65
+   }
+  },
+  {
+   "id": 24,
+   "type": "lev-amp",
+   "x": 55,
+   "y": 2880,
+   "params": {
+    "level": 0.65
+   }
+  },
+  {
+   "id": 27,
+   "type": "output",
+   "x": 0,
+   "y": 3060,
+   "params": {
+    "level": 0.65
+   }
+  },
+  {
+   "id": 30,
+   "type": "mixer",
+   "x": 0,
+   "y": 1980,
+   "params": {
+    "l1": 0,
+    "l2": 0,
+    "l3": 0.25,
+    "l4": 0.25
+   }
+  },
+  {
+   "id": 31,
+   "type": "mixer",
+   "x": 0,
+   "y": 2430,
+   "params": {
+    "l1": 1,
+    "l2": 0.5039370078740157,
+    "l3": 0.25,
+    "l4": 0.25
+   }
+  },
+  {
+   "id": 36,
+   "type": "vca",
+   "x": 880,
+   "y": 0,
+   "params": {
+    "gain": 1
+   }
+  }
+ ],
+ "cables": [
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 4,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "pitch"
+   },
+   "to": {
+    "module": 7,
+    "port": "pitch"
+   }
+  },
+  {
+   "from": {
+    "module": 1,
+    "port": "gate"
+   },
+   "to": {
+    "module": 18,
+    "port": "gate"
+   }
+  },
+  {
+   "from": {
+    "module": 24,
+    "port": "out"
+   },
+   "to": {
+    "module": 22,
+    "port": "r"
+   }
+  },
+  {
+   "from": {
+    "module": 24,
+    "port": "out"
+   },
+   "to": {
+    "module": 22,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 18,
+    "port": "env"
+   },
+   "to": {
+    "module": 24,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 31,
+    "port": "out"
+   },
+   "to": {
+    "module": 5,
+    "port": "cv"
+   }
+  },
+  {
+   "from": {
+    "module": 7,
+    "port": "out"
+   },
+   "to": {
+    "module": 31,
+    "port": "in1"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 31,
+    "port": "in2"
+   }
+  },
+  {
+   "from": {
+    "module": 4,
+    "port": "out"
+   },
+   "to": {
+    "module": 7,
+    "port": "pm"
+   }
+  },
+  {
+   "from": {
+    "module": 30,
+    "port": "out"
+   },
+   "to": {
+    "module": 4,
+    "port": "pm"
+   }
+  },
+  {
+   "from": {
+    "module": 5,
+    "port": "lp24"
+   },
+   "to": {
+    "module": 36,
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "module": 36,
+    "port": "out"
+   },
+   "to": {
+    "module": 22,
+    "port": "l"
+   }
+  },
+  {
+   "from": {
+    "module": 36,
+    "port": "out"
+   },
+   "to": {
+    "module": 22,
+    "port": "r"
+   }
+  }
+ ]
+}

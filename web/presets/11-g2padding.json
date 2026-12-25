@@ -385,6 +385,16 @@
   },
   {
    "from": {
+    "module": 15,
+    "port": "out"
+   },
+   "to": {
+    "module": 16,
+    "port": "in2"
+   }
+  },
+  {
+   "from": {
     "module": 9,
     "port": "lp24"
    },
